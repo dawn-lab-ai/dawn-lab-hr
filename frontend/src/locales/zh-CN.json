@@ -1,0 +1,196 @@
+{
+  "documentTitle": "dawnAI",
+  "login": {
+    "title": "登录您的账户",
+    "identifierLabel": "用户编码或姓名",
+    "identifierPlaceholder": "用户编码或姓名",
+    "passwordLabel": "密码",
+    "passwordPlaceholder": "密码",
+    "submit": "登录",
+    "headTitle": "登录 - dawnAI",
+    "errors": {
+      "identifierRequired": "请输入用户编码或姓名",
+      "passwordRequired": "请输入密码",
+      "passwordMinLength": "密码长度至少 8 个字符",
+      "invalid": "用户编码或密码错误",
+      "nameConflict": "多个用户共用此姓名,请使用用户编码登录",
+      "inactive": "用户已停用"
+    }
+  },
+  "appearance": {
+    "label": "外观",
+    "toggleTheme": "切换主题",
+    "light": "浅色",
+    "dark": "深色",
+    "system": "跟随系统"
+  },
+  "language": {
+    "label": "语言",
+    "toggleLanguage": "切换语言"
+  },
+  "nav": {
+    "dashboard": "仪表盘",
+    "admin": "管理"
+  },
+  "menu": {
+    "userSettings": "用户设置",
+    "logout": "退出登录"
+  },
+  "dashboard": {
+    "headTitle": "仪表盘 - dawnAI",
+    "greeting": "你好,{{name}} 👋",
+    "welcome": "欢迎回来,很高兴再次见到您!"
+  },
+  "settings": {
+    "headTitle": "用户设置 - dawnAI",
+    "title": "用户设置",
+    "description": "管理您的账户设置和偏好",
+    "tabs": {
+      "profile": "个人资料",
+      "password": "密码"
+    },
+    "profile": {
+      "title": "用户信息",
+      "fullNameLabel": "姓名",
+      "fullNameMaxLength": "姓名最多 30 个字符",
+      "noFullName": "暂无姓名",
+      "userCodeLabel": "用户编码",
+      "edit": "编辑",
+      "cancel": "取消",
+      "save": "保存",
+      "updatedToast": "用户信息更新成功"
+    },
+    "password": {
+      "title": "修改密码",
+      "currentLabel": "当前密码",
+      "newLabel": "新密码",
+      "confirmLabel": "确认密码",
+      "required": "请输入密码",
+      "minLength": "密码长度至少 8 个字符",
+      "confirmRequired": "请确认密码",
+      "doNotMatch": "两次输入的密码不一致",
+      "submit": "更新密码",
+      "updatedToast": "密码更新成功"
+    }
+  },
+  "error": {
+    "title": "错误",
+    "oops": "糟糕!",
+    "somethingWentWrong": "出错了,请重试。",
+    "goHome": "返回首页",
+    "pageNotFound": "您访问的页面不存在。",
+    "goBack": "返回"
+  },
+  "toast": {
+    "success": "操作成功",
+    "error": "出错了"
+  },
+  "common": {
+    "close": "关闭",
+    "showPassword": "显示密码",
+    "hidePassword": "隐藏密码",
+    "sidebar": "侧边栏",
+    "mobileSidebarDescription": "显示移动端侧边栏。",
+    "collapseSidebar": "收起侧边栏",
+    "openSidebar": "展开侧边栏",
+    "toggleSidebar": "切换侧边栏",
+    "noResults": "暂无结果",
+    "tableSummaryStart": "显示第 {{start}} 至 {{end}} 条，共 ",
+    "tableSummaryEnd": " 条",
+    "rowsPerPage": "每页行数",
+    "pageSummaryStart": "第 ",
+    "pageSummaryMiddle": " / ",
+    "pageSummaryEnd": " 页",
+    "goToFirstPage": "前往第一页",
+    "goToPreviousPage": "前往上一页",
+    "goToNextPage": "前往下一页",
+    "goToLastPage": "前往最后一页",
+    "pagination": "分页",
+    "previous": "上一页",
+    "next": "下一页",
+    "morePages": "更多页面"
+  },
+  "errors": {
+    "AUTH_LOGIN_NAME_CONFLICT": "多个用户共用此姓名,请使用用户编码登录",
+    "AUTH_LOGIN_INVALID": "用户编码或密码错误",
+    "AUTH_LOGIN_INACTIVE": "用户已停用",
+    "AUTH_CREDENTIALS_INVALID": "无法验证您的登录凭据",
+    "AUTH_USER_NOT_FOUND": "用户不存在",
+    "AUTH_USER_INACTIVE": "用户已停用",
+    "AUTH_FORBIDDEN": "您没有执行此操作的权限",
+    "USERS_CODE_ALREADY_EXISTS": "此用户编码已存在",
+    "USERS_PASSWORD_INCORRECT": "当前密码不正确",
+    "USERS_PASSWORD_UNCHANGED": "新密码不能与当前密码相同",
+    "USERS_SUPERUSER_DELETE_SELF": "超级管理员不能删除自己的账户",
+    "USERS_FORBIDDEN": "您没有执行此操作的权限",
+    "USERS_NOT_FOUND": "用户不存在",
+    "USERS_ID_NOT_FOUND": "此 ID 对应的用户不存在",
+    "USERS_CODE_CONFLICT": "此用户编码已被其他用户使用"
+  },
+  "admin": {
+    "headTitle": "用户管理 - dawnAI",
+    "title": "用户",
+    "description": "管理用户账户和权限",
+    "columnFullName": "姓名",
+    "columnUserCode": "用户编码",
+    "columnRole": "角色",
+    "columnStatus": "状态",
+    "noFullName": "暂无姓名",
+    "you": "你",
+    "superuser": "超级管理员",
+    "user": "普通用户",
+    "active": "启用",
+    "inactive": "停用",
+    "actions": "操作",
+    "menuLabel": "用户操作",
+    "form": {
+      "userCodeLabel": "用户编码",
+      "userCodePlaceholder": "用户编码",
+      "userCodeDescription": "用户编码必须唯一,用户将使用此编码登录。",
+      "fullNameLabel": "姓名",
+      "fullNamePlaceholder": "姓名",
+      "passwordLabel": "设置密码",
+      "passwordPlaceholder": "密码",
+      "confirmPasswordLabel": "确认密码",
+      "isSuperuser": "超级管理员",
+      "isActive": "启用用户",
+      "userCodeRequired": "请输入用户编码",
+      "userCodeMaxLength": "用户编码最多 50 个字符",
+      "passwordRequired": "请输入密码",
+      "passwordMinLength": "密码长度至少 8 个字符",
+      "confirmPasswordRequired": "请确认密码",
+      "passwordsDoNotMatch": "两次输入的密码不一致",
+      "cancel": "取消",
+      "save": "保存"
+    },
+    "add": {
+      "title": "添加用户",
+      "description": "填写以下表单以添加新用户。",
+      "toast": "用户创建成功"
+    },
+    "edit": {
+      "title": "编辑用户",
+      "description": "在下方更新用户信息。",
+      "toast": "用户更新成功"
+    },
+    "delete": {
+      "title": "删除用户",
+      "descriptionStart": "与该用户关联的所有项目也将",
+      "descriptionEmphasis": "永久删除。",
+      "descriptionEnd": "确定要删除吗?此操作无法撤销。",
+      "confirm": "删除",
+      "toast": "用户删除成功"
+    },
+    "resetPassword": {
+      "title": "重置密码",
+      "resetTitle": "重置用户密码",
+      "resetDescription": "将生成新的临时密码,用户的当前密码将失效。临时密码仅显示一次。",
+      "successTitle": "密码已重置",
+      "successDescription": "请立即复制临时密码。关闭此弹窗后将不再显示。",
+      "temporaryPasswordLabel": "临时密码",
+      "copyTemporaryPassword": "复制临时密码",
+      "close": "关闭",
+      "confirm": "重置密码"
+    }
+  }
+}

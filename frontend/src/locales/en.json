@@ -1,0 +1,196 @@
+{
+  "documentTitle": "dawnAI",
+  "login": {
+    "title": "Login to your account",
+    "identifierLabel": "User Code or Name",
+    "identifierPlaceholder": "User code or name",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "Password",
+    "submit": "Log In",
+    "headTitle": "Log In - dawnAI",
+    "errors": {
+      "identifierRequired": "User code or name is required",
+      "passwordRequired": "Password is required",
+      "passwordMinLength": "Password must be at least 8 characters",
+      "invalid": "Incorrect user code/name or password",
+      "nameConflict": "Multiple users share this name, please log in with your user code",
+      "inactive": "Inactive user"
+    }
+  },
+  "appearance": {
+    "label": "Appearance",
+    "toggleTheme": "Toggle theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "language": {
+    "label": "Language",
+    "toggleLanguage": "Switch language"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "admin": "Admin"
+  },
+  "menu": {
+    "userSettings": "User Settings",
+    "logout": "Log Out"
+  },
+  "dashboard": {
+    "headTitle": "Dashboard - dawnAI",
+    "greeting": "Hi, {{name}} 👋",
+    "welcome": "Welcome back, nice to see you again!!!"
+  },
+  "settings": {
+    "headTitle": "Settings - dawnAI",
+    "title": "User Settings",
+    "description": "Manage your account settings and preferences",
+    "tabs": {
+      "profile": "My profile",
+      "password": "Password"
+    },
+    "profile": {
+      "title": "User Information",
+      "fullNameLabel": "Full name",
+      "fullNameMaxLength": "Full name must be at most 30 characters",
+      "noFullName": "N/A",
+      "userCodeLabel": "User Code",
+      "edit": "Edit",
+      "cancel": "Cancel",
+      "save": "Save",
+      "updatedToast": "User updated successfully"
+    },
+    "password": {
+      "title": "Change Password",
+      "currentLabel": "Current Password",
+      "newLabel": "New Password",
+      "confirmLabel": "Confirm Password",
+      "required": "Password is required",
+      "minLength": "Password must be at least 8 characters",
+      "confirmRequired": "Password confirmation is required",
+      "doNotMatch": "The passwords don't match",
+      "submit": "Update Password",
+      "updatedToast": "Password updated successfully"
+    }
+  },
+  "error": {
+    "title": "Error",
+    "oops": "Oops!",
+    "somethingWentWrong": "Something went wrong. Please try again.",
+    "goHome": "Go Home",
+    "pageNotFound": "The page you are looking for was not found.",
+    "goBack": "Go Back"
+  },
+  "toast": {
+    "success": "Success!",
+    "error": "Something went wrong!"
+  },
+  "common": {
+    "close": "Close",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "sidebar": "Sidebar",
+    "mobileSidebarDescription": "Displays the mobile sidebar.",
+    "collapseSidebar": "Collapse Sidebar",
+    "openSidebar": "Open Sidebar",
+    "toggleSidebar": "Toggle Sidebar",
+    "noResults": "No results found.",
+    "tableSummaryStart": "Showing {{start}} to {{end}} of ",
+    "tableSummaryEnd": " entries",
+    "rowsPerPage": "Rows per page",
+    "pageSummaryStart": "Page ",
+    "pageSummaryMiddle": " of ",
+    "pageSummaryEnd": " ",
+    "goToFirstPage": "Go to first page",
+    "goToPreviousPage": "Go to previous page",
+    "goToNextPage": "Go to next page",
+    "goToLastPage": "Go to last page",
+    "pagination": "pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "morePages": "More pages"
+  },
+  "errors": {
+    "AUTH_LOGIN_NAME_CONFLICT": "Multiple users share this name, please log in with your user code",
+    "AUTH_LOGIN_INVALID": "Incorrect user code/name or password",
+    "AUTH_LOGIN_INACTIVE": "Inactive user",
+    "AUTH_CREDENTIALS_INVALID": "Could not validate credentials",
+    "AUTH_USER_NOT_FOUND": "User not found",
+    "AUTH_USER_INACTIVE": "Inactive user",
+    "AUTH_FORBIDDEN": "The user doesn't have enough privileges",
+    "USERS_CODE_ALREADY_EXISTS": "The user with this user_code already exists in the system.",
+    "USERS_PASSWORD_INCORRECT": "Incorrect password",
+    "USERS_PASSWORD_UNCHANGED": "New password cannot be the same as the current one",
+    "USERS_SUPERUSER_DELETE_SELF": "Super users are not allowed to delete themselves",
+    "USERS_FORBIDDEN": "The user doesn't have enough privileges",
+    "USERS_NOT_FOUND": "User not found",
+    "USERS_ID_NOT_FOUND": "The user with this id does not exist in the system",
+    "USERS_CODE_CONFLICT": "User with this user_code already exists"
+  },
+  "admin": {
+    "headTitle": "Users - dawnAI",
+    "title": "Users",
+    "description": "Manage user accounts and permissions",
+    "columnFullName": "Full Name",
+    "columnUserCode": "User Code",
+    "columnRole": "Role",
+    "columnStatus": "Status",
+    "noFullName": "N/A",
+    "you": "You",
+    "superuser": "Superuser",
+    "user": "User",
+    "active": "Active",
+    "inactive": "Inactive",
+    "actions": "Actions",
+    "menuLabel": "User actions",
+    "form": {
+      "userCodeLabel": "User Code",
+      "userCodePlaceholder": "User code",
+      "userCodeDescription": "Must be unique. Users log in with this code.",
+      "fullNameLabel": "Full Name",
+      "fullNamePlaceholder": "Full name",
+      "passwordLabel": "Set Password",
+      "passwordPlaceholder": "Password",
+      "confirmPasswordLabel": "Confirm Password",
+      "isSuperuser": "Is superuser?",
+      "isActive": "Is active?",
+      "userCodeRequired": "User code is required",
+      "userCodeMaxLength": "User code must be at most 50 characters",
+      "passwordRequired": "Password is required",
+      "passwordMinLength": "Password must be at least 8 characters",
+      "confirmPasswordRequired": "Please confirm your password",
+      "passwordsDoNotMatch": "The passwords don't match",
+      "cancel": "Cancel",
+      "save": "Save"
+    },
+    "add": {
+      "title": "Add User",
+      "description": "Fill in the form below to add a new user to the system.",
+      "toast": "User created successfully"
+    },
+    "edit": {
+      "title": "Edit User",
+      "description": "Update the user details below.",
+      "toast": "User updated successfully"
+    },
+    "delete": {
+      "title": "Delete User",
+      "descriptionStart": "All items associated with this user will also be",
+      "descriptionEmphasis": "permanently deleted.",
+      "descriptionEnd": "Are you sure? You will not be able to undo this action.",
+      "confirm": "Delete",
+      "toast": "The user was deleted successfully"
+    },
+    "resetPassword": {
+      "title": "Reset Password",
+      "resetTitle": "Reset User Password",
+      "resetDescription": "A new temporary password will be generated and the user's current password will stop working. The temporary password is shown only once.",
+      "successTitle": "Password Reset",
+      "successDescription": "Copy the temporary password now. It will not be shown again after this dialog is closed.",
+      "temporaryPasswordLabel": "Temporary password",
+      "copyTemporaryPassword": "Copy temporary password",
+      "close": "Close",
+      "confirm": "Reset Password"
+    }
+  }
+}
