@@ -2,7 +2,7 @@
 
 ### Issue tracker
 
-工单放在 GitHub Issues（仓库 dawn-lab-ai/fastapi-template），通过 `gh` CLI 读写。见 `docs/agents/issue-tracker.md`。
+工单放在 GitHub Issues（仓库 dawn-lab-ai/dawn-lab-hr），通过 `gh` CLI 读写。见 `docs/agents/issue-tracker.md`。
 
 ### Triage labels
 
