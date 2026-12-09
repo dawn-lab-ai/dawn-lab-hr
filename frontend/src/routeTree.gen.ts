@@ -14,6 +14,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as LayoutIndexRouteImport } from './routes/_layout/index'
 import { Route as LayoutAdminRouteImport } from './routes/_layout/admin'
 import { Route as LayoutSettingsRouteImport } from './routes/_layout/settings'
+import { Route as PrototypeBasicManagementRouteImport } from './routes/prototype/basic-management'
 
 const LayoutRoute = LayoutRouteImport.update({
   id: '/_layout',
@@ -39,17 +40,25 @@ const LayoutSettingsRoute = LayoutSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => LayoutRoute,
 } as any)
+const PrototypeBasicManagementRoute =
+  PrototypeBasicManagementRouteImport.update({
+    id: '/prototype/basic-management',
+    path: '/prototype/basic-management',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof LayoutIndexRoute
   '/login': typeof LoginRoute
   '/admin': typeof LayoutAdminRoute
   '/settings': typeof LayoutSettingsRoute
+  '/prototype/basic-management': typeof PrototypeBasicManagementRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/admin': typeof LayoutAdminRoute
   '/settings': typeof LayoutSettingsRoute
+  '/prototype/basic-management': typeof PrototypeBasicManagementRoute
   '/': typeof LayoutIndexRoute
 }
 export interface FileRoutesById {
@@ -58,25 +67,29 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_layout/admin': typeof LayoutAdminRoute
   '/_layout/settings': typeof LayoutSettingsRoute
+  '/prototype/basic-management': typeof PrototypeBasicManagementRoute
   '/_layout/': typeof LayoutIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/admin' | '/settings'
+  fullPaths:
+    '/' | '/login' | '/admin' | '/settings' | '/prototype/basic-management'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/admin' | '/settings' | '/'
+  to: '/login' | '/admin' | '/settings' | '/prototype/basic-management' | '/'
   id:
     | '__root__'
     | '/_layout'
     | '/login'
     | '/_layout/admin'
     | '/_layout/settings'
+    | '/prototype/basic-management'
     | '/_layout/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   LayoutRoute: typeof LayoutRouteWithChildren
   LoginRoute: typeof LoginRoute
+  PrototypeBasicManagementRoute: typeof PrototypeBasicManagementRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -116,6 +129,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutSettingsRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/prototype/basic-management': {
+      id: '/prototype/basic-management'
+      path: '/prototype/basic-management'
+      fullPath: '/prototype/basic-management'
+      preLoaderRoute: typeof PrototypeBasicManagementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -137,6 +157,7 @@ const LayoutRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   LayoutRoute: LayoutRouteWithChildren,
   LoginRoute: LoginRoute,
+  PrototypeBasicManagementRoute: PrototypeBasicManagementRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
