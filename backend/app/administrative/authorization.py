@@ -7,6 +7,7 @@ from app.models import User
 
 class AdministrativeResource(StrEnum):
     COMPANY = "company"
+    DEPARTMENT = "department"
 
 
 class AdministrativeAction(StrEnum):
@@ -30,6 +31,10 @@ _ALLOWED = {
     (AdministrativeResource.COMPANY, AdministrativeAction.CREATE),
     (AdministrativeResource.COMPANY, AdministrativeAction.UPDATE),
     (AdministrativeResource.COMPANY, AdministrativeAction.DELETE),
+    (AdministrativeResource.DEPARTMENT, AdministrativeAction.READ),
+    (AdministrativeResource.DEPARTMENT, AdministrativeAction.CREATE),
+    (AdministrativeResource.DEPARTMENT, AdministrativeAction.UPDATE),
+    (AdministrativeResource.DEPARTMENT, AdministrativeAction.DELETE),
 }
 
 

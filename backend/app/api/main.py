@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from app.administrative import department_routes
 from app.administrative import routes as administrative
 from app.api.routes import login, private, users
 from app.core.config import settings
@@ -8,6 +9,7 @@ api_router = APIRouter()
 api_router.include_router(login.router)
 api_router.include_router(users.router)
 api_router.include_router(administrative.router)
+api_router.include_router(department_routes.router)
 
 
 if settings.FASTAPI_ENV == "development":

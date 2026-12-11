@@ -2,7 +2,7 @@
 
 import { type Client, type Options as Options2, type TDataShape, urlSearchParamsBodySerializer } from './client';
 import { client } from './client.gen';
-import type { administrativeCorrectCompanyCodeData, administrativeCorrectCompanyCodeErrors, administrativeCorrectCompanyCodeResponses, administrativeCreateCompanyData, administrativeCreateCompanyErrors, administrativeCreateCompanyResponses, administrativeDeactivateCompanyData, administrativeDeactivateCompanyErrors, administrativeDeactivateCompanyResponses, administrativeDeleteCompanyData, administrativeDeleteCompanyErrors, administrativeDeleteCompanyResponses, administrativeReactivateCompanyData, administrativeReactivateCompanyErrors, administrativeReactivateCompanyResponses, administrativeReadCompaniesData, administrativeReadCompaniesResponses, administrativeReadCompanyByCodeData, administrativeReadCompanyByCodeErrors, administrativeReadCompanyByCodeResponses, administrativeReadCompanyData, administrativeReadCompanyErrors, administrativeReadCompanyResponses, administrativeUpdateCompanyData, administrativeUpdateCompanyErrors, administrativeUpdateCompanyResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginTestTokenData, loginTestTokenResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersResetUserPasswordData, usersResetUserPasswordErrors, usersResetUserPasswordResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses } from './types.gen';
+import type { administrativeCorrectCompanyCodeData, administrativeCorrectCompanyCodeErrors, administrativeCorrectCompanyCodeResponses, administrativeCorrectDepartmentCodeData, administrativeCorrectDepartmentCodeErrors, administrativeCorrectDepartmentCodeResponses, administrativeCreateCompanyData, administrativeCreateCompanyErrors, administrativeCreateCompanyResponses, administrativeCreateDepartmentData, administrativeCreateDepartmentErrors, administrativeCreateDepartmentResponses, administrativeDeactivateCompanyData, administrativeDeactivateCompanyErrors, administrativeDeactivateCompanyResponses, administrativeDeactivateDepartmentData, administrativeDeactivateDepartmentErrors, administrativeDeactivateDepartmentResponses, administrativeDeleteCompanyData, administrativeDeleteCompanyErrors, administrativeDeleteCompanyResponses, administrativeDeleteDepartmentData, administrativeDeleteDepartmentErrors, administrativeDeleteDepartmentResponses, administrativeMoveDepartmentData, administrativeMoveDepartmentErrors, administrativeMoveDepartmentResponses, administrativeReactivateCompanyData, administrativeReactivateCompanyErrors, administrativeReactivateCompanyResponses, administrativeReactivateDepartmentData, administrativeReactivateDepartmentErrors, administrativeReactivateDepartmentResponses, administrativeReadCompaniesData, administrativeReadCompaniesResponses, administrativeReadCompanyByCodeData, administrativeReadCompanyByCodeErrors, administrativeReadCompanyByCodeResponses, administrativeReadCompanyData, administrativeReadCompanyErrors, administrativeReadCompanyResponses, administrativeReadDepartmentByCodeData, administrativeReadDepartmentByCodeErrors, administrativeReadDepartmentByCodeResponses, administrativeReadDepartmentData, administrativeReadDepartmentErrors, administrativeReadDepartmentResponses, administrativeReadDepartmentsData, administrativeReadDepartmentsErrors, administrativeReadDepartmentsResponses, administrativeUpdateCompanyData, administrativeUpdateCompanyErrors, administrativeUpdateCompanyResponses, administrativeUpdateDepartmentData, administrativeUpdateDepartmentErrors, administrativeUpdateDepartmentResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginTestTokenData, loginTestTokenResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersResetUserPasswordData, usersResetUserPasswordErrors, usersResetUserPasswordResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -323,6 +323,153 @@ export class AdministrativeService {
             responseType: 'json',
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/api/v1/administrative/companies/{company_id}/code',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Read Departments
+     */
+    public static readDepartments<ThrowOnError extends boolean = true>(options: Options<administrativeReadDepartmentsData, ThrowOnError>) {
+        return (options.client ?? client).get<administrativeReadDepartmentsResponses, administrativeReadDepartmentsErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/administrative/departments/',
+            ...options
+        });
+    }
+    
+    /**
+     * Create Department
+     */
+    public static createDepartment<ThrowOnError extends boolean = true>(options: Options<administrativeCreateDepartmentData, ThrowOnError>) {
+        return (options.client ?? client).post<administrativeCreateDepartmentResponses, administrativeCreateDepartmentErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/administrative/departments/',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Read Department By Code
+     */
+    public static readDepartmentByCode<ThrowOnError extends boolean = true>(options: Options<administrativeReadDepartmentByCodeData, ThrowOnError>) {
+        return (options.client ?? client).get<administrativeReadDepartmentByCodeResponses, administrativeReadDepartmentByCodeErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/administrative/departments/resolve/',
+            ...options
+        });
+    }
+    
+    /**
+     * Delete Department
+     */
+    public static deleteDepartment<ThrowOnError extends boolean = true>(options: Options<administrativeDeleteDepartmentData, ThrowOnError>) {
+        return (options.client ?? client).delete<administrativeDeleteDepartmentResponses, administrativeDeleteDepartmentErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/administrative/departments/{department_id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Read Department
+     */
+    public static readDepartment<ThrowOnError extends boolean = true>(options: Options<administrativeReadDepartmentData, ThrowOnError>) {
+        return (options.client ?? client).get<administrativeReadDepartmentResponses, administrativeReadDepartmentErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/administrative/departments/{department_id}',
+            ...options
+        });
+    }
+    
+    /**
+     * Update Department
+     */
+    public static updateDepartment<ThrowOnError extends boolean = true>(options: Options<administrativeUpdateDepartmentData, ThrowOnError>) {
+        return (options.client ?? client).patch<administrativeUpdateDepartmentResponses, administrativeUpdateDepartmentErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/administrative/departments/{department_id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Correct Department Code
+     */
+    public static correctDepartmentCode<ThrowOnError extends boolean = true>(options: Options<administrativeCorrectDepartmentCodeData, ThrowOnError>) {
+        return (options.client ?? client).post<administrativeCorrectDepartmentCodeResponses, administrativeCorrectDepartmentCodeErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/administrative/departments/{department_id}/code',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Move Department
+     */
+    public static moveDepartment<ThrowOnError extends boolean = true>(options: Options<administrativeMoveDepartmentData, ThrowOnError>) {
+        return (options.client ?? client).post<administrativeMoveDepartmentResponses, administrativeMoveDepartmentErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/administrative/departments/{department_id}/parent',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Deactivate Department
+     */
+    public static deactivateDepartment<ThrowOnError extends boolean = true>(options: Options<administrativeDeactivateDepartmentData, ThrowOnError>) {
+        return (options.client ?? client).post<administrativeDeactivateDepartmentResponses, administrativeDeactivateDepartmentErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/administrative/departments/{department_id}/deactivate',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Reactivate Department
+     */
+    public static reactivateDepartment<ThrowOnError extends boolean = true>(options: Options<administrativeReactivateDepartmentData, ThrowOnError>) {
+        return (options.client ?? client).post<administrativeReactivateDepartmentResponses, administrativeReactivateDepartmentErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/administrative/departments/{department_id}/reactivate',
             ...options,
             headers: {
                 'Content-Type': 'application/json',

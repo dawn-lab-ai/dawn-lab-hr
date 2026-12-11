@@ -6,6 +6,16 @@ from fastapi.routing import APIRoute
 from starlette.middleware.cors import CORSMiddleware
 
 from app.administrative.authorization import AuthorizationDenied
+from app.administrative.department_service import (
+    DepartmentCodeConflict,
+    DepartmentCompanyMismatch,
+    DepartmentCycle,
+    DepartmentDeleteProtected,
+    DepartmentNotFound,
+    DepartmentParentInactive,
+    DepartmentParentNotFound,
+    DepartmentVersionConflict,
+)
 from app.administrative.http_errors import (
     authorization_denied_response,
     company_code_conflict_response,
@@ -13,6 +23,14 @@ from app.administrative.http_errors import (
     company_inactive_response,
     company_not_found_response,
     company_version_conflict_response,
+    department_code_conflict_response,
+    department_company_mismatch_response,
+    department_cycle_response,
+    department_delete_protected_response,
+    department_not_found_response,
+    department_parent_inactive_response,
+    department_parent_not_found_response,
+    department_version_conflict_response,
 )
 from app.administrative.service import (
     CompanyCodeConflict,
@@ -54,5 +72,21 @@ app.add_exception_handler(CompanyDeleteProtected, company_delete_protected_respo
 app.add_exception_handler(CompanyInactive, company_inactive_response)
 app.add_exception_handler(CompanyNotFound, company_not_found_response)
 app.add_exception_handler(CompanyVersionConflict, company_version_conflict_response)
+app.add_exception_handler(DepartmentCodeConflict, department_code_conflict_response)
+app.add_exception_handler(
+    DepartmentCompanyMismatch, department_company_mismatch_response
+)
+app.add_exception_handler(DepartmentCycle, department_cycle_response)
+app.add_exception_handler(
+    DepartmentDeleteProtected, department_delete_protected_response
+)
+app.add_exception_handler(DepartmentNotFound, department_not_found_response)
+app.add_exception_handler(DepartmentParentInactive, department_parent_inactive_response)
+app.add_exception_handler(
+    DepartmentParentNotFound, department_parent_not_found_response
+)
+app.add_exception_handler(
+    DepartmentVersionConflict, department_version_conflict_response
+)
 app.include_router(api_router, prefix=settings.API_V1_STR)
 app.frontend("/", directory=FRONTEND_DIR)

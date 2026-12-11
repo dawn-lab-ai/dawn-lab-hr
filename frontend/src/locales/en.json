@@ -136,12 +136,20 @@
     "ADMIN_ORG_COMPANY_VERSION_CONFLICT": "This company has changed. Reload the current company and try again.",
     "ADMIN_ORG_COMPANY_DELETE_PROTECTED": "This company is still referenced and cannot be deleted.",
     "ADMIN_ORG_COMPANY_INACTIVE": "An inactive company cannot accept new assignments.",
-    "ADMIN_ORG_COMPANY_NOT_FOUND": "Company not found. Reload the current view."
+    "ADMIN_ORG_COMPANY_NOT_FOUND": "Company not found. Reload the current view.",
+    "ADMIN_ORG_DEPARTMENT_NOT_FOUND": "Department not found. Reload the current view.",
+    "ADMIN_ORG_DEPARTMENT_CODE_CONFLICT": "This department code is already in use in the company.",
+    "ADMIN_ORG_DEPARTMENT_VERSION_CONFLICT": "This department has changed. Reload the current department and try again.",
+    "ADMIN_ORG_DEPARTMENT_DELETE_PROTECTED": "This department still has direct children or other references and cannot be deleted.",
+    "ADMIN_ORG_DEPARTMENT_PARENT_NOT_FOUND": "Parent department not found. Reload the current department tree.",
+    "ADMIN_ORG_DEPARTMENT_PARENT_INACTIVE": "An inactive department cannot become a new parent.",
+    "ADMIN_ORG_DEPARTMENT_COMPANY_MISMATCH": "A parent and child department must belong to the same company.",
+    "ADMIN_ORG_DEPARTMENT_CYCLE": "A department cannot move to itself or a descendant because that would create a cycle."
   },
   "administrative": {
     "headTitle": "Administrative Organization - dawnAI",
     "title": "Administrative Organization",
-    "description": "Maintain peer companies within the group",
+    "description": "Maintain peer companies and the selected company's administrative department tree",
     "companies": "Companies",
     "columnCode": "Company Code",
     "columnName": "Company Name",
@@ -203,6 +211,89 @@
       "view": "View company",
       "identityLabel": "Internal Identity",
       "versionLabel": "Current Version"
+    },
+    "companySelector": {
+      "label": "Current business company",
+      "placeholder": "Select a company",
+      "none": "No company selected",
+      "reset": "Reset company filter",
+      "unavailable": "Selected company unavailable ({{id}})"
+    },
+    "departments": {
+      "menuLabel": "Actions for department {{code}} ({{name}})",
+      "form": {
+        "codeLabel": "Department Code",
+        "codePlaceholder": "e.g. HR-01",
+        "nameLabel": "Department Name",
+        "namePlaceholder": "Department name",
+        "sortOrderLabel": "Sort Order",
+        "codeRequired": "Department code is required",
+        "nameRequired": "Department name is required",
+        "sortOrderRequired": "Sort order is required",
+        "codeMaxLength": "Department code must be at most 100 characters",
+        "nameMaxLength": "Department name must be at most 255 characters",
+        "sortOrderInvalid": "Sort order must be an integer",
+        "cancel": "Cancel",
+        "save": "Save"
+      },
+      "add": {
+        "rootTitle": "Add Root Department",
+        "childTitle": "Add Child Department",
+        "rootDescription": "Create a root department in company {{code}} ({{name}}).",
+        "childDescription": "Create a direct child under department {{code}} ({{name}}). Its company stays unchanged.",
+        "inactiveParentHint": "An inactive department cannot accept new children",
+        "inactiveCompanyHint": "An inactive company cannot accept new departments",
+        "toast": "Department created successfully"
+      },
+      "edit": {
+        "title": "Edit Department",
+        "description": "Update only the department name and sort order. Its company, code, parent, and internal identity stay unchanged.",
+        "toast": "Department updated successfully"
+      },
+      "correctCode": {
+        "title": "Correct Department Code",
+        "description": "Explicitly correct the current code without changing the department's internal identity. Old codes remain permanently reserved.",
+        "fieldDescription": "Only the current code is used for exact matching; old codes do not become aliases.",
+        "confirm": "Correct Code",
+        "toast": "Department code corrected successfully"
+      },
+      "move": {
+        "title": "Move Department",
+        "description": "Change the parent of department {{code}} ({{name}}). The whole subtree keeps its internal identities, company, and relative structure; names and codes are unchanged.",
+        "parentLabel": "New Parent Department",
+        "root": "No parent (make it a root department)",
+        "parentDescription": "The department and all its descendants are excluded. Other inactive departments are unavailable, but the current parent can be kept even if inactive.",
+        "confirm": "Move Department",
+        "toast": "Department moved successfully"
+      },
+      "deactivate": {
+        "title": "Deactivate Department",
+        "description": "Deactivate only department {{code}} ({{name}}). Children and references are not cascaded or cleared. It cannot become a new parent while inactive.",
+        "confirm": "Deactivate",
+        "toast": "Department deactivated successfully"
+      },
+      "reactivate": {
+        "title": "Reactivate Department",
+        "description": "Reactivate only department {{code}} ({{name}}). Its parent and children are not changed.",
+        "confirm": "Reactivate",
+        "toast": "Department reactivated successfully"
+      },
+      "delete": {
+        "title": "Delete Department",
+        "description": "Permanently delete department {{code}} ({{name}}) only if it has no direct children and current reference protection allows it. Nothing is cascaded, and current and historical codes remain reserved. This cannot be undone.",
+        "leafOnly": "Only departments without direct children can be deleted",
+        "confirm": "Delete Department",
+        "toast": "Department deleted successfully"
+      },
+      "tree": {
+        "title": "Department Tree",
+        "label": "Department tree for company {{code}} ({{name}})",
+        "selectCompany": "Select a company in the header to view and maintain its department tree.",
+        "sortOrder": "Sort order: {{order}}",
+        "empty": "This company has no departments yet. Create a root department.",
+        "loadErrorTitle": "Could not load the department tree",
+        "loadErrorDescription": "Refresh the page or reselect the company and try again."
+      }
     }
   },
   "admin": {

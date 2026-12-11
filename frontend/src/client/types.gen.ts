@@ -127,6 +127,140 @@ export type CompanyUpdate = {
 };
 
 /**
+ * DepartmentCodeCorrection
+ */
+export type DepartmentCodeCorrection = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * DepartmentCommand
+ */
+export type DepartmentCommand = {
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * DepartmentCreate
+ */
+export type DepartmentCreate = {
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Parent Id
+     */
+    parent_id?: string | null;
+    /**
+     * Sort Order
+     */
+    sort_order?: number;
+};
+
+/**
+ * DepartmentParentUpdate
+ */
+export type DepartmentParentUpdate = {
+    /**
+     * Parent Id
+     */
+    parent_id: string | null;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * DepartmentPublic
+ */
+export type DepartmentPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Parent Id
+     */
+    parent_id: string | null;
+    /**
+     * Sort Order
+     */
+    sort_order: number;
+    /**
+     * Is Active
+     */
+    is_active: boolean;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * DepartmentUpdate
+ */
+export type DepartmentUpdate = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Sort Order
+     */
+    sort_order: number;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * DepartmentsPublic
+ */
+export type DepartmentsPublic = {
+    /**
+     * Data
+     */
+    data: Array<DepartmentPublic>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
  * HTTPValidationError
  */
 export type HTTPValidationError = {
@@ -876,6 +1010,305 @@ export type administrativeCorrectCompanyCodeResponses = {
 };
 
 export type administrativeCorrectCompanyCodeResponse = administrativeCorrectCompanyCodeResponses[keyof administrativeCorrectCompanyCodeResponses];
+
+export type administrativeReadDepartmentsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+    };
+    url: '/api/v1/administrative/departments/';
+};
+
+export type administrativeReadDepartmentsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type administrativeReadDepartmentsError = administrativeReadDepartmentsErrors[keyof administrativeReadDepartmentsErrors];
+
+export type administrativeReadDepartmentsResponses = {
+    /**
+     * Successful Response
+     */
+    200: DepartmentsPublic;
+};
+
+export type administrativeReadDepartmentsResponse = administrativeReadDepartmentsResponses[keyof administrativeReadDepartmentsResponses];
+
+export type administrativeCreateDepartmentData = {
+    body: DepartmentCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/administrative/departments/';
+};
+
+export type administrativeCreateDepartmentErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type administrativeCreateDepartmentError = administrativeCreateDepartmentErrors[keyof administrativeCreateDepartmentErrors];
+
+export type administrativeCreateDepartmentResponses = {
+    /**
+     * Successful Response
+     */
+    201: DepartmentPublic;
+};
+
+export type administrativeCreateDepartmentResponse = administrativeCreateDepartmentResponses[keyof administrativeCreateDepartmentResponses];
+
+export type administrativeReadDepartmentByCodeData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+        /**
+         * Code
+         */
+        code: string;
+    };
+    url: '/api/v1/administrative/departments/resolve/';
+};
+
+export type administrativeReadDepartmentByCodeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type administrativeReadDepartmentByCodeError = administrativeReadDepartmentByCodeErrors[keyof administrativeReadDepartmentByCodeErrors];
+
+export type administrativeReadDepartmentByCodeResponses = {
+    /**
+     * Successful Response
+     */
+    200: DepartmentPublic;
+};
+
+export type administrativeReadDepartmentByCodeResponse = administrativeReadDepartmentByCodeResponses[keyof administrativeReadDepartmentByCodeResponses];
+
+export type administrativeDeleteDepartmentData = {
+    body: DepartmentCommand;
+    path: {
+        /**
+         * Department Id
+         */
+        department_id: string;
+    };
+    query?: never;
+    url: '/api/v1/administrative/departments/{department_id}';
+};
+
+export type administrativeDeleteDepartmentErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type administrativeDeleteDepartmentError = administrativeDeleteDepartmentErrors[keyof administrativeDeleteDepartmentErrors];
+
+export type administrativeDeleteDepartmentResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type administrativeDeleteDepartmentResponse = administrativeDeleteDepartmentResponses[keyof administrativeDeleteDepartmentResponses];
+
+export type administrativeReadDepartmentData = {
+    body?: never;
+    path: {
+        /**
+         * Department Id
+         */
+        department_id: string;
+    };
+    query?: never;
+    url: '/api/v1/administrative/departments/{department_id}';
+};
+
+export type administrativeReadDepartmentErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type administrativeReadDepartmentError = administrativeReadDepartmentErrors[keyof administrativeReadDepartmentErrors];
+
+export type administrativeReadDepartmentResponses = {
+    /**
+     * Successful Response
+     */
+    200: DepartmentPublic;
+};
+
+export type administrativeReadDepartmentResponse = administrativeReadDepartmentResponses[keyof administrativeReadDepartmentResponses];
+
+export type administrativeUpdateDepartmentData = {
+    body: DepartmentUpdate;
+    path: {
+        /**
+         * Department Id
+         */
+        department_id: string;
+    };
+    query?: never;
+    url: '/api/v1/administrative/departments/{department_id}';
+};
+
+export type administrativeUpdateDepartmentErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type administrativeUpdateDepartmentError = administrativeUpdateDepartmentErrors[keyof administrativeUpdateDepartmentErrors];
+
+export type administrativeUpdateDepartmentResponses = {
+    /**
+     * Successful Response
+     */
+    200: DepartmentPublic;
+};
+
+export type administrativeUpdateDepartmentResponse = administrativeUpdateDepartmentResponses[keyof administrativeUpdateDepartmentResponses];
+
+export type administrativeCorrectDepartmentCodeData = {
+    body: DepartmentCodeCorrection;
+    path: {
+        /**
+         * Department Id
+         */
+        department_id: string;
+    };
+    query?: never;
+    url: '/api/v1/administrative/departments/{department_id}/code';
+};
+
+export type administrativeCorrectDepartmentCodeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type administrativeCorrectDepartmentCodeError = administrativeCorrectDepartmentCodeErrors[keyof administrativeCorrectDepartmentCodeErrors];
+
+export type administrativeCorrectDepartmentCodeResponses = {
+    /**
+     * Successful Response
+     */
+    200: DepartmentPublic;
+};
+
+export type administrativeCorrectDepartmentCodeResponse = administrativeCorrectDepartmentCodeResponses[keyof administrativeCorrectDepartmentCodeResponses];
+
+export type administrativeMoveDepartmentData = {
+    body: DepartmentParentUpdate;
+    path: {
+        /**
+         * Department Id
+         */
+        department_id: string;
+    };
+    query?: never;
+    url: '/api/v1/administrative/departments/{department_id}/parent';
+};
+
+export type administrativeMoveDepartmentErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type administrativeMoveDepartmentError = administrativeMoveDepartmentErrors[keyof administrativeMoveDepartmentErrors];
+
+export type administrativeMoveDepartmentResponses = {
+    /**
+     * Successful Response
+     */
+    200: DepartmentPublic;
+};
+
+export type administrativeMoveDepartmentResponse = administrativeMoveDepartmentResponses[keyof administrativeMoveDepartmentResponses];
+
+export type administrativeDeactivateDepartmentData = {
+    body: DepartmentCommand;
+    path: {
+        /**
+         * Department Id
+         */
+        department_id: string;
+    };
+    query?: never;
+    url: '/api/v1/administrative/departments/{department_id}/deactivate';
+};
+
+export type administrativeDeactivateDepartmentErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type administrativeDeactivateDepartmentError = administrativeDeactivateDepartmentErrors[keyof administrativeDeactivateDepartmentErrors];
+
+export type administrativeDeactivateDepartmentResponses = {
+    /**
+     * Successful Response
+     */
+    200: DepartmentPublic;
+};
+
+export type administrativeDeactivateDepartmentResponse = administrativeDeactivateDepartmentResponses[keyof administrativeDeactivateDepartmentResponses];
+
+export type administrativeReactivateDepartmentData = {
+    body: DepartmentCommand;
+    path: {
+        /**
+         * Department Id
+         */
+        department_id: string;
+    };
+    query?: never;
+    url: '/api/v1/administrative/departments/{department_id}/reactivate';
+};
+
+export type administrativeReactivateDepartmentErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type administrativeReactivateDepartmentError = administrativeReactivateDepartmentErrors[keyof administrativeReactivateDepartmentErrors];
+
+export type administrativeReactivateDepartmentResponses = {
+    /**
+     * Successful Response
+     */
+    200: DepartmentPublic;
+};
+
+export type administrativeReactivateDepartmentResponse = administrativeReactivateDepartmentResponses[keyof administrativeReactivateDepartmentResponses];
 
 export type privateCreateUserData = {
     body: PrivateUserCreate;

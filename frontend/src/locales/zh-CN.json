@@ -136,12 +136,20 @@
     "ADMIN_ORG_COMPANY_VERSION_CONFLICT": "此公司已发生变更，请重新读取当前公司后重试。",
     "ADMIN_ORG_COMPANY_DELETE_PROTECTED": "此公司仍被引用，无法删除。",
     "ADMIN_ORG_COMPANY_INACTIVE": "已停用的公司不能承接新分配。",
-    "ADMIN_ORG_COMPANY_NOT_FOUND": "公司不存在，请刷新当前视图。"
+    "ADMIN_ORG_COMPANY_NOT_FOUND": "公司不存在，请刷新当前视图。",
+    "ADMIN_ORG_DEPARTMENT_NOT_FOUND": "部门不存在，请刷新当前视图。",
+    "ADMIN_ORG_DEPARTMENT_CODE_CONFLICT": "此部门编码已在该公司内占用。",
+    "ADMIN_ORG_DEPARTMENT_VERSION_CONFLICT": "此部门已发生变更，请重新读取当前部门后重试。",
+    "ADMIN_ORG_DEPARTMENT_DELETE_PROTECTED": "此部门仍有直接下级或其他引用，无法删除。",
+    "ADMIN_ORG_DEPARTMENT_PARENT_NOT_FOUND": "上级部门不存在，请刷新当前部门树。",
+    "ADMIN_ORG_DEPARTMENT_PARENT_INACTIVE": "已停用的部门不能成为新的上级部门。",
+    "ADMIN_ORG_DEPARTMENT_COMPANY_MISMATCH": "上下级部门必须属于同一家公司。",
+    "ADMIN_ORG_DEPARTMENT_CYCLE": "不能将部门移动到自身或其下级，以免形成循环。"
   },
   "administrative": {
     "headTitle": "行政组织 - dawnAI",
     "title": "行政组织",
-    "description": "维护集团内的平级公司",
+    "description": "维护集团内的平级公司及所选公司的行政部门树",
     "companies": "公司",
     "columnCode": "公司编码",
     "columnName": "公司名称",
@@ -203,6 +211,89 @@
       "view": "查看公司",
       "identityLabel": "内部身份",
       "versionLabel": "当前版本"
+    },
+    "companySelector": {
+      "label": "当前业务公司",
+      "placeholder": "选择公司",
+      "none": "未选择公司",
+      "reset": "重置公司筛选",
+      "unavailable": "所选公司不可用（{{id}}）"
+    },
+    "departments": {
+      "menuLabel": "部门 {{code}}（{{name}}）操作",
+      "form": {
+        "codeLabel": "部门编码",
+        "codePlaceholder": "例如 HR-01",
+        "nameLabel": "部门名称",
+        "namePlaceholder": "部门名称",
+        "sortOrderLabel": "排序值",
+        "codeRequired": "请输入部门编码",
+        "nameRequired": "请输入部门名称",
+        "sortOrderRequired": "请输入排序值",
+        "codeMaxLength": "部门编码最多 100 个字符",
+        "nameMaxLength": "部门名称最多 255 个字符",
+        "sortOrderInvalid": "排序值必须是整数",
+        "cancel": "取消",
+        "save": "保存"
+      },
+      "add": {
+        "rootTitle": "新增顶级部门",
+        "childTitle": "新增下级部门",
+        "rootDescription": "在公司 {{code}}（{{name}}）内创建顶级部门。",
+        "childDescription": "在部门 {{code}}（{{name}}）下创建直接下级，公司归属保持不变。",
+        "inactiveParentHint": "停用部门不能承接新的下级部门",
+        "inactiveCompanyHint": "停用公司不能承接新部门",
+        "toast": "部门创建成功"
+      },
+      "edit": {
+        "title": "编辑部门",
+        "description": "仅修改部门名称和排序值，不改变公司、编码、上级部门或内部身份。",
+        "toast": "部门资料更新成功"
+      },
+      "correctCode": {
+        "title": "纠正部门编码",
+        "description": "显式纠正当前编码，不改变部门的内部身份。旧编码将永久保留占用。",
+        "fieldDescription": "精确匹配只使用当前编码，旧编码不会成为别名。",
+        "confirm": "纠正编码",
+        "toast": "部门编码纠正成功"
+      },
+      "move": {
+        "title": "移动部门",
+        "description": "更换部门 {{code}}（{{name}}）的上级部门，保留整个子树的内部身份、公司归属和相对结构，不修改名称或编码。",
+        "parentLabel": "新的上级部门",
+        "root": "无上级部门（设为顶级部门）",
+        "parentDescription": "自身及所有后代不可选；其他停用部门不可选，当前上级部门即使停用也可保留。",
+        "confirm": "移动部门",
+        "toast": "部门移动成功"
+      },
+      "deactivate": {
+        "title": "停用部门",
+        "description": "仅停用部门 {{code}}（{{name}}）自身，不级联停用下级部门或清空引用。停用后不能成为新的上级部门。",
+        "confirm": "停用",
+        "toast": "部门停用成功"
+      },
+      "reactivate": {
+        "title": "重新启用部门",
+        "description": "仅重新启用部门 {{code}}（{{name}}）自身，不修改其上级或下级部门。",
+        "confirm": "重新启用",
+        "toast": "部门重新启用成功"
+      },
+      "delete": {
+        "title": "删除部门",
+        "description": "物理删除无直接下级且当前引用保护规则允许的部门 {{code}}（{{name}}），不级联删除，当前及历史编码仍永久占用。此操作无法撤销。",
+        "leafOnly": "仅无直接下级的部门可以删除",
+        "confirm": "删除部门",
+        "toast": "部门删除成功"
+      },
+      "tree": {
+        "title": "部门树",
+        "label": "公司 {{code}}（{{name}}）的部门树",
+        "selectCompany": "请从页头选择公司，以查看和维护其部门树。",
+        "sortOrder": "排序值：{{order}}",
+        "empty": "该公司尚无部门，请创建顶级部门。",
+        "loadErrorTitle": "无法读取部门树",
+        "loadErrorDescription": "请刷新页面或重新选择公司后重试。"
+      }
     }
   },
   "admin": {
