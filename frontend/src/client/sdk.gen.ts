@@ -2,7 +2,7 @@
 
 import { type Client, type Options as Options2, type TDataShape, urlSearchParamsBodySerializer } from './client';
 import { client } from './client.gen';
-import type { administrativeCreateCompanyData, administrativeCreateCompanyErrors, administrativeCreateCompanyResponses, administrativeReadCompaniesData, administrativeReadCompaniesResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginTestTokenData, loginTestTokenResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersResetUserPasswordData, usersResetUserPasswordErrors, usersResetUserPasswordResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses } from './types.gen';
+import type { administrativeCorrectCompanyCodeData, administrativeCorrectCompanyCodeErrors, administrativeCorrectCompanyCodeResponses, administrativeCreateCompanyData, administrativeCreateCompanyErrors, administrativeCreateCompanyResponses, administrativeDeactivateCompanyData, administrativeDeactivateCompanyErrors, administrativeDeactivateCompanyResponses, administrativeDeleteCompanyData, administrativeDeleteCompanyErrors, administrativeDeleteCompanyResponses, administrativeReactivateCompanyData, administrativeReactivateCompanyErrors, administrativeReactivateCompanyResponses, administrativeReadCompaniesData, administrativeReadCompaniesResponses, administrativeReadCompanyByCodeData, administrativeReadCompanyByCodeErrors, administrativeReadCompanyByCodeResponses, administrativeReadCompanyData, administrativeReadCompanyErrors, administrativeReadCompanyResponses, administrativeUpdateCompanyData, administrativeUpdateCompanyErrors, administrativeUpdateCompanyResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginTestTokenData, loginTestTokenResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersResetUserPasswordData, usersResetUserPasswordErrors, usersResetUserPasswordResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -220,6 +220,109 @@ export class AdministrativeService {
             responseType: 'json',
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/api/v1/administrative/companies/',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Read Company By Code
+     */
+    public static readCompanyByCode<ThrowOnError extends boolean = true>(options: Options<administrativeReadCompanyByCodeData, ThrowOnError>) {
+        return (options.client ?? client).get<administrativeReadCompanyByCodeResponses, administrativeReadCompanyByCodeErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/administrative/companies/resolve/',
+            ...options
+        });
+    }
+    
+    /**
+     * Delete Company
+     */
+    public static deleteCompany<ThrowOnError extends boolean = true>(options: Options<administrativeDeleteCompanyData, ThrowOnError>) {
+        return (options.client ?? client).delete<administrativeDeleteCompanyResponses, administrativeDeleteCompanyErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/administrative/companies/{company_id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Read Company
+     */
+    public static readCompany<ThrowOnError extends boolean = true>(options: Options<administrativeReadCompanyData, ThrowOnError>) {
+        return (options.client ?? client).get<administrativeReadCompanyResponses, administrativeReadCompanyErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/administrative/companies/{company_id}',
+            ...options
+        });
+    }
+    
+    /**
+     * Update Company
+     */
+    public static updateCompany<ThrowOnError extends boolean = true>(options: Options<administrativeUpdateCompanyData, ThrowOnError>) {
+        return (options.client ?? client).patch<administrativeUpdateCompanyResponses, administrativeUpdateCompanyErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/administrative/companies/{company_id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Deactivate Company
+     */
+    public static deactivateCompany<ThrowOnError extends boolean = true>(options: Options<administrativeDeactivateCompanyData, ThrowOnError>) {
+        return (options.client ?? client).post<administrativeDeactivateCompanyResponses, administrativeDeactivateCompanyErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/administrative/companies/{company_id}/deactivate',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Reactivate Company
+     */
+    public static reactivateCompany<ThrowOnError extends boolean = true>(options: Options<administrativeReactivateCompanyData, ThrowOnError>) {
+        return (options.client ?? client).post<administrativeReactivateCompanyResponses, administrativeReactivateCompanyErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/administrative/companies/{company_id}/reactivate',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Correct Company Code
+     */
+    public static correctCompanyCode<ThrowOnError extends boolean = true>(options: Options<administrativeCorrectCompanyCodeData, ThrowOnError>) {
+        return (options.client ?? client).post<administrativeCorrectCompanyCodeResponses, administrativeCorrectCompanyCodeErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/administrative/companies/{company_id}/code',
             ...options,
             headers: {
                 'Content-Type': 'application/json',

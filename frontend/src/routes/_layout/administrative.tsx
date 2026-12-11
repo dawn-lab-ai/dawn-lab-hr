@@ -24,7 +24,15 @@ export const Route = createFileRoute("/_layout/administrative")({
 
 function CompaniesContent() {
   const { data: companies } = useSuspenseQuery(getCompaniesQueryOptions())
-  return <DataTable columns={companyColumns} data={companies.data} />
+  return (
+    <div data-testid="companies-ready">
+      <DataTable
+        columns={companyColumns}
+        data={companies.data}
+        preservePageOnDataChange
+      />
+    </div>
+  )
 }
 
 function AdministrativeOrganization() {

@@ -5,16 +5,15 @@ import type { CompanyPublic } from "@/client"
 import type { DataTableFeatures } from "@/components/Common/DataTable"
 import { Badge } from "@/components/ui/badge"
 
+import CompanyActionsMenu from "./CompanyActionsMenu"
+import CompanyDetail from "./CompanyDetail"
+
 export const companyColumnDefinitions = [
   {
     accessorKey: "code",
     headingKey: "columnCode",
     skeletonClass: "h-4 w-32",
-    cell: (company: CompanyPublic) => (
-      <span className="font-medium" data-testid="company-code-cell">
-        {company.code}
-      </span>
-    ),
+    cell: (company: CompanyPublic) => <CompanyDetail company={company} />,
   },
   {
     accessorKey: "name",
@@ -33,6 +32,12 @@ export const companyColumnDefinitions = [
           : i18next.t("administrative.inactive")}
       </Badge>
     ),
+  },
+  {
+    accessorKey: "actions",
+    headingKey: "columnActions",
+    skeletonClass: "h-8 w-8",
+    cell: (company: CompanyPublic) => <CompanyActionsMenu company={company} />,
   },
 ] as const
 

@@ -49,6 +49,30 @@ export type CompaniesPublic = {
 };
 
 /**
+ * CompanyCodeCorrection
+ */
+export type CompanyCodeCorrection = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * CompanyCommand
+ */
+export type CompanyCommand = {
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
  * CompanyCreate
  */
 export type CompanyCreate = {
@@ -82,6 +106,24 @@ export type CompanyPublic = {
      * Is Active
      */
     is_active: boolean;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * CompanyUpdate
+ */
+export type CompanyUpdate = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Version
+     */
+    version: number;
 };
 
 /**
@@ -624,6 +666,216 @@ export type administrativeCreateCompanyResponses = {
 };
 
 export type administrativeCreateCompanyResponse = administrativeCreateCompanyResponses[keyof administrativeCreateCompanyResponses];
+
+export type administrativeReadCompanyByCodeData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Code
+         */
+        code: string;
+    };
+    url: '/api/v1/administrative/companies/resolve/';
+};
+
+export type administrativeReadCompanyByCodeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type administrativeReadCompanyByCodeError = administrativeReadCompanyByCodeErrors[keyof administrativeReadCompanyByCodeErrors];
+
+export type administrativeReadCompanyByCodeResponses = {
+    /**
+     * Successful Response
+     */
+    200: CompanyPublic;
+};
+
+export type administrativeReadCompanyByCodeResponse = administrativeReadCompanyByCodeResponses[keyof administrativeReadCompanyByCodeResponses];
+
+export type administrativeDeleteCompanyData = {
+    body: CompanyCommand;
+    path: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+    };
+    query?: never;
+    url: '/api/v1/administrative/companies/{company_id}';
+};
+
+export type administrativeDeleteCompanyErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type administrativeDeleteCompanyError = administrativeDeleteCompanyErrors[keyof administrativeDeleteCompanyErrors];
+
+export type administrativeDeleteCompanyResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type administrativeDeleteCompanyResponse = administrativeDeleteCompanyResponses[keyof administrativeDeleteCompanyResponses];
+
+export type administrativeReadCompanyData = {
+    body?: never;
+    path: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+    };
+    query?: never;
+    url: '/api/v1/administrative/companies/{company_id}';
+};
+
+export type administrativeReadCompanyErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type administrativeReadCompanyError = administrativeReadCompanyErrors[keyof administrativeReadCompanyErrors];
+
+export type administrativeReadCompanyResponses = {
+    /**
+     * Successful Response
+     */
+    200: CompanyPublic;
+};
+
+export type administrativeReadCompanyResponse = administrativeReadCompanyResponses[keyof administrativeReadCompanyResponses];
+
+export type administrativeUpdateCompanyData = {
+    body: CompanyUpdate;
+    path: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+    };
+    query?: never;
+    url: '/api/v1/administrative/companies/{company_id}';
+};
+
+export type administrativeUpdateCompanyErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type administrativeUpdateCompanyError = administrativeUpdateCompanyErrors[keyof administrativeUpdateCompanyErrors];
+
+export type administrativeUpdateCompanyResponses = {
+    /**
+     * Successful Response
+     */
+    200: CompanyPublic;
+};
+
+export type administrativeUpdateCompanyResponse = administrativeUpdateCompanyResponses[keyof administrativeUpdateCompanyResponses];
+
+export type administrativeDeactivateCompanyData = {
+    body: CompanyCommand;
+    path: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+    };
+    query?: never;
+    url: '/api/v1/administrative/companies/{company_id}/deactivate';
+};
+
+export type administrativeDeactivateCompanyErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type administrativeDeactivateCompanyError = administrativeDeactivateCompanyErrors[keyof administrativeDeactivateCompanyErrors];
+
+export type administrativeDeactivateCompanyResponses = {
+    /**
+     * Successful Response
+     */
+    200: CompanyPublic;
+};
+
+export type administrativeDeactivateCompanyResponse = administrativeDeactivateCompanyResponses[keyof administrativeDeactivateCompanyResponses];
+
+export type administrativeReactivateCompanyData = {
+    body: CompanyCommand;
+    path: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+    };
+    query?: never;
+    url: '/api/v1/administrative/companies/{company_id}/reactivate';
+};
+
+export type administrativeReactivateCompanyErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type administrativeReactivateCompanyError = administrativeReactivateCompanyErrors[keyof administrativeReactivateCompanyErrors];
+
+export type administrativeReactivateCompanyResponses = {
+    /**
+     * Successful Response
+     */
+    200: CompanyPublic;
+};
+
+export type administrativeReactivateCompanyResponse = administrativeReactivateCompanyResponses[keyof administrativeReactivateCompanyResponses];
+
+export type administrativeCorrectCompanyCodeData = {
+    body: CompanyCodeCorrection;
+    path: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+    };
+    query?: never;
+    url: '/api/v1/administrative/companies/{company_id}/code';
+};
+
+export type administrativeCorrectCompanyCodeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type administrativeCorrectCompanyCodeError = administrativeCorrectCompanyCodeErrors[keyof administrativeCorrectCompanyCodeErrors];
+
+export type administrativeCorrectCompanyCodeResponses = {
+    /**
+     * Successful Response
+     */
+    200: CompanyPublic;
+};
+
+export type administrativeCorrectCompanyCodeResponse = administrativeCorrectCompanyCodeResponses[keyof administrativeCorrectCompanyCodeResponses];
 
 export type privateCreateUserData = {
     body: PrivateUserCreate;

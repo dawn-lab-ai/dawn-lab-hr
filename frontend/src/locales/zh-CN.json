@@ -132,7 +132,11 @@
     "USERS_NOT_FOUND": "用户不存在",
     "USERS_ID_NOT_FOUND": "此 ID 对应的用户不存在",
     "USERS_CODE_CONFLICT": "此用户编码已被其他用户使用",
-    "ADMIN_ORG_COMPANY_CODE_CONFLICT": "此公司编码已占用"
+    "ADMIN_ORG_COMPANY_CODE_CONFLICT": "此公司编码已占用",
+    "ADMIN_ORG_COMPANY_VERSION_CONFLICT": "此公司已发生变更，请重新读取当前公司后重试。",
+    "ADMIN_ORG_COMPANY_DELETE_PROTECTED": "此公司仍被引用，无法删除。",
+    "ADMIN_ORG_COMPANY_INACTIVE": "已停用的公司不能承接新分配。",
+    "ADMIN_ORG_COMPANY_NOT_FOUND": "公司不存在，请刷新当前视图。"
   },
   "administrative": {
     "headTitle": "行政组织 - dawnAI",
@@ -142,6 +146,8 @@
     "columnCode": "公司编码",
     "columnName": "公司名称",
     "columnStatus": "状态",
+    "columnActions": "操作",
+    "menuLabel": "公司操作",
     "active": "启用",
     "inactive": "停用",
     "form": {
@@ -160,6 +166,43 @@
       "title": "新增公司",
       "description": "创建具有唯一编码的公司，公司名称可以重复。",
       "toast": "公司创建成功"
+    },
+    "edit": {
+      "title": "编辑公司",
+      "description": "修改公司普通资料，不改变公司编码或内部身份。",
+      "toast": "公司资料更新成功"
+    },
+    "correctCode": {
+      "title": "纠正公司编码",
+      "description": "显式纠正当前编码，不改变公司的内部身份。旧编码将永久保留占用。",
+      "fieldDescription": "精确匹配只使用当前编码，旧编码不会成为别名。",
+      "confirm": "纠正编码",
+      "toast": "公司编码纠正成功"
+    },
+    "deactivate": {
+      "title": "停用公司",
+      "description": "仅停用当前公司，不清空引用或修改子档案，但该公司不能再承接新分配。",
+      "confirm": "停用",
+      "toast": "公司停用成功"
+    },
+    "reactivate": {
+      "title": "重新启用公司",
+      "description": "仅重新启用当前公司，使其可以再次承接新分配，不修改其他档案。",
+      "confirm": "重新启用",
+      "toast": "公司重新启用成功"
+    },
+    "delete": {
+      "title": "删除公司",
+      "description": "仅物理删除无引用的公司，不级联删除引用，当前及历史编码仍永久占用。此操作无法撤销。",
+      "confirm": "删除公司",
+      "toast": "公司删除成功"
+    },
+    "detail": {
+      "title": "公司详情",
+      "description": "公司的当前视图，维护操作成功后此处会同步刷新。",
+      "view": "查看公司",
+      "identityLabel": "内部身份",
+      "versionLabel": "当前版本"
     }
   },
   "admin": {

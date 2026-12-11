@@ -132,7 +132,11 @@
     "USERS_NOT_FOUND": "User not found",
     "USERS_ID_NOT_FOUND": "The user with this id does not exist in the system",
     "USERS_CODE_CONFLICT": "User with this user_code already exists",
-    "ADMIN_ORG_COMPANY_CODE_CONFLICT": "This company code is already in use"
+    "ADMIN_ORG_COMPANY_CODE_CONFLICT": "This company code is already in use",
+    "ADMIN_ORG_COMPANY_VERSION_CONFLICT": "This company has changed. Reload the current company and try again.",
+    "ADMIN_ORG_COMPANY_DELETE_PROTECTED": "This company is still referenced and cannot be deleted.",
+    "ADMIN_ORG_COMPANY_INACTIVE": "An inactive company cannot accept new assignments.",
+    "ADMIN_ORG_COMPANY_NOT_FOUND": "Company not found. Reload the current view."
   },
   "administrative": {
     "headTitle": "Administrative Organization - dawnAI",
@@ -142,6 +146,8 @@
     "columnCode": "Company Code",
     "columnName": "Company Name",
     "columnStatus": "Status",
+    "columnActions": "Actions",
+    "menuLabel": "Company actions",
     "active": "Active",
     "inactive": "Inactive",
     "form": {
@@ -160,6 +166,43 @@
       "title": "Add Company",
       "description": "Create a company with a unique code. Names may be repeated.",
       "toast": "Company created successfully"
+    },
+    "edit": {
+      "title": "Edit Company",
+      "description": "Update ordinary company details. The company code and internal identity stay unchanged.",
+      "toast": "Company updated successfully"
+    },
+    "correctCode": {
+      "title": "Correct Company Code",
+      "description": "Explicitly correct the current code without changing the company's internal identity. Old codes remain permanently reserved.",
+      "fieldDescription": "Only the current code is used for exact matching; old codes do not become aliases.",
+      "confirm": "Correct Code",
+      "toast": "Company code corrected successfully"
+    },
+    "deactivate": {
+      "title": "Deactivate Company",
+      "description": "Deactivate only this company. Existing references and child records are not cleared or changed, but the company cannot accept new assignments.",
+      "confirm": "Deactivate",
+      "toast": "Company deactivated successfully"
+    },
+    "reactivate": {
+      "title": "Reactivate Company",
+      "description": "Reactivate only this company so it can accept new assignments again. No other record is changed.",
+      "confirm": "Reactivate",
+      "toast": "Company reactivated successfully"
+    },
+    "delete": {
+      "title": "Delete Company",
+      "description": "Permanently delete only an unreferenced company. No references are cascaded, and all current and historical codes remain reserved. This cannot be undone.",
+      "confirm": "Delete Company",
+      "toast": "Company deleted successfully"
+    },
+    "detail": {
+      "title": "Company Details",
+      "description": "Current company view. Maintenance actions refresh these values.",
+      "view": "View company",
+      "identityLabel": "Internal Identity",
+      "versionLabel": "Current Version"
     }
   },
   "admin": {

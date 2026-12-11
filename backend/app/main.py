@@ -9,8 +9,18 @@ from app.administrative.authorization import AuthorizationDenied
 from app.administrative.http_errors import (
     authorization_denied_response,
     company_code_conflict_response,
+    company_delete_protected_response,
+    company_inactive_response,
+    company_not_found_response,
+    company_version_conflict_response,
 )
-from app.administrative.service import CompanyCodeConflict
+from app.administrative.service import (
+    CompanyCodeConflict,
+    CompanyDeleteProtected,
+    CompanyInactive,
+    CompanyNotFound,
+    CompanyVersionConflict,
+)
 from app.api.main import api_router
 from app.core.config import settings
 
@@ -40,5 +50,9 @@ app.add_middleware(
 
 app.add_exception_handler(AuthorizationDenied, authorization_denied_response)
 app.add_exception_handler(CompanyCodeConflict, company_code_conflict_response)
+app.add_exception_handler(CompanyDeleteProtected, company_delete_protected_response)
+app.add_exception_handler(CompanyInactive, company_inactive_response)
+app.add_exception_handler(CompanyNotFound, company_not_found_response)
+app.add_exception_handler(CompanyVersionConflict, company_version_conflict_response)
 app.include_router(api_router, prefix=settings.API_V1_STR)
 app.frontend("/", directory=FRONTEND_DIR)

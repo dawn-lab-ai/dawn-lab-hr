@@ -9,6 +9,7 @@ class Company(SQLModel, table=True):
     code_key: str = Field(max_length=400, unique=True)
     name: str = Field(max_length=255)
     is_active: bool = True
+    version: int = Field(default=1, sa_column_kwargs={"server_default": "1"})
 
 
 class CompanyCodeReservation(SQLModel, table=True):

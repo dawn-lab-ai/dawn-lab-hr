@@ -13,6 +13,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
 } from "lucide-react"
+import { useLayoutEffect } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
@@ -42,18 +43,28 @@ export type DataTableFeatures = typeof dataTableFeatures
 interface DataTableProps<TData extends RowData> {
   columns: ColumnDef<DataTableFeatures, TData>[]
   data: TData[]
+  preservePageOnDataChange?: boolean
 }
 
 export function DataTable<TData extends RowData>({
   columns,
   data,
+  preservePageOnDataChange = false,
 }: DataTableProps<TData>) {
   const { t } = useTranslation()
   const table = useTable({
     features: dataTableFeatures,
     data,
     columns,
+    autoResetPageIndex: !preservePageOnDataChange,
   })
+  const pageCount = table.getPageCount()
+  const pageIndex = table.state.pagination.pageIndex
+  useLayoutEffect(() => {
+    if (pageIndex >= pageCount) {
+      table.setPageIndex(Math.max(0, pageCount - 1))
+    }
+  }, [pageCount, pageIndex, table])
 
   return (
     <div className="flex flex-col gap-4">

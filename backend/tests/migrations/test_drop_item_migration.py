@@ -261,7 +261,7 @@ def test_downgrade_recreates_empty_item_table_with_previous_structure(
     command.upgrade(config, "head")
     _assert_isolation_pinned(url, _single_head(config))
 
-    command.downgrade(config, "-1")
+    command.downgrade(config, OLD_HEAD)
 
     with _engine(url) as engine:
         assert _applied_revision(engine) == OLD_HEAD
@@ -314,7 +314,7 @@ def test_downgrade_then_reupgrade_drops_item_again_and_preserves_users(
     command.upgrade(config, "head")
     _assert_isolation_pinned(url, head)
 
-    command.downgrade(config, "-1")
+    command.downgrade(config, OLD_HEAD)
 
     with _engine(url) as engine:
         # Users survive the downgrade; the item table comes back empty.

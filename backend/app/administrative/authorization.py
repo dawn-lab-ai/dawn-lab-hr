@@ -12,6 +12,8 @@ class AdministrativeResource(StrEnum):
 class AdministrativeAction(StrEnum):
     READ = "read"
     CREATE = "create"
+    UPDATE = "update"
+    DELETE = "delete"
 
 
 @dataclass(frozen=True)
@@ -26,6 +28,8 @@ class AuthorizationDenied(Exception):
 _ALLOWED = {
     (AdministrativeResource.COMPANY, AdministrativeAction.READ),
     (AdministrativeResource.COMPANY, AdministrativeAction.CREATE),
+    (AdministrativeResource.COMPANY, AdministrativeAction.UPDATE),
+    (AdministrativeResource.COMPANY, AdministrativeAction.DELETE),
 }
 
 
