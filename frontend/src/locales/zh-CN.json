@@ -30,7 +30,13 @@
   },
   "nav": {
     "dashboard": "仪表盘",
-    "admin": "管理"
+    "admin": "管理",
+    "settings": "用户设置",
+    "foundation": "基础管理",
+    "administrative": "行政组织"
+  },
+  "breadcrumb": {
+    "label": "面包屑"
   },
   "menu": {
     "userSettings": "用户设置",
@@ -125,7 +131,36 @@
     "USERS_FORBIDDEN": "您没有执行此操作的权限",
     "USERS_NOT_FOUND": "用户不存在",
     "USERS_ID_NOT_FOUND": "此 ID 对应的用户不存在",
-    "USERS_CODE_CONFLICT": "此用户编码已被其他用户使用"
+    "USERS_CODE_CONFLICT": "此用户编码已被其他用户使用",
+    "ADMIN_ORG_COMPANY_CODE_CONFLICT": "此公司编码已占用"
+  },
+  "administrative": {
+    "headTitle": "行政组织 - dawnAI",
+    "title": "行政组织",
+    "description": "维护集团内的平级公司",
+    "companies": "公司",
+    "columnCode": "公司编码",
+    "columnName": "公司名称",
+    "columnStatus": "状态",
+    "active": "启用",
+    "inactive": "停用",
+    "form": {
+      "codeLabel": "公司编码",
+      "codePlaceholder": "例如 YC-01",
+      "nameLabel": "公司名称",
+      "namePlaceholder": "公司名称",
+      "codeRequired": "请输入公司编码",
+      "nameRequired": "请输入公司名称",
+      "codeMaxLength": "公司编码最多 100 个字符",
+      "nameMaxLength": "公司名称最多 255 个字符",
+      "cancel": "取消",
+      "save": "保存"
+    },
+    "add": {
+      "title": "新增公司",
+      "description": "创建具有唯一编码的公司，公司名称可以重复。",
+      "toast": "公司创建成功"
+    }
   },
   "admin": {
     "headTitle": "用户管理 - dawnAI",

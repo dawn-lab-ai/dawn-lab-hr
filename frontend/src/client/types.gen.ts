@@ -35,6 +35,56 @@ export type Body_login_login_access_token = {
 };
 
 /**
+ * CompaniesPublic
+ */
+export type CompaniesPublic = {
+    /**
+     * Data
+     */
+    data: Array<CompanyPublic>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * CompanyCreate
+ */
+export type CompanyCreate = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * CompanyPublic
+ */
+export type CompanyPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Is Active
+     */
+    is_active: boolean;
+};
+
+/**
  * HTTPValidationError
  */
 export type HTTPValidationError = {
@@ -533,6 +583,47 @@ export type usersResetUserPasswordResponses = {
 };
 
 export type usersResetUserPasswordResponse = usersResetUserPasswordResponses[keyof usersResetUserPasswordResponses];
+
+export type administrativeReadCompaniesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/administrative/companies/';
+};
+
+export type administrativeReadCompaniesResponses = {
+    /**
+     * Successful Response
+     */
+    200: CompaniesPublic;
+};
+
+export type administrativeReadCompaniesResponse = administrativeReadCompaniesResponses[keyof administrativeReadCompaniesResponses];
+
+export type administrativeCreateCompanyData = {
+    body: CompanyCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/administrative/companies/';
+};
+
+export type administrativeCreateCompanyErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type administrativeCreateCompanyError = administrativeCreateCompanyErrors[keyof administrativeCreateCompanyErrors];
+
+export type administrativeCreateCompanyResponses = {
+    /**
+     * Successful Response
+     */
+    201: CompanyPublic;
+};
+
+export type administrativeCreateCompanyResponse = administrativeCreateCompanyResponses[keyof administrativeCreateCompanyResponses];
 
 export type privateCreateUserData = {
     body: PrivateUserCreate;

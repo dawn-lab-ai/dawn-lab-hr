@@ -1,0 +1,1 @@
+"""Administrative organization bounded context."""

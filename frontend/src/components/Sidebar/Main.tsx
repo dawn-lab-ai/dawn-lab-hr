@@ -11,7 +11,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 
-export type NavItemKey = "dashboard" | "items" | "admin"
+export type NavItemKey = "dashboard" | "items" | "admin" | "administrative"
 
 export type Item = {
   icon: LucideIcon

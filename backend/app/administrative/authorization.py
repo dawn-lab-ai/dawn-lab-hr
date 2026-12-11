@@ -1,0 +1,43 @@
+import uuid
+from dataclasses import dataclass
+from enum import StrEnum
+
+from app.models import User
+
+
+class AdministrativeResource(StrEnum):
+    COMPANY = "company"
+
+
+class AdministrativeAction(StrEnum):
+    READ = "read"
+    CREATE = "create"
+
+
+@dataclass(frozen=True)
+class AdministrativeContext:
+    company_id: uuid.UUID | None = None
+
+
+class AuthorizationDenied(Exception):
+    pass
+
+
+_ALLOWED = {
+    (AdministrativeResource.COMPANY, AdministrativeAction.READ),
+    (AdministrativeResource.COMPANY, AdministrativeAction.CREATE),
+}
+
+
+def authorize(
+    *,
+    operator: User,
+    resource: AdministrativeResource,
+    action: AdministrativeAction,
+    context: AdministrativeContext,
+) -> None:
+    """Central policy seam for every administrative read and command."""
+    _ = context  # Reserved for current and future administrative ownership rules.
+    if operator.is_active and (resource, action) in _ALLOWED:
+        return
+    raise AuthorizationDenied

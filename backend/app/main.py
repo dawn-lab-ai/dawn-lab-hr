@@ -5,6 +5,12 @@ from fastapi import FastAPI
 from fastapi.routing import APIRoute
 from starlette.middleware.cors import CORSMiddleware
 
+from app.administrative.authorization import AuthorizationDenied
+from app.administrative.http_errors import (
+    authorization_denied_response,
+    company_code_conflict_response,
+)
+from app.administrative.service import CompanyCodeConflict
 from app.api.main import api_router
 from app.core.config import settings
 
@@ -32,5 +38,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.add_exception_handler(AuthorizationDenied, authorization_denied_response)
+app.add_exception_handler(CompanyCodeConflict, company_code_conflict_response)
 app.include_router(api_router, prefix=settings.API_V1_STR)
 app.frontend("/", directory=FRONTEND_DIR)

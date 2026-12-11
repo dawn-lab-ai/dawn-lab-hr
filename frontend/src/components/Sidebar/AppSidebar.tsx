@@ -1,4 +1,4 @@
-import { Home, Users } from "lucide-react"
+import { Building2, Home, Users } from "lucide-react"
 
 import { SidebarAppearance } from "@/components/Common/Appearance"
 import { SidebarLanguageSwitcher } from "@/components/Common/LanguageSwitcher"
@@ -13,7 +13,14 @@ import useAuth from "@/hooks/useAuth"
 import { type Item, Main } from "./Main"
 import { User } from "./User"
 
-const baseItems: Item[] = [{ icon: Home, titleKey: "dashboard", path: "/" }]
+const baseItems: Item[] = [
+  { icon: Home, titleKey: "dashboard", path: "/" },
+  {
+    icon: Building2,
+    titleKey: "administrative",
+    path: "/administrative",
+  },
+]
 
 export function AppSidebar() {
   const { user: currentUser } = useAuth()

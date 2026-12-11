@@ -30,7 +30,13 @@
   },
   "nav": {
     "dashboard": "Dashboard",
-    "admin": "Admin"
+    "admin": "Admin",
+    "settings": "User Settings",
+    "foundation": "Foundation",
+    "administrative": "Administrative Organization"
+  },
+  "breadcrumb": {
+    "label": "Breadcrumb"
   },
   "menu": {
     "userSettings": "User Settings",
@@ -125,7 +131,36 @@
     "USERS_FORBIDDEN": "The user doesn't have enough privileges",
     "USERS_NOT_FOUND": "User not found",
     "USERS_ID_NOT_FOUND": "The user with this id does not exist in the system",
-    "USERS_CODE_CONFLICT": "User with this user_code already exists"
+    "USERS_CODE_CONFLICT": "User with this user_code already exists",
+    "ADMIN_ORG_COMPANY_CODE_CONFLICT": "This company code is already in use"
+  },
+  "administrative": {
+    "headTitle": "Administrative Organization - dawnAI",
+    "title": "Administrative Organization",
+    "description": "Maintain peer companies within the group",
+    "companies": "Companies",
+    "columnCode": "Company Code",
+    "columnName": "Company Name",
+    "columnStatus": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "form": {
+      "codeLabel": "Company Code",
+      "codePlaceholder": "e.g. YC-01",
+      "nameLabel": "Company Name",
+      "namePlaceholder": "Company name",
+      "codeRequired": "Company code is required",
+      "nameRequired": "Company name is required",
+      "codeMaxLength": "Company code must be at most 100 characters",
+      "nameMaxLength": "Company name must be at most 255 characters",
+      "cancel": "Cancel",
+      "save": "Save"
+    },
+    "add": {
+      "title": "Add Company",
+      "description": "Create a company with a unique code. Names may be repeated.",
+      "toast": "Company created successfully"
+    }
   },
   "admin": {
     "headTitle": "Users - dawnAI",

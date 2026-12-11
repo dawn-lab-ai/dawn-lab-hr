@@ -1,4 +1,3 @@
-import os
 from logging.config import fileConfig
 
 from alembic import context
@@ -19,6 +18,7 @@ fileConfig(config.config_file_name)
 # target_metadata = mymodel.Base.metadata
 # target_metadata = None
 
+from app.administrative import models as administrative_models  # noqa
 from app.models import SQLModel  # noqa
 from app.core.config import settings # noqa
 
@@ -34,7 +34,9 @@ def get_url():
     # Isolation override used by tests/migrations: honoured only when the custom
     # option is explicitly set on the Alembic Config, otherwise the global
     # Settings URL applies exactly as before.
-    custom_url = config.get_main_option("item_removal_database_url")
+    custom_url = config.get_main_option("test_database_url") or config.get_main_option(
+        "item_removal_database_url"
+    )
     if custom_url:
         return custom_url
     return str(settings.DATABASE_URL)
