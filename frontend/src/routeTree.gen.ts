@@ -14,6 +14,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as LayoutIndexRouteImport } from './routes/_layout/index'
 import { Route as LayoutAdminRouteImport } from './routes/_layout/admin'
 import { Route as LayoutAdministrativeRouteImport } from './routes/_layout/administrative'
+import { Route as LayoutPositionsRouteImport } from './routes/_layout/positions'
 import { Route as LayoutSettingsRouteImport } from './routes/_layout/settings'
 
 const LayoutRoute = LayoutRouteImport.update({
@@ -40,6 +41,11 @@ const LayoutAdministrativeRoute = LayoutAdministrativeRouteImport.update({
   path: '/administrative',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutPositionsRoute = LayoutPositionsRouteImport.update({
+  id: '/positions',
+  path: '/positions',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutSettingsRoute = LayoutSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -51,12 +57,14 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/admin': typeof LayoutAdminRoute
   '/administrative': typeof LayoutAdministrativeRoute
+  '/positions': typeof LayoutPositionsRoute
   '/settings': typeof LayoutSettingsRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/admin': typeof LayoutAdminRoute
   '/administrative': typeof LayoutAdministrativeRoute
+  '/positions': typeof LayoutPositionsRoute
   '/settings': typeof LayoutSettingsRoute
   '/': typeof LayoutIndexRoute
 }
@@ -66,20 +74,23 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_layout/admin': typeof LayoutAdminRoute
   '/_layout/administrative': typeof LayoutAdministrativeRoute
+  '/_layout/positions': typeof LayoutPositionsRoute
   '/_layout/settings': typeof LayoutSettingsRoute
   '/_layout/': typeof LayoutIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/admin' | '/administrative' | '/settings'
+  fullPaths:
+    '/' | '/login' | '/admin' | '/administrative' | '/positions' | '/settings'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/admin' | '/administrative' | '/settings' | '/'
+  to: '/login' | '/admin' | '/administrative' | '/positions' | '/settings' | '/'
   id:
     | '__root__'
     | '/_layout'
     | '/login'
     | '/_layout/admin'
     | '/_layout/administrative'
+    | '/_layout/positions'
     | '/_layout/settings'
     | '/_layout/'
   fileRoutesById: FileRoutesById
@@ -126,6 +137,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAdministrativeRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/positions': {
+      id: '/_layout/positions'
+      path: '/positions'
+      fullPath: '/positions'
+      preLoaderRoute: typeof LayoutPositionsRouteImport
+      parentRoute: typeof LayoutRoute
+    }
     '/_layout/settings': {
       id: '/_layout/settings'
       path: '/settings'
@@ -139,6 +157,7 @@ declare module '@tanstack/react-router' {
 interface LayoutRouteChildren {
   LayoutAdminRoute: typeof LayoutAdminRoute
   LayoutAdministrativeRoute: typeof LayoutAdministrativeRoute
+  LayoutPositionsRoute: typeof LayoutPositionsRoute
   LayoutSettingsRoute: typeof LayoutSettingsRoute
   LayoutIndexRoute: typeof LayoutIndexRoute
 }
@@ -146,6 +165,7 @@ interface LayoutRouteChildren {
 const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutAdminRoute: LayoutAdminRoute,
   LayoutAdministrativeRoute: LayoutAdministrativeRoute,
+  LayoutPositionsRoute: LayoutPositionsRoute,
   LayoutSettingsRoute: LayoutSettingsRoute,
   LayoutIndexRoute: LayoutIndexRoute,
 }

@@ -1,4 +1,4 @@
-import { Building2, Home, Users } from "lucide-react"
+import { BriefcaseBusiness, Building2, Home, Users } from "lucide-react"
 
 import { SidebarAppearance } from "@/components/Common/Appearance"
 import { SidebarLanguageSwitcher } from "@/components/Common/LanguageSwitcher"
@@ -19,6 +19,11 @@ const baseItems: Item[] = [
     icon: Building2,
     titleKey: "administrative",
     path: "/administrative",
+  },
+  {
+    icon: BriefcaseBusiness,
+    titleKey: "positions",
+    path: "/positions",
   },
 ]
 

@@ -44,12 +44,16 @@ interface DataTableProps<TData extends RowData> {
   columns: ColumnDef<DataTableFeatures, TData>[]
   data: TData[]
   preservePageOnDataChange?: boolean
+  getRowTestId?: (data: TData) => string
+  getRowDataAttributes?: (data: TData) => Record<string, string | undefined>
 }
 
 export function DataTable<TData extends RowData>({
   columns,
   data,
   preservePageOnDataChange = false,
+  getRowTestId,
+  getRowDataAttributes,
 }: DataTableProps<TData>) {
   const { t } = useTranslation()
   const table = useTable({
@@ -90,7 +94,11 @@ export function DataTable<TData extends RowData>({
         <TableBody>
           {table.getRowModel().rows.length ? (
             table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id}>
+              <TableRow
+                key={row.id}
+                data-testid={getRowTestId?.(row.original)}
+                {...getRowDataAttributes?.(row.original)}
+              >
                 {row.getAllCells().map((cell) => (
                   <TableCell key={cell.id}>
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}

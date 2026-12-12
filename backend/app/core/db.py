@@ -1,3 +1,4 @@
+from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, create_engine, select
 
 from app import crud
@@ -5,6 +6,15 @@ from app.core.config import settings
 from app.models import User, UserCreate
 
 engine = create_engine(str(settings.DATABASE_URL), pool_pre_ping=True)
+
+
+def has_integrity_constraint(error: IntegrityError, constraint_names: set[str]) -> bool:
+    diagnostics = getattr(error.orig, "diag", None)
+    return getattr(diagnostics, "constraint_name", None) in constraint_names
+
+
+def has_sqlstate(error: IntegrityError, sqlstate: str) -> bool:
+    return getattr(error.orig, "sqlstate", None) == sqlstate
 
 
 # make sure all SQLModel models are imported (app.models) before initializing DB

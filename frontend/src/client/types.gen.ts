@@ -281,6 +281,106 @@ export type Message = {
 };
 
 /**
+ * PositionCodeCorrection
+ */
+export type PositionCodeCorrection = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * PositionCommand
+ */
+export type PositionCommand = {
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * PositionCreate
+ */
+export type PositionCreate = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * PositionPublic
+ */
+export type PositionPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Is Active
+     */
+    is_active: boolean;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * PositionUpdate
+ */
+export type PositionUpdate = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * PositionsPublic
+ */
+export type PositionsPublic = {
+    /**
+     * Data
+     */
+    data: Array<PositionPublic>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
  * PrivateUserCreate
  */
 export type PrivateUserCreate = {
@@ -1309,6 +1409,275 @@ export type administrativeReactivateDepartmentResponses = {
 };
 
 export type administrativeReactivateDepartmentResponse = administrativeReactivateDepartmentResponses[keyof administrativeReactivateDepartmentResponses];
+
+export type positionsReadPositionsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+    };
+    url: '/api/v1/positions/';
+};
+
+export type positionsReadPositionsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type positionsReadPositionsError = positionsReadPositionsErrors[keyof positionsReadPositionsErrors];
+
+export type positionsReadPositionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PositionsPublic;
+};
+
+export type positionsReadPositionsResponse = positionsReadPositionsResponses[keyof positionsReadPositionsResponses];
+
+export type positionsCreatePositionData = {
+    body: PositionCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/positions/';
+};
+
+export type positionsCreatePositionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type positionsCreatePositionError = positionsCreatePositionErrors[keyof positionsCreatePositionErrors];
+
+export type positionsCreatePositionResponses = {
+    /**
+     * Successful Response
+     */
+    201: PositionPublic;
+};
+
+export type positionsCreatePositionResponse = positionsCreatePositionResponses[keyof positionsCreatePositionResponses];
+
+export type positionsReadPositionByCodeData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Code
+         */
+        code: string;
+        /**
+         * Company Id
+         */
+        company_id: string;
+    };
+    url: '/api/v1/positions/resolve/';
+};
+
+export type positionsReadPositionByCodeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type positionsReadPositionByCodeError = positionsReadPositionByCodeErrors[keyof positionsReadPositionByCodeErrors];
+
+export type positionsReadPositionByCodeResponses = {
+    /**
+     * Successful Response
+     */
+    200: PositionPublic;
+};
+
+export type positionsReadPositionByCodeResponse = positionsReadPositionByCodeResponses[keyof positionsReadPositionByCodeResponses];
+
+export type positionsDeletePositionData = {
+    body: PositionCommand;
+    path: {
+        /**
+         * Position Id
+         */
+        position_id: string;
+    };
+    query?: never;
+    url: '/api/v1/positions/{position_id}';
+};
+
+export type positionsDeletePositionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type positionsDeletePositionError = positionsDeletePositionErrors[keyof positionsDeletePositionErrors];
+
+export type positionsDeletePositionResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type positionsDeletePositionResponse = positionsDeletePositionResponses[keyof positionsDeletePositionResponses];
+
+export type positionsReadPositionData = {
+    body?: never;
+    path: {
+        /**
+         * Position Id
+         */
+        position_id: string;
+    };
+    query?: never;
+    url: '/api/v1/positions/{position_id}';
+};
+
+export type positionsReadPositionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type positionsReadPositionError = positionsReadPositionErrors[keyof positionsReadPositionErrors];
+
+export type positionsReadPositionResponses = {
+    /**
+     * Successful Response
+     */
+    200: PositionPublic;
+};
+
+export type positionsReadPositionResponse = positionsReadPositionResponses[keyof positionsReadPositionResponses];
+
+export type positionsUpdatePositionData = {
+    body: PositionUpdate;
+    path: {
+        /**
+         * Position Id
+         */
+        position_id: string;
+    };
+    query?: never;
+    url: '/api/v1/positions/{position_id}';
+};
+
+export type positionsUpdatePositionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type positionsUpdatePositionError = positionsUpdatePositionErrors[keyof positionsUpdatePositionErrors];
+
+export type positionsUpdatePositionResponses = {
+    /**
+     * Successful Response
+     */
+    200: PositionPublic;
+};
+
+export type positionsUpdatePositionResponse = positionsUpdatePositionResponses[keyof positionsUpdatePositionResponses];
+
+export type positionsCorrectPositionCodeData = {
+    body: PositionCodeCorrection;
+    path: {
+        /**
+         * Position Id
+         */
+        position_id: string;
+    };
+    query?: never;
+    url: '/api/v1/positions/{position_id}/code';
+};
+
+export type positionsCorrectPositionCodeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type positionsCorrectPositionCodeError = positionsCorrectPositionCodeErrors[keyof positionsCorrectPositionCodeErrors];
+
+export type positionsCorrectPositionCodeResponses = {
+    /**
+     * Successful Response
+     */
+    200: PositionPublic;
+};
+
+export type positionsCorrectPositionCodeResponse = positionsCorrectPositionCodeResponses[keyof positionsCorrectPositionCodeResponses];
+
+export type positionsDeactivatePositionData = {
+    body: PositionCommand;
+    path: {
+        /**
+         * Position Id
+         */
+        position_id: string;
+    };
+    query?: never;
+    url: '/api/v1/positions/{position_id}/deactivate';
+};
+
+export type positionsDeactivatePositionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type positionsDeactivatePositionError = positionsDeactivatePositionErrors[keyof positionsDeactivatePositionErrors];
+
+export type positionsDeactivatePositionResponses = {
+    /**
+     * Successful Response
+     */
+    200: PositionPublic;
+};
+
+export type positionsDeactivatePositionResponse = positionsDeactivatePositionResponses[keyof positionsDeactivatePositionResponses];
+
+export type positionsReactivatePositionData = {
+    body: PositionCommand;
+    path: {
+        /**
+         * Position Id
+         */
+        position_id: string;
+    };
+    query?: never;
+    url: '/api/v1/positions/{position_id}/reactivate';
+};
+
+export type positionsReactivatePositionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type positionsReactivatePositionError = positionsReactivatePositionErrors[keyof positionsReactivatePositionErrors];
+
+export type positionsReactivatePositionResponses = {
+    /**
+     * Successful Response
+     */
+    200: PositionPublic;
+};
+
+export type positionsReactivatePositionResponse = positionsReactivatePositionResponses[keyof positionsReactivatePositionResponses];
 
 export type privateCreateUserData = {
     body: PrivateUserCreate;

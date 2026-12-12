@@ -20,12 +20,19 @@ const NO_COMPANY = "__no_company__"
 
 const breadcrumbs = [
   { prefix: "/administrative", keys: ["foundation", "administrative"] },
+  { prefix: "/positions", keys: ["foundation", "positions"] },
   { prefix: "/admin", keys: ["admin"] },
   { prefix: "/settings", keys: ["settings"] },
   { prefix: "/", keys: ["dashboard"] },
 ] as const
 
-function CompanySelector({ companyId }: { companyId?: string }) {
+function CompanySelector({
+  companyId,
+  route,
+}: {
+  companyId?: string
+  route: "/administrative" | "/positions"
+}) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { data: companies, isPending } = useQuery({
@@ -38,7 +45,7 @@ function CompanySelector({ companyId }: { companyId?: string }) {
 
   const selectCompany = (value?: string) => {
     void navigate({
-      to: "/administrative",
+      to: route,
       search: (current) => ({ ...current, company: value }),
     })
   }
@@ -117,7 +124,10 @@ export function AppHeader() {
       return typeof company === "string" ? company : undefined
     },
   })
-  const isAdministrative = pathname === "/administrative"
+  const companyRoute =
+    pathname === "/administrative" || pathname === "/positions"
+      ? pathname
+      : undefined
   const keys = breadcrumbs.find(({ prefix }) =>
     pathname.startsWith(prefix),
   )!.keys
@@ -151,7 +161,9 @@ export function AppHeader() {
           </Fragment>
         ))}
       </nav>
-      {isAdministrative && <CompanySelector companyId={companyId} />}
+      {companyRoute && (
+        <CompanySelector companyId={companyId} route={companyRoute} />
+      )}
     </div>
   )
 }

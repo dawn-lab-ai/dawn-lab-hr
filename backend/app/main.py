@@ -41,6 +41,18 @@ from app.administrative.service import (
 )
 from app.api.main import api_router
 from app.core.config import settings
+from app.positions.http_errors import (
+    position_code_conflict_response,
+    position_delete_protected_response,
+    position_not_found_response,
+    position_version_conflict_response,
+)
+from app.positions.service import (
+    PositionCodeConflict,
+    PositionDeleteProtected,
+    PositionNotFound,
+    PositionVersionConflict,
+)
 
 FRONTEND_DIR = Path(__file__).parent / "frontend"
 
@@ -88,5 +100,9 @@ app.add_exception_handler(
 app.add_exception_handler(
     DepartmentVersionConflict, department_version_conflict_response
 )
+app.add_exception_handler(PositionCodeConflict, position_code_conflict_response)
+app.add_exception_handler(PositionDeleteProtected, position_delete_protected_response)
+app.add_exception_handler(PositionNotFound, position_not_found_response)
+app.add_exception_handler(PositionVersionConflict, position_version_conflict_response)
 app.include_router(api_router, prefix=settings.API_V1_STR)
 app.frontend("/", directory=FRONTEND_DIR)

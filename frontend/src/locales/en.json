@@ -33,7 +33,8 @@
     "admin": "Admin",
     "settings": "User Settings",
     "foundation": "Foundation",
-    "administrative": "Administrative Organization"
+    "administrative": "Administrative Organization",
+    "positions": "Positions"
   },
   "breadcrumb": {
     "label": "Breadcrumb"
@@ -144,7 +145,11 @@
     "ADMIN_ORG_DEPARTMENT_PARENT_NOT_FOUND": "Parent department not found. Reload the current department tree.",
     "ADMIN_ORG_DEPARTMENT_PARENT_INACTIVE": "An inactive department cannot become a new parent.",
     "ADMIN_ORG_DEPARTMENT_COMPANY_MISMATCH": "A parent and child department must belong to the same company.",
-    "ADMIN_ORG_DEPARTMENT_CYCLE": "A department cannot move to itself or a descendant because that would create a cycle."
+    "ADMIN_ORG_DEPARTMENT_CYCLE": "A department cannot move to itself or a descendant because that would create a cycle.",
+    "POSITION_NOT_FOUND": "Position not found. Reload the current view.",
+    "POSITION_CODE_CONFLICT": "This position code is already in use in the company.",
+    "POSITION_VERSION_CONFLICT": "This position has changed. Reload the current position and try again.",
+    "POSITION_DELETE_PROTECTED": "This position is still referenced and cannot be deleted."
   },
   "administrative": {
     "headTitle": "Administrative Organization - dawnAI",
@@ -294,6 +299,71 @@
         "loadErrorTitle": "Could not load the department tree",
         "loadErrorDescription": "Refresh the page or reselect the company and try again."
       }
+    }
+  },
+  "positions": {
+    "headTitle": "Positions - dawnAI",
+    "title": "Positions",
+    "description": "Maintain position archives shared by the selected company",
+    "columnCode": "Position Code",
+    "columnName": "Position Name",
+    "columnStatus": "Status",
+    "columnActions": "Actions",
+    "menuLabel": "Actions for position {{code}} ({{name}})",
+    "form": {
+      "codeLabel": "Position Code",
+      "codePlaceholder": "e.g. PM-01",
+      "nameLabel": "Position Name",
+      "namePlaceholder": "Position name",
+      "codeRequired": "Position code is required",
+      "nameRequired": "Position name is required",
+      "codeMaxLength": "Position code must be at most 100 characters",
+      "nameMaxLength": "Position name must be at most 255 characters",
+      "cancel": "Cancel",
+      "save": "Save"
+    },
+    "add": {
+      "title": "Add Position",
+      "description": "Create a position shared throughout company {{code}} ({{name}}). Its company cannot be changed later.",
+      "inactiveCompanyHint": "An inactive company cannot accept new positions",
+      "toast": "Position created successfully"
+    },
+    "edit": {
+      "title": "Edit Position",
+      "description": "Update only the position name. Its company, code, and internal identity stay unchanged.",
+      "toast": "Position updated successfully"
+    },
+    "correctCode": {
+      "title": "Correct Position Code",
+      "description": "Explicitly correct the current code without changing the position's internal identity. Old codes remain permanently reserved.",
+      "fieldDescription": "Only the current code is used for exact matching; old codes do not become aliases.",
+      "confirm": "Correct Code",
+      "toast": "Position code corrected successfully"
+    },
+    "deactivate": {
+      "title": "Deactivate Position",
+      "description": "Deactivate only position {{code}} ({{name}}). Existing references are not cleared or changed.",
+      "confirm": "Deactivate",
+      "toast": "Position deactivated successfully"
+    },
+    "reactivate": {
+      "title": "Reactivate Position",
+      "description": "Reactivate only position {{code}} ({{name}}). No other record is changed.",
+      "confirm": "Reactivate",
+      "toast": "Position reactivated successfully"
+    },
+    "delete": {
+      "title": "Delete Position",
+      "description": "Permanently delete unreferenced position {{code}} ({{name}}). Nothing is cascaded, and current and historical codes remain reserved. This cannot be undone.",
+      "confirm": "Delete Position",
+      "toast": "Position deleted successfully"
+    },
+    "list": {
+      "title": "Position List",
+      "label": "Positions for company {{code}} ({{name}})",
+      "selectCompany": "Select a company in the header to view and maintain its shared positions.",
+      "loadErrorTitle": "Could not load positions",
+      "loadErrorDescription": "Refresh the page or reselect the company and try again."
     }
   },
   "admin": {

@@ -2,7 +2,7 @@
 
 import { type Client, type Options as Options2, type TDataShape, urlSearchParamsBodySerializer } from './client';
 import { client } from './client.gen';
-import type { administrativeCorrectCompanyCodeData, administrativeCorrectCompanyCodeErrors, administrativeCorrectCompanyCodeResponses, administrativeCorrectDepartmentCodeData, administrativeCorrectDepartmentCodeErrors, administrativeCorrectDepartmentCodeResponses, administrativeCreateCompanyData, administrativeCreateCompanyErrors, administrativeCreateCompanyResponses, administrativeCreateDepartmentData, administrativeCreateDepartmentErrors, administrativeCreateDepartmentResponses, administrativeDeactivateCompanyData, administrativeDeactivateCompanyErrors, administrativeDeactivateCompanyResponses, administrativeDeactivateDepartmentData, administrativeDeactivateDepartmentErrors, administrativeDeactivateDepartmentResponses, administrativeDeleteCompanyData, administrativeDeleteCompanyErrors, administrativeDeleteCompanyResponses, administrativeDeleteDepartmentData, administrativeDeleteDepartmentErrors, administrativeDeleteDepartmentResponses, administrativeMoveDepartmentData, administrativeMoveDepartmentErrors, administrativeMoveDepartmentResponses, administrativeReactivateCompanyData, administrativeReactivateCompanyErrors, administrativeReactivateCompanyResponses, administrativeReactivateDepartmentData, administrativeReactivateDepartmentErrors, administrativeReactivateDepartmentResponses, administrativeReadCompaniesData, administrativeReadCompaniesResponses, administrativeReadCompanyByCodeData, administrativeReadCompanyByCodeErrors, administrativeReadCompanyByCodeResponses, administrativeReadCompanyData, administrativeReadCompanyErrors, administrativeReadCompanyResponses, administrativeReadDepartmentByCodeData, administrativeReadDepartmentByCodeErrors, administrativeReadDepartmentByCodeResponses, administrativeReadDepartmentData, administrativeReadDepartmentErrors, administrativeReadDepartmentResponses, administrativeReadDepartmentsData, administrativeReadDepartmentsErrors, administrativeReadDepartmentsResponses, administrativeUpdateCompanyData, administrativeUpdateCompanyErrors, administrativeUpdateCompanyResponses, administrativeUpdateDepartmentData, administrativeUpdateDepartmentErrors, administrativeUpdateDepartmentResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginTestTokenData, loginTestTokenResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersResetUserPasswordData, usersResetUserPasswordErrors, usersResetUserPasswordResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses } from './types.gen';
+import type { administrativeCorrectCompanyCodeData, administrativeCorrectCompanyCodeErrors, administrativeCorrectCompanyCodeResponses, administrativeCorrectDepartmentCodeData, administrativeCorrectDepartmentCodeErrors, administrativeCorrectDepartmentCodeResponses, administrativeCreateCompanyData, administrativeCreateCompanyErrors, administrativeCreateCompanyResponses, administrativeCreateDepartmentData, administrativeCreateDepartmentErrors, administrativeCreateDepartmentResponses, administrativeDeactivateCompanyData, administrativeDeactivateCompanyErrors, administrativeDeactivateCompanyResponses, administrativeDeactivateDepartmentData, administrativeDeactivateDepartmentErrors, administrativeDeactivateDepartmentResponses, administrativeDeleteCompanyData, administrativeDeleteCompanyErrors, administrativeDeleteCompanyResponses, administrativeDeleteDepartmentData, administrativeDeleteDepartmentErrors, administrativeDeleteDepartmentResponses, administrativeMoveDepartmentData, administrativeMoveDepartmentErrors, administrativeMoveDepartmentResponses, administrativeReactivateCompanyData, administrativeReactivateCompanyErrors, administrativeReactivateCompanyResponses, administrativeReactivateDepartmentData, administrativeReactivateDepartmentErrors, administrativeReactivateDepartmentResponses, administrativeReadCompaniesData, administrativeReadCompaniesResponses, administrativeReadCompanyByCodeData, administrativeReadCompanyByCodeErrors, administrativeReadCompanyByCodeResponses, administrativeReadCompanyData, administrativeReadCompanyErrors, administrativeReadCompanyResponses, administrativeReadDepartmentByCodeData, administrativeReadDepartmentByCodeErrors, administrativeReadDepartmentByCodeResponses, administrativeReadDepartmentData, administrativeReadDepartmentErrors, administrativeReadDepartmentResponses, administrativeReadDepartmentsData, administrativeReadDepartmentsErrors, administrativeReadDepartmentsResponses, administrativeUpdateCompanyData, administrativeUpdateCompanyErrors, administrativeUpdateCompanyResponses, administrativeUpdateDepartmentData, administrativeUpdateDepartmentErrors, administrativeUpdateDepartmentResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginTestTokenData, loginTestTokenResponses, positionsCorrectPositionCodeData, positionsCorrectPositionCodeErrors, positionsCorrectPositionCodeResponses, positionsCreatePositionData, positionsCreatePositionErrors, positionsCreatePositionResponses, positionsDeactivatePositionData, positionsDeactivatePositionErrors, positionsDeactivatePositionResponses, positionsDeletePositionData, positionsDeletePositionErrors, positionsDeletePositionResponses, positionsReactivatePositionData, positionsReactivatePositionErrors, positionsReactivatePositionResponses, positionsReadPositionByCodeData, positionsReadPositionByCodeErrors, positionsReadPositionByCodeResponses, positionsReadPositionData, positionsReadPositionErrors, positionsReadPositionResponses, positionsReadPositionsData, positionsReadPositionsErrors, positionsReadPositionsResponses, positionsUpdatePositionData, positionsUpdatePositionErrors, positionsUpdatePositionResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersResetUserPasswordData, usersResetUserPasswordErrors, usersResetUserPasswordResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -470,6 +470,139 @@ export class AdministrativeService {
             responseType: 'json',
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/api/v1/administrative/departments/{department_id}/reactivate',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+}
+
+export class PositionsService {
+    /**
+     * Read Positions
+     */
+    public static readPositions<ThrowOnError extends boolean = true>(options: Options<positionsReadPositionsData, ThrowOnError>) {
+        return (options.client ?? client).get<positionsReadPositionsResponses, positionsReadPositionsErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/positions/',
+            ...options
+        });
+    }
+    
+    /**
+     * Create Position
+     */
+    public static createPosition<ThrowOnError extends boolean = true>(options: Options<positionsCreatePositionData, ThrowOnError>) {
+        return (options.client ?? client).post<positionsCreatePositionResponses, positionsCreatePositionErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/positions/',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Read Position By Code
+     */
+    public static readPositionByCode<ThrowOnError extends boolean = true>(options: Options<positionsReadPositionByCodeData, ThrowOnError>) {
+        return (options.client ?? client).get<positionsReadPositionByCodeResponses, positionsReadPositionByCodeErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/positions/resolve/',
+            ...options
+        });
+    }
+    
+    /**
+     * Delete Position
+     */
+    public static deletePosition<ThrowOnError extends boolean = true>(options: Options<positionsDeletePositionData, ThrowOnError>) {
+        return (options.client ?? client).delete<positionsDeletePositionResponses, positionsDeletePositionErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/positions/{position_id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Read Position
+     */
+    public static readPosition<ThrowOnError extends boolean = true>(options: Options<positionsReadPositionData, ThrowOnError>) {
+        return (options.client ?? client).get<positionsReadPositionResponses, positionsReadPositionErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/positions/{position_id}',
+            ...options
+        });
+    }
+    
+    /**
+     * Update Position
+     */
+    public static updatePosition<ThrowOnError extends boolean = true>(options: Options<positionsUpdatePositionData, ThrowOnError>) {
+        return (options.client ?? client).patch<positionsUpdatePositionResponses, positionsUpdatePositionErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/positions/{position_id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Correct Position Code
+     */
+    public static correctPositionCode<ThrowOnError extends boolean = true>(options: Options<positionsCorrectPositionCodeData, ThrowOnError>) {
+        return (options.client ?? client).post<positionsCorrectPositionCodeResponses, positionsCorrectPositionCodeErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/positions/{position_id}/code',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Deactivate Position
+     */
+    public static deactivatePosition<ThrowOnError extends boolean = true>(options: Options<positionsDeactivatePositionData, ThrowOnError>) {
+        return (options.client ?? client).post<positionsDeactivatePositionResponses, positionsDeactivatePositionErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/positions/{position_id}/deactivate',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Reactivate Position
+     */
+    public static reactivatePosition<ThrowOnError extends boolean = true>(options: Options<positionsReactivatePositionData, ThrowOnError>) {
+        return (options.client ?? client).post<positionsReactivatePositionResponses, positionsReactivatePositionErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/positions/{position_id}/reactivate',
             ...options,
             headers: {
                 'Content-Type': 'application/json',

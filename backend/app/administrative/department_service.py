@@ -33,6 +33,7 @@ from app.administrative.service import (
     CompanyNotFound,
     require_active_company_for_assignment,
 )
+from app.core.db import has_integrity_constraint, has_sqlstate
 from app.models import User
 
 
@@ -72,15 +73,6 @@ _CODE_CONSTRAINTS = {
     "department_company_code_unique",
     "department_code_reservation_pkey",
 }
-
-
-def _has_constraint(error: IntegrityError, constraint_names: set[str]) -> bool:
-    diagnostics = getattr(error.orig, "diag", None)
-    return getattr(diagnostics, "constraint_name", None) in constraint_names
-
-
-def _has_sqlstate(error: IntegrityError, sqlstate: str) -> bool:
-    return getattr(error.orig, "sqlstate", None) == sqlstate
 
 
 def _lock_company(*, session: Session, company_id: uuid.UUID) -> Company:
@@ -210,7 +202,7 @@ def create_department(
         session.commit()
     except IntegrityError as error:
         session.rollback()
-        if _has_constraint(error, _CODE_CONSTRAINTS):
+        if has_integrity_constraint(error, _CODE_CONSTRAINTS):
             raise DepartmentCodeConflict
         raise
     except Exception:
@@ -318,7 +310,7 @@ def correct_department_code(
         session.commit()
     except IntegrityError as error:
         session.rollback()
-        if _has_constraint(error, _CODE_CONSTRAINTS):
+        if has_integrity_constraint(error, _CODE_CONSTRAINTS):
             raise DepartmentCodeConflict
         raise
     except Exception:
@@ -375,7 +367,7 @@ def move_department(
         session.commit()
     except IntegrityError as error:
         session.rollback()
-        if _has_constraint(error, {"department_parent_not_self_check"}):
+        if has_integrity_constraint(error, {"department_parent_not_self_check"}):
             raise DepartmentCycle
         raise
     except Exception:
@@ -440,7 +432,7 @@ def delete_department(
         session.rollback()
         # In a delete transaction every FK rejection represents an inbound
         # protected reference. Other integrity failures remain unexpected.
-        if _has_sqlstate(error, "23503") or _has_sqlstate(error, "23001"):
+        if has_sqlstate(error, "23503") or has_sqlstate(error, "23001"):
             raise DepartmentDeleteProtected
         raise
     except Exception:
