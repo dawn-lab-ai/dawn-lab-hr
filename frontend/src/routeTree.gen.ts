@@ -14,6 +14,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as LayoutIndexRouteImport } from './routes/_layout/index'
 import { Route as LayoutAdminRouteImport } from './routes/_layout/admin'
 import { Route as LayoutAdministrativeRouteImport } from './routes/_layout/administrative'
+import { Route as LayoutCostCentersRouteImport } from './routes/_layout/cost-centers'
 import { Route as LayoutPositionsRouteImport } from './routes/_layout/positions'
 import { Route as LayoutSettingsRouteImport } from './routes/_layout/settings'
 
@@ -41,6 +42,11 @@ const LayoutAdministrativeRoute = LayoutAdministrativeRouteImport.update({
   path: '/administrative',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutCostCentersRoute = LayoutCostCentersRouteImport.update({
+  id: '/cost-centers',
+  path: '/cost-centers',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutPositionsRoute = LayoutPositionsRouteImport.update({
   id: '/positions',
   path: '/positions',
@@ -57,6 +63,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/admin': typeof LayoutAdminRoute
   '/administrative': typeof LayoutAdministrativeRoute
+  '/cost-centers': typeof LayoutCostCentersRoute
   '/positions': typeof LayoutPositionsRoute
   '/settings': typeof LayoutSettingsRoute
 }
@@ -64,6 +71,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/admin': typeof LayoutAdminRoute
   '/administrative': typeof LayoutAdministrativeRoute
+  '/cost-centers': typeof LayoutCostCentersRoute
   '/positions': typeof LayoutPositionsRoute
   '/settings': typeof LayoutSettingsRoute
   '/': typeof LayoutIndexRoute
@@ -74,6 +82,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_layout/admin': typeof LayoutAdminRoute
   '/_layout/administrative': typeof LayoutAdministrativeRoute
+  '/_layout/cost-centers': typeof LayoutCostCentersRoute
   '/_layout/positions': typeof LayoutPositionsRoute
   '/_layout/settings': typeof LayoutSettingsRoute
   '/_layout/': typeof LayoutIndexRoute
@@ -81,15 +90,29 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/login' | '/admin' | '/administrative' | '/positions' | '/settings'
+    | '/'
+    | '/login'
+    | '/admin'
+    | '/administrative'
+    | '/cost-centers'
+    | '/positions'
+    | '/settings'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/admin' | '/administrative' | '/positions' | '/settings' | '/'
+  to:
+    | '/login'
+    | '/admin'
+    | '/administrative'
+    | '/cost-centers'
+    | '/positions'
+    | '/settings'
+    | '/'
   id:
     | '__root__'
     | '/_layout'
     | '/login'
     | '/_layout/admin'
     | '/_layout/administrative'
+    | '/_layout/cost-centers'
     | '/_layout/positions'
     | '/_layout/settings'
     | '/_layout/'
@@ -137,6 +160,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAdministrativeRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/cost-centers': {
+      id: '/_layout/cost-centers'
+      path: '/cost-centers'
+      fullPath: '/cost-centers'
+      preLoaderRoute: typeof LayoutCostCentersRouteImport
+      parentRoute: typeof LayoutRoute
+    }
     '/_layout/positions': {
       id: '/_layout/positions'
       path: '/positions'
@@ -157,6 +187,7 @@ declare module '@tanstack/react-router' {
 interface LayoutRouteChildren {
   LayoutAdminRoute: typeof LayoutAdminRoute
   LayoutAdministrativeRoute: typeof LayoutAdministrativeRoute
+  LayoutCostCentersRoute: typeof LayoutCostCentersRoute
   LayoutPositionsRoute: typeof LayoutPositionsRoute
   LayoutSettingsRoute: typeof LayoutSettingsRoute
   LayoutIndexRoute: typeof LayoutIndexRoute
@@ -165,6 +196,7 @@ interface LayoutRouteChildren {
 const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutAdminRoute: LayoutAdminRoute,
   LayoutAdministrativeRoute: LayoutAdministrativeRoute,
+  LayoutCostCentersRoute: LayoutCostCentersRoute,
   LayoutPositionsRoute: LayoutPositionsRoute,
   LayoutSettingsRoute: LayoutSettingsRoute,
   LayoutIndexRoute: LayoutIndexRoute,

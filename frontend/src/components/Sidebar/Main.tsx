@@ -18,6 +18,7 @@ export type NavItemKey =
   | "admin"
   | "administrative"
   | "positions"
+  | "costCenters"
 
 export type Item = {
   icon: LucideIcon
@@ -29,7 +30,11 @@ interface MainProps {
   items: Item[]
 }
 
-const routesWithSearch = new Set(["/administrative", "/positions"])
+const routesWithSearch = new Set([
+  "/administrative",
+  "/positions",
+  "/cost-centers",
+])
 
 function routeSearchStorageKey(path: string) {
   return `dawnAI.route-search.${path}`

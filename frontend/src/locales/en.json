@@ -34,7 +34,8 @@
     "settings": "User Settings",
     "foundation": "Foundation",
     "administrative": "Administrative Organization",
-    "positions": "Positions"
+    "positions": "Positions",
+    "costCenters": "Cost Centers"
   },
   "breadcrumb": {
     "label": "Breadcrumb"
@@ -149,7 +150,15 @@
     "POSITION_NOT_FOUND": "Position not found. Reload the current view.",
     "POSITION_CODE_CONFLICT": "This position code is already in use in the company.",
     "POSITION_VERSION_CONFLICT": "This position has changed. Reload the current position and try again.",
-    "POSITION_DELETE_PROTECTED": "This position is still referenced and cannot be deleted."
+    "POSITION_DELETE_PROTECTED": "This position is still referenced and cannot be deleted.",
+    "COST_CENTER_NOT_FOUND": "Cost center not found. Reload the current view.",
+    "COST_CENTER_CODE_CONFLICT": "This cost center code is already in use in the company.",
+    "COST_CENTER_VERSION_CONFLICT": "This cost center has changed. Reload the current cost center and try again.",
+    "COST_CENTER_DELETE_PROTECTED": "This cost center still has direct children or other references and cannot be deleted.",
+    "COST_CENTER_PARENT_NOT_FOUND": "Parent cost center not found. Reload the current cost center tree.",
+    "COST_CENTER_PARENT_INACTIVE": "An inactive cost center cannot become a new parent.",
+    "COST_CENTER_COMPANY_MISMATCH": "A parent and child cost center must belong to the same company.",
+    "COST_CENTER_CYCLE": "A cost center cannot move to itself or a descendant because that would create a cycle."
   },
   "administrative": {
     "headTitle": "Administrative Organization - dawnAI",
@@ -365,6 +374,88 @@
       "loadErrorTitle": "Could not load positions",
       "loadErrorDescription": "Refresh the page or reselect the company and try again."
     }
+  },
+  "costCenters": {
+    "menuLabel": "Actions for cost center {{code}} ({{name}})",
+    "form": {
+      "codeLabel": "Cost center Code",
+      "codePlaceholder": "e.g. HR-01",
+      "nameLabel": "Cost center Name",
+      "namePlaceholder": "Cost center name",
+      "sortOrderLabel": "Sort Order",
+      "codeRequired": "Cost center code is required",
+      "nameRequired": "Cost center name is required",
+      "sortOrderRequired": "Sort order is required",
+      "codeMaxLength": "Cost center code must be at most 100 characters",
+      "nameMaxLength": "Cost center name must be at most 255 characters",
+      "sortOrderInvalid": "Sort order must be an integer",
+      "cancel": "Cancel",
+      "save": "Save",
+      "noteLabel": "Note",
+      "notePlaceholder": "Optional ordinary note",
+      "noteMaxLength": "Note must be at most 2000 characters"
+    },
+    "add": {
+      "rootTitle": "Add Root Cost center",
+      "childTitle": "Add Child Cost center",
+      "rootDescription": "Create a root cost center in company {{code}} ({{name}}).",
+      "childDescription": "Create a direct child under cost center {{code}} ({{name}}). Its company stays unchanged.",
+      "inactiveParentHint": "An inactive cost center cannot accept new children",
+      "inactiveCompanyHint": "An inactive company cannot accept new cost centers",
+      "toast": "Cost center created successfully"
+    },
+    "edit": {
+      "title": "Edit Cost center",
+      "description": "Update only the cost center name, ordinary note, and sort order. Its company, code, parent, and internal identity stay unchanged.",
+      "toast": "Cost center updated successfully"
+    },
+    "correctCode": {
+      "title": "Correct Cost center Code",
+      "description": "Explicitly correct the current code without changing the cost center's internal identity. Old codes remain permanently reserved.",
+      "fieldDescription": "Only the current code is used for exact matching; old codes do not become aliases.",
+      "confirm": "Correct Code",
+      "toast": "Cost center code corrected successfully"
+    },
+    "move": {
+      "title": "Move Cost center",
+      "description": "Change the parent of cost center {{code}} ({{name}}). The whole subtree keeps its internal identities, company, and relative structure; names, codes, and administrative assignments are unchanged.",
+      "parentLabel": "New Parent Cost center",
+      "root": "No parent (make it a root cost center)",
+      "parentDescription": "The cost center and all its descendants are excluded. Other inactive cost centers are unavailable, but the current parent can be kept even if inactive.",
+      "confirm": "Move Cost center",
+      "toast": "Cost center moved successfully"
+    },
+    "deactivate": {
+      "title": "Deactivate Cost center",
+      "description": "Deactivate only cost center {{code}} ({{name}}). Children and references are not cascaded or cleared. It cannot become a new parent while inactive.",
+      "confirm": "Deactivate",
+      "toast": "Cost center deactivated successfully"
+    },
+    "reactivate": {
+      "title": "Reactivate Cost center",
+      "description": "Reactivate only cost center {{code}} ({{name}}). Its parent and children are not changed.",
+      "confirm": "Reactivate",
+      "toast": "Cost center reactivated successfully"
+    },
+    "delete": {
+      "title": "Delete Cost center",
+      "description": "Permanently delete cost center {{code}} ({{name}}) only if it has no direct children and current reference protection allows it. Nothing is cascaded, and current and historical codes remain reserved. This cannot be undone.",
+      "leafOnly": "Only cost centers without direct children can be deleted",
+      "confirm": "Delete Cost center",
+      "toast": "Cost center deleted successfully"
+    },
+    "tree": {
+      "title": "Cost center Tree",
+      "label": "Cost center tree for company {{code}} ({{name}})",
+      "selectCompany": "Select a company in the header to view and maintain its cost center tree.",
+      "sortOrder": "Sort order: {{order}}",
+      "empty": "This company has no cost centers yet. Create a root cost center.",
+      "loadErrorTitle": "Could not load the cost center tree",
+      "loadErrorDescription": "Refresh the page or reselect the company and try again."
+    },
+    "headTitle": "Cost Centers - dawnAI",
+    "title": "Cost Centers",
+    "description": "Maintain the selected company's independent cost-center tree without deriving administrative assignments, data permissions, budgets, or reporting semantics"
   },
   "admin": {
     "headTitle": "Users - dawnAI",

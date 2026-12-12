@@ -2,7 +2,7 @@
 
 import { type Client, type Options as Options2, type TDataShape, urlSearchParamsBodySerializer } from './client';
 import { client } from './client.gen';
-import type { administrativeCorrectCompanyCodeData, administrativeCorrectCompanyCodeErrors, administrativeCorrectCompanyCodeResponses, administrativeCorrectDepartmentCodeData, administrativeCorrectDepartmentCodeErrors, administrativeCorrectDepartmentCodeResponses, administrativeCreateCompanyData, administrativeCreateCompanyErrors, administrativeCreateCompanyResponses, administrativeCreateDepartmentData, administrativeCreateDepartmentErrors, administrativeCreateDepartmentResponses, administrativeDeactivateCompanyData, administrativeDeactivateCompanyErrors, administrativeDeactivateCompanyResponses, administrativeDeactivateDepartmentData, administrativeDeactivateDepartmentErrors, administrativeDeactivateDepartmentResponses, administrativeDeleteCompanyData, administrativeDeleteCompanyErrors, administrativeDeleteCompanyResponses, administrativeDeleteDepartmentData, administrativeDeleteDepartmentErrors, administrativeDeleteDepartmentResponses, administrativeMoveDepartmentData, administrativeMoveDepartmentErrors, administrativeMoveDepartmentResponses, administrativeReactivateCompanyData, administrativeReactivateCompanyErrors, administrativeReactivateCompanyResponses, administrativeReactivateDepartmentData, administrativeReactivateDepartmentErrors, administrativeReactivateDepartmentResponses, administrativeReadCompaniesData, administrativeReadCompaniesResponses, administrativeReadCompanyByCodeData, administrativeReadCompanyByCodeErrors, administrativeReadCompanyByCodeResponses, administrativeReadCompanyData, administrativeReadCompanyErrors, administrativeReadCompanyResponses, administrativeReadDepartmentByCodeData, administrativeReadDepartmentByCodeErrors, administrativeReadDepartmentByCodeResponses, administrativeReadDepartmentData, administrativeReadDepartmentErrors, administrativeReadDepartmentResponses, administrativeReadDepartmentsData, administrativeReadDepartmentsErrors, administrativeReadDepartmentsResponses, administrativeUpdateCompanyData, administrativeUpdateCompanyErrors, administrativeUpdateCompanyResponses, administrativeUpdateDepartmentData, administrativeUpdateDepartmentErrors, administrativeUpdateDepartmentResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginTestTokenData, loginTestTokenResponses, positionsCorrectPositionCodeData, positionsCorrectPositionCodeErrors, positionsCorrectPositionCodeResponses, positionsCreatePositionData, positionsCreatePositionErrors, positionsCreatePositionResponses, positionsDeactivatePositionData, positionsDeactivatePositionErrors, positionsDeactivatePositionResponses, positionsDeletePositionData, positionsDeletePositionErrors, positionsDeletePositionResponses, positionsReactivatePositionData, positionsReactivatePositionErrors, positionsReactivatePositionResponses, positionsReadPositionByCodeData, positionsReadPositionByCodeErrors, positionsReadPositionByCodeResponses, positionsReadPositionData, positionsReadPositionErrors, positionsReadPositionResponses, positionsReadPositionsData, positionsReadPositionsErrors, positionsReadPositionsResponses, positionsUpdatePositionData, positionsUpdatePositionErrors, positionsUpdatePositionResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersResetUserPasswordData, usersResetUserPasswordErrors, usersResetUserPasswordResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses } from './types.gen';
+import type { administrativeCorrectCompanyCodeData, administrativeCorrectCompanyCodeErrors, administrativeCorrectCompanyCodeResponses, administrativeCorrectDepartmentCodeData, administrativeCorrectDepartmentCodeErrors, administrativeCorrectDepartmentCodeResponses, administrativeCreateCompanyData, administrativeCreateCompanyErrors, administrativeCreateCompanyResponses, administrativeCreateDepartmentData, administrativeCreateDepartmentErrors, administrativeCreateDepartmentResponses, administrativeDeactivateCompanyData, administrativeDeactivateCompanyErrors, administrativeDeactivateCompanyResponses, administrativeDeactivateDepartmentData, administrativeDeactivateDepartmentErrors, administrativeDeactivateDepartmentResponses, administrativeDeleteCompanyData, administrativeDeleteCompanyErrors, administrativeDeleteCompanyResponses, administrativeDeleteDepartmentData, administrativeDeleteDepartmentErrors, administrativeDeleteDepartmentResponses, administrativeMoveDepartmentData, administrativeMoveDepartmentErrors, administrativeMoveDepartmentResponses, administrativeReactivateCompanyData, administrativeReactivateCompanyErrors, administrativeReactivateCompanyResponses, administrativeReactivateDepartmentData, administrativeReactivateDepartmentErrors, administrativeReactivateDepartmentResponses, administrativeReadCompaniesData, administrativeReadCompaniesResponses, administrativeReadCompanyByCodeData, administrativeReadCompanyByCodeErrors, administrativeReadCompanyByCodeResponses, administrativeReadCompanyData, administrativeReadCompanyErrors, administrativeReadCompanyResponses, administrativeReadDepartmentByCodeData, administrativeReadDepartmentByCodeErrors, administrativeReadDepartmentByCodeResponses, administrativeReadDepartmentData, administrativeReadDepartmentErrors, administrativeReadDepartmentResponses, administrativeReadDepartmentsData, administrativeReadDepartmentsErrors, administrativeReadDepartmentsResponses, administrativeUpdateCompanyData, administrativeUpdateCompanyErrors, administrativeUpdateCompanyResponses, administrativeUpdateDepartmentData, administrativeUpdateDepartmentErrors, administrativeUpdateDepartmentResponses, costCentersCorrectCostCenterCodeData, costCentersCorrectCostCenterCodeErrors, costCentersCorrectCostCenterCodeResponses, costCentersCreateCostCenterData, costCentersCreateCostCenterErrors, costCentersCreateCostCenterResponses, costCentersDeactivateCostCenterData, costCentersDeactivateCostCenterErrors, costCentersDeactivateCostCenterResponses, costCentersDeleteCostCenterData, costCentersDeleteCostCenterErrors, costCentersDeleteCostCenterResponses, costCentersMoveCostCenterData, costCentersMoveCostCenterErrors, costCentersMoveCostCenterResponses, costCentersReactivateCostCenterData, costCentersReactivateCostCenterErrors, costCentersReactivateCostCenterResponses, costCentersReadCostCenterByCodeData, costCentersReadCostCenterByCodeErrors, costCentersReadCostCenterByCodeResponses, costCentersReadCostCenterData, costCentersReadCostCenterErrors, costCentersReadCostCenterResponses, costCentersReadCostCentersData, costCentersReadCostCentersErrors, costCentersReadCostCentersResponses, costCentersUpdateCostCenterData, costCentersUpdateCostCenterErrors, costCentersUpdateCostCenterResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginTestTokenData, loginTestTokenResponses, positionsCorrectPositionCodeData, positionsCorrectPositionCodeErrors, positionsCorrectPositionCodeResponses, positionsCreatePositionData, positionsCreatePositionErrors, positionsCreatePositionResponses, positionsDeactivatePositionData, positionsDeactivatePositionErrors, positionsDeactivatePositionResponses, positionsDeletePositionData, positionsDeletePositionErrors, positionsDeletePositionResponses, positionsReactivatePositionData, positionsReactivatePositionErrors, positionsReactivatePositionResponses, positionsReadPositionByCodeData, positionsReadPositionByCodeErrors, positionsReadPositionByCodeResponses, positionsReadPositionData, positionsReadPositionErrors, positionsReadPositionResponses, positionsReadPositionsData, positionsReadPositionsErrors, positionsReadPositionsResponses, positionsUpdatePositionData, positionsUpdatePositionErrors, positionsUpdatePositionResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersResetUserPasswordData, usersResetUserPasswordErrors, usersResetUserPasswordResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -603,6 +603,155 @@ export class PositionsService {
             responseType: 'json',
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/api/v1/positions/{position_id}/reactivate',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+}
+
+export class CostCentersService {
+    /**
+     * Read Cost Centers
+     */
+    public static readCostCenters<ThrowOnError extends boolean = true>(options: Options<costCentersReadCostCentersData, ThrowOnError>) {
+        return (options.client ?? client).get<costCentersReadCostCentersResponses, costCentersReadCostCentersErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/cost-centers/',
+            ...options
+        });
+    }
+    
+    /**
+     * Create Cost Center
+     */
+    public static createCostCenter<ThrowOnError extends boolean = true>(options: Options<costCentersCreateCostCenterData, ThrowOnError>) {
+        return (options.client ?? client).post<costCentersCreateCostCenterResponses, costCentersCreateCostCenterErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/cost-centers/',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Read Cost Center By Code
+     */
+    public static readCostCenterByCode<ThrowOnError extends boolean = true>(options: Options<costCentersReadCostCenterByCodeData, ThrowOnError>) {
+        return (options.client ?? client).get<costCentersReadCostCenterByCodeResponses, costCentersReadCostCenterByCodeErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/cost-centers/resolve/',
+            ...options
+        });
+    }
+    
+    /**
+     * Delete Cost Center
+     */
+    public static deleteCostCenter<ThrowOnError extends boolean = true>(options: Options<costCentersDeleteCostCenterData, ThrowOnError>) {
+        return (options.client ?? client).delete<costCentersDeleteCostCenterResponses, costCentersDeleteCostCenterErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/cost-centers/{cost_center_id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Read Cost Center
+     */
+    public static readCostCenter<ThrowOnError extends boolean = true>(options: Options<costCentersReadCostCenterData, ThrowOnError>) {
+        return (options.client ?? client).get<costCentersReadCostCenterResponses, costCentersReadCostCenterErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/cost-centers/{cost_center_id}',
+            ...options
+        });
+    }
+    
+    /**
+     * Update Cost Center
+     */
+    public static updateCostCenter<ThrowOnError extends boolean = true>(options: Options<costCentersUpdateCostCenterData, ThrowOnError>) {
+        return (options.client ?? client).patch<costCentersUpdateCostCenterResponses, costCentersUpdateCostCenterErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/cost-centers/{cost_center_id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Correct Cost Center Code
+     */
+    public static correctCostCenterCode<ThrowOnError extends boolean = true>(options: Options<costCentersCorrectCostCenterCodeData, ThrowOnError>) {
+        return (options.client ?? client).post<costCentersCorrectCostCenterCodeResponses, costCentersCorrectCostCenterCodeErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/cost-centers/{cost_center_id}/code',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Move Cost Center
+     */
+    public static moveCostCenter<ThrowOnError extends boolean = true>(options: Options<costCentersMoveCostCenterData, ThrowOnError>) {
+        return (options.client ?? client).post<costCentersMoveCostCenterResponses, costCentersMoveCostCenterErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/cost-centers/{cost_center_id}/parent',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Deactivate Cost Center
+     */
+    public static deactivateCostCenter<ThrowOnError extends boolean = true>(options: Options<costCentersDeactivateCostCenterData, ThrowOnError>) {
+        return (options.client ?? client).post<costCentersDeactivateCostCenterResponses, costCentersDeactivateCostCenterErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/cost-centers/{cost_center_id}/deactivate',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Reactivate Cost Center
+     */
+    public static reactivateCostCenter<ThrowOnError extends boolean = true>(options: Options<costCentersReactivateCostCenterData, ThrowOnError>) {
+        return (options.client ?? client).post<costCentersReactivateCostCenterResponses, costCentersReactivateCostCenterErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/cost-centers/{cost_center_id}/reactivate',
             ...options,
             headers: {
                 'Content-Type': 'application/json',

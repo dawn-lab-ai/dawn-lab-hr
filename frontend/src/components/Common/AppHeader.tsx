@@ -21,6 +21,7 @@ const NO_COMPANY = "__no_company__"
 const breadcrumbs = [
   { prefix: "/administrative", keys: ["foundation", "administrative"] },
   { prefix: "/positions", keys: ["foundation", "positions"] },
+  { prefix: "/cost-centers", keys: ["foundation", "costCenters"] },
   { prefix: "/admin", keys: ["admin"] },
   { prefix: "/settings", keys: ["settings"] },
   { prefix: "/", keys: ["dashboard"] },
@@ -31,7 +32,7 @@ function CompanySelector({
   route,
 }: {
   companyId?: string
-  route: "/administrative" | "/positions"
+  route: "/administrative" | "/positions" | "/cost-centers"
 }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -125,7 +126,9 @@ export function AppHeader() {
     },
   })
   const companyRoute =
-    pathname === "/administrative" || pathname === "/positions"
+    pathname === "/administrative" ||
+    pathname === "/positions" ||
+    pathname === "/cost-centers"
       ? pathname
       : undefined
   const keys = breadcrumbs.find(({ prefix }) =>

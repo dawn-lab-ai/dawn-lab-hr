@@ -19,6 +19,7 @@ fileConfig(config.config_file_name)
 # target_metadata = None
 
 from app.administrative import models as administrative_models  # noqa
+from app.cost_centers import models as cost_center_models  # noqa
 from app.positions import models as position_models  # noqa
 from app.models import SQLModel  # noqa
 from app.core.config import settings # noqa

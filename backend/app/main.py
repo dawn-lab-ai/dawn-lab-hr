@@ -41,6 +41,26 @@ from app.administrative.service import (
 )
 from app.api.main import api_router
 from app.core.config import settings
+from app.cost_centers.http_errors import (
+    cost_center_code_conflict_response,
+    cost_center_company_mismatch_response,
+    cost_center_cycle_response,
+    cost_center_delete_protected_response,
+    cost_center_not_found_response,
+    cost_center_parent_inactive_response,
+    cost_center_parent_not_found_response,
+    cost_center_version_conflict_response,
+)
+from app.cost_centers.service import (
+    CostCenterCodeConflict,
+    CostCenterCompanyMismatch,
+    CostCenterCycle,
+    CostCenterDeleteProtected,
+    CostCenterNotFound,
+    CostCenterParentInactive,
+    CostCenterParentNotFound,
+    CostCenterVersionConflict,
+)
 from app.positions.http_errors import (
     position_code_conflict_response,
     position_delete_protected_response,
@@ -99,6 +119,24 @@ app.add_exception_handler(
 )
 app.add_exception_handler(
     DepartmentVersionConflict, department_version_conflict_response
+)
+app.add_exception_handler(CostCenterCodeConflict, cost_center_code_conflict_response)
+app.add_exception_handler(
+    CostCenterCompanyMismatch, cost_center_company_mismatch_response
+)
+app.add_exception_handler(CostCenterCycle, cost_center_cycle_response)
+app.add_exception_handler(
+    CostCenterDeleteProtected, cost_center_delete_protected_response
+)
+app.add_exception_handler(CostCenterNotFound, cost_center_not_found_response)
+app.add_exception_handler(
+    CostCenterParentInactive, cost_center_parent_inactive_response
+)
+app.add_exception_handler(
+    CostCenterParentNotFound, cost_center_parent_not_found_response
+)
+app.add_exception_handler(
+    CostCenterVersionConflict, cost_center_version_conflict_response
 )
 app.add_exception_handler(PositionCodeConflict, position_code_conflict_response)
 app.add_exception_handler(PositionDeleteProtected, position_delete_protected_response)

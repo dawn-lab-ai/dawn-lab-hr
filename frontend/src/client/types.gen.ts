@@ -127,6 +127,152 @@ export type CompanyUpdate = {
 };
 
 /**
+ * CostCenterCodeCorrection
+ */
+export type CostCenterCodeCorrection = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * CostCenterCommand
+ */
+export type CostCenterCommand = {
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * CostCenterCreate
+ */
+export type CostCenterCreate = {
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Parent Id
+     */
+    parent_id?: string | null;
+    /**
+     * Sort Order
+     */
+    sort_order?: number;
+    /**
+     * Note
+     */
+    note?: string | null;
+};
+
+/**
+ * CostCenterParentUpdate
+ */
+export type CostCenterParentUpdate = {
+    /**
+     * Parent Id
+     */
+    parent_id: string | null;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * CostCenterPublic
+ */
+export type CostCenterPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Parent Id
+     */
+    parent_id: string | null;
+    /**
+     * Sort Order
+     */
+    sort_order: number;
+    /**
+     * Note
+     */
+    note: string | null;
+    /**
+     * Is Active
+     */
+    is_active: boolean;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * CostCenterUpdate
+ */
+export type CostCenterUpdate = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Sort Order
+     */
+    sort_order: number;
+    /**
+     * Note
+     */
+    note: string | null;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * CostCentersPublic
+ */
+export type CostCentersPublic = {
+    /**
+     * Data
+     */
+    data: Array<CostCenterPublic>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
  * DepartmentCodeCorrection
  */
 export type DepartmentCodeCorrection = {
@@ -1678,6 +1824,305 @@ export type positionsReactivatePositionResponses = {
 };
 
 export type positionsReactivatePositionResponse = positionsReactivatePositionResponses[keyof positionsReactivatePositionResponses];
+
+export type costCentersReadCostCentersData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+    };
+    url: '/api/v1/cost-centers/';
+};
+
+export type costCentersReadCostCentersErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type costCentersReadCostCentersError = costCentersReadCostCentersErrors[keyof costCentersReadCostCentersErrors];
+
+export type costCentersReadCostCentersResponses = {
+    /**
+     * Successful Response
+     */
+    200: CostCentersPublic;
+};
+
+export type costCentersReadCostCentersResponse = costCentersReadCostCentersResponses[keyof costCentersReadCostCentersResponses];
+
+export type costCentersCreateCostCenterData = {
+    body: CostCenterCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/cost-centers/';
+};
+
+export type costCentersCreateCostCenterErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type costCentersCreateCostCenterError = costCentersCreateCostCenterErrors[keyof costCentersCreateCostCenterErrors];
+
+export type costCentersCreateCostCenterResponses = {
+    /**
+     * Successful Response
+     */
+    201: CostCenterPublic;
+};
+
+export type costCentersCreateCostCenterResponse = costCentersCreateCostCenterResponses[keyof costCentersCreateCostCenterResponses];
+
+export type costCentersReadCostCenterByCodeData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Company Id
+         */
+        company_id: string;
+        /**
+         * Code
+         */
+        code: string;
+    };
+    url: '/api/v1/cost-centers/resolve/';
+};
+
+export type costCentersReadCostCenterByCodeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type costCentersReadCostCenterByCodeError = costCentersReadCostCenterByCodeErrors[keyof costCentersReadCostCenterByCodeErrors];
+
+export type costCentersReadCostCenterByCodeResponses = {
+    /**
+     * Successful Response
+     */
+    200: CostCenterPublic;
+};
+
+export type costCentersReadCostCenterByCodeResponse = costCentersReadCostCenterByCodeResponses[keyof costCentersReadCostCenterByCodeResponses];
+
+export type costCentersDeleteCostCenterData = {
+    body: CostCenterCommand;
+    path: {
+        /**
+         * Cost Center Id
+         */
+        cost_center_id: string;
+    };
+    query?: never;
+    url: '/api/v1/cost-centers/{cost_center_id}';
+};
+
+export type costCentersDeleteCostCenterErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type costCentersDeleteCostCenterError = costCentersDeleteCostCenterErrors[keyof costCentersDeleteCostCenterErrors];
+
+export type costCentersDeleteCostCenterResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type costCentersDeleteCostCenterResponse = costCentersDeleteCostCenterResponses[keyof costCentersDeleteCostCenterResponses];
+
+export type costCentersReadCostCenterData = {
+    body?: never;
+    path: {
+        /**
+         * Cost Center Id
+         */
+        cost_center_id: string;
+    };
+    query?: never;
+    url: '/api/v1/cost-centers/{cost_center_id}';
+};
+
+export type costCentersReadCostCenterErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type costCentersReadCostCenterError = costCentersReadCostCenterErrors[keyof costCentersReadCostCenterErrors];
+
+export type costCentersReadCostCenterResponses = {
+    /**
+     * Successful Response
+     */
+    200: CostCenterPublic;
+};
+
+export type costCentersReadCostCenterResponse = costCentersReadCostCenterResponses[keyof costCentersReadCostCenterResponses];
+
+export type costCentersUpdateCostCenterData = {
+    body: CostCenterUpdate;
+    path: {
+        /**
+         * Cost Center Id
+         */
+        cost_center_id: string;
+    };
+    query?: never;
+    url: '/api/v1/cost-centers/{cost_center_id}';
+};
+
+export type costCentersUpdateCostCenterErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type costCentersUpdateCostCenterError = costCentersUpdateCostCenterErrors[keyof costCentersUpdateCostCenterErrors];
+
+export type costCentersUpdateCostCenterResponses = {
+    /**
+     * Successful Response
+     */
+    200: CostCenterPublic;
+};
+
+export type costCentersUpdateCostCenterResponse = costCentersUpdateCostCenterResponses[keyof costCentersUpdateCostCenterResponses];
+
+export type costCentersCorrectCostCenterCodeData = {
+    body: CostCenterCodeCorrection;
+    path: {
+        /**
+         * Cost Center Id
+         */
+        cost_center_id: string;
+    };
+    query?: never;
+    url: '/api/v1/cost-centers/{cost_center_id}/code';
+};
+
+export type costCentersCorrectCostCenterCodeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type costCentersCorrectCostCenterCodeError = costCentersCorrectCostCenterCodeErrors[keyof costCentersCorrectCostCenterCodeErrors];
+
+export type costCentersCorrectCostCenterCodeResponses = {
+    /**
+     * Successful Response
+     */
+    200: CostCenterPublic;
+};
+
+export type costCentersCorrectCostCenterCodeResponse = costCentersCorrectCostCenterCodeResponses[keyof costCentersCorrectCostCenterCodeResponses];
+
+export type costCentersMoveCostCenterData = {
+    body: CostCenterParentUpdate;
+    path: {
+        /**
+         * Cost Center Id
+         */
+        cost_center_id: string;
+    };
+    query?: never;
+    url: '/api/v1/cost-centers/{cost_center_id}/parent';
+};
+
+export type costCentersMoveCostCenterErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type costCentersMoveCostCenterError = costCentersMoveCostCenterErrors[keyof costCentersMoveCostCenterErrors];
+
+export type costCentersMoveCostCenterResponses = {
+    /**
+     * Successful Response
+     */
+    200: CostCenterPublic;
+};
+
+export type costCentersMoveCostCenterResponse = costCentersMoveCostCenterResponses[keyof costCentersMoveCostCenterResponses];
+
+export type costCentersDeactivateCostCenterData = {
+    body: CostCenterCommand;
+    path: {
+        /**
+         * Cost Center Id
+         */
+        cost_center_id: string;
+    };
+    query?: never;
+    url: '/api/v1/cost-centers/{cost_center_id}/deactivate';
+};
+
+export type costCentersDeactivateCostCenterErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type costCentersDeactivateCostCenterError = costCentersDeactivateCostCenterErrors[keyof costCentersDeactivateCostCenterErrors];
+
+export type costCentersDeactivateCostCenterResponses = {
+    /**
+     * Successful Response
+     */
+    200: CostCenterPublic;
+};
+
+export type costCentersDeactivateCostCenterResponse = costCentersDeactivateCostCenterResponses[keyof costCentersDeactivateCostCenterResponses];
+
+export type costCentersReactivateCostCenterData = {
+    body: CostCenterCommand;
+    path: {
+        /**
+         * Cost Center Id
+         */
+        cost_center_id: string;
+    };
+    query?: never;
+    url: '/api/v1/cost-centers/{cost_center_id}/reactivate';
+};
+
+export type costCentersReactivateCostCenterErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type costCentersReactivateCostCenterError = costCentersReactivateCostCenterErrors[keyof costCentersReactivateCostCenterErrors];
+
+export type costCentersReactivateCostCenterResponses = {
+    /**
+     * Successful Response
+     */
+    200: CostCenterPublic;
+};
+
+export type costCentersReactivateCostCenterResponse = costCentersReactivateCostCenterResponses[keyof costCentersReactivateCostCenterResponses];
 
 export type privateCreateUserData = {
     body: PrivateUserCreate;

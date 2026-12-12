@@ -34,7 +34,8 @@
     "settings": "用户设置",
     "foundation": "基础管理",
     "administrative": "行政组织",
-    "positions": "职位"
+    "positions": "职位",
+    "costCenters": "成本中心"
   },
   "breadcrumb": {
     "label": "面包屑"
@@ -149,7 +150,15 @@
     "POSITION_NOT_FOUND": "职位不存在，请刷新当前视图。",
     "POSITION_CODE_CONFLICT": "此职位编码已在该公司内占用。",
     "POSITION_VERSION_CONFLICT": "此职位已发生变更，请重新读取当前职位后重试。",
-    "POSITION_DELETE_PROTECTED": "此职位仍被引用，无法删除。"
+    "POSITION_DELETE_PROTECTED": "此职位仍被引用，无法删除。",
+    "COST_CENTER_NOT_FOUND": "成本中心不存在，请刷新当前视图。",
+    "COST_CENTER_CODE_CONFLICT": "此成本中心编码已在该公司内占用。",
+    "COST_CENTER_VERSION_CONFLICT": "此成本中心已发生变更，请重新读取当前成本中心后重试。",
+    "COST_CENTER_DELETE_PROTECTED": "此成本中心仍有直接下级或其他引用，无法删除。",
+    "COST_CENTER_PARENT_NOT_FOUND": "上级成本中心不存在，请刷新当前成本中心树。",
+    "COST_CENTER_PARENT_INACTIVE": "已停用的成本中心不能成为新的上级成本中心。",
+    "COST_CENTER_COMPANY_MISMATCH": "上下级成本中心必须属于同一家公司。",
+    "COST_CENTER_CYCLE": "不能将成本中心移动到自身或其下级，以免形成循环。"
   },
   "administrative": {
     "headTitle": "行政组织 - dawnAI",
@@ -365,6 +374,88 @@
       "loadErrorTitle": "无法读取职位",
       "loadErrorDescription": "请刷新页面或重新选择公司后重试。"
     }
+  },
+  "costCenters": {
+    "menuLabel": "成本中心 {{code}}（{{name}}）操作",
+    "form": {
+      "codeLabel": "成本中心编码",
+      "codePlaceholder": "例如 HR-01",
+      "nameLabel": "成本中心名称",
+      "namePlaceholder": "成本中心名称",
+      "sortOrderLabel": "排序值",
+      "codeRequired": "请输入成本中心编码",
+      "nameRequired": "请输入成本中心名称",
+      "sortOrderRequired": "请输入排序值",
+      "codeMaxLength": "成本中心编码最多 100 个字符",
+      "nameMaxLength": "成本中心名称最多 255 个字符",
+      "sortOrderInvalid": "排序值必须是整数",
+      "cancel": "取消",
+      "save": "保存",
+      "noteLabel": "普通备注",
+      "notePlaceholder": "可选普通备注",
+      "noteMaxLength": "普通备注最多 2000 个字符"
+    },
+    "add": {
+      "rootTitle": "新增顶级成本中心",
+      "childTitle": "新增下级成本中心",
+      "rootDescription": "在公司 {{code}}（{{name}}）内创建顶级成本中心。",
+      "childDescription": "在成本中心 {{code}}（{{name}}）下创建直接下级，公司归属保持不变。",
+      "inactiveParentHint": "停用成本中心不能承接新的下级成本中心",
+      "inactiveCompanyHint": "停用公司不能承接新成本中心",
+      "toast": "成本中心创建成功"
+    },
+    "edit": {
+      "title": "编辑成本中心",
+      "description": "仅修改成本中心名称、普通备注和排序值，不改变公司、编码、上级成本中心或内部身份。",
+      "toast": "成本中心资料更新成功"
+    },
+    "correctCode": {
+      "title": "纠正成本中心编码",
+      "description": "显式纠正当前编码，不改变成本中心的内部身份。旧编码将永久保留占用。",
+      "fieldDescription": "精确匹配只使用当前编码，旧编码不会成为别名。",
+      "confirm": "纠正编码",
+      "toast": "成本中心编码纠正成功"
+    },
+    "move": {
+      "title": "移动成本中心",
+      "description": "更换成本中心 {{code}}（{{name}}）的上级成本中心，保留整个子树的内部身份、公司归属和相对结构，不修改名称、编码或任何行政归属。",
+      "parentLabel": "新的上级成本中心",
+      "root": "无上级成本中心（设为顶级成本中心）",
+      "parentDescription": "自身及所有后代不可选；其他停用成本中心不可选，当前上级成本中心即使停用也可保留。",
+      "confirm": "移动成本中心",
+      "toast": "成本中心移动成功"
+    },
+    "deactivate": {
+      "title": "停用成本中心",
+      "description": "仅停用成本中心 {{code}}（{{name}}）自身，不级联停用下级成本中心或清空引用。停用后不能成为新的上级成本中心。",
+      "confirm": "停用",
+      "toast": "成本中心停用成功"
+    },
+    "reactivate": {
+      "title": "重新启用成本中心",
+      "description": "仅重新启用成本中心 {{code}}（{{name}}）自身，不修改其上级或下级成本中心。",
+      "confirm": "重新启用",
+      "toast": "成本中心重新启用成功"
+    },
+    "delete": {
+      "title": "删除成本中心",
+      "description": "物理删除无直接下级且当前引用保护规则允许的成本中心 {{code}}（{{name}}），不级联删除，当前及历史编码仍永久占用。此操作无法撤销。",
+      "leafOnly": "仅无直接下级的成本中心可以删除",
+      "confirm": "删除成本中心",
+      "toast": "成本中心删除成功"
+    },
+    "tree": {
+      "title": "成本中心树",
+      "label": "公司 {{code}}（{{name}}）的成本中心树",
+      "selectCompany": "请从页头选择公司，以查看和维护其成本中心树。",
+      "sortOrder": "排序值：{{order}}",
+      "empty": "该公司尚无成本中心，请创建顶级成本中心。",
+      "loadErrorTitle": "无法读取成本中心树",
+      "loadErrorDescription": "请刷新页面或重新选择公司后重试。"
+    },
+    "headTitle": "成本中心 - dawnAI",
+    "title": "成本中心",
+    "description": "维护所选公司的独立成本中心树，不推导行政归属、数据权限、预算或统计口径"
   },
   "admin": {
     "headTitle": "用户管理 - dawnAI",
