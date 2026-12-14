@@ -61,6 +61,34 @@ from app.cost_centers.service import (
     CostCenterParentNotFound,
     CostCenterVersionConflict,
 )
+from app.employees.http_errors import (
+    employee_administrative_company_mismatch_response,
+    employee_code_conflict_response,
+    employee_constraint_conflict_response,
+    employee_cost_center_inactive_response,
+    employee_department_inactive_response,
+    employee_hire_date_in_future_response,
+    employee_not_found_response,
+    employee_position_inactive_response,
+    employee_supervisor_company_mismatch_response,
+    employee_supervisor_cycle_response,
+    employee_supervisor_not_found_response,
+    employee_supervisor_not_working_response,
+)
+from app.employees.service import (
+    EmployeeAdministrativeCompanyMismatch,
+    EmployeeCodeConflict,
+    EmployeeConstraintConflict,
+    EmployeeCostCenterInactive,
+    EmployeeDepartmentInactive,
+    EmployeeHireDateInFuture,
+    EmployeeNotFound,
+    EmployeePositionInactive,
+    EmployeeSupervisorCompanyMismatch,
+    EmployeeSupervisorCycle,
+    EmployeeSupervisorNotFound,
+    EmployeeSupervisorNotWorking,
+)
 from app.positions.http_errors import (
     position_code_conflict_response,
     position_delete_protected_response,
@@ -142,5 +170,35 @@ app.add_exception_handler(PositionCodeConflict, position_code_conflict_response)
 app.add_exception_handler(PositionDeleteProtected, position_delete_protected_response)
 app.add_exception_handler(PositionNotFound, position_not_found_response)
 app.add_exception_handler(PositionVersionConflict, position_version_conflict_response)
+app.add_exception_handler(EmployeeCodeConflict, employee_code_conflict_response)
+app.add_exception_handler(
+    EmployeeConstraintConflict, employee_constraint_conflict_response
+)
+app.add_exception_handler(
+    EmployeeAdministrativeCompanyMismatch,
+    employee_administrative_company_mismatch_response,
+)
+app.add_exception_handler(
+    EmployeeHireDateInFuture, employee_hire_date_in_future_response
+)
+app.add_exception_handler(
+    EmployeeDepartmentInactive, employee_department_inactive_response
+)
+app.add_exception_handler(
+    EmployeeCostCenterInactive, employee_cost_center_inactive_response
+)
+app.add_exception_handler(EmployeePositionInactive, employee_position_inactive_response)
+app.add_exception_handler(
+    EmployeeSupervisorCompanyMismatch,
+    employee_supervisor_company_mismatch_response,
+)
+app.add_exception_handler(EmployeeSupervisorCycle, employee_supervisor_cycle_response)
+app.add_exception_handler(
+    EmployeeSupervisorNotFound, employee_supervisor_not_found_response
+)
+app.add_exception_handler(
+    EmployeeSupervisorNotWorking, employee_supervisor_not_working_response
+)
+app.add_exception_handler(EmployeeNotFound, employee_not_found_response)
 app.include_router(api_router, prefix=settings.API_V1_STR)
 app.frontend("/", directory=FRONTEND_DIR)

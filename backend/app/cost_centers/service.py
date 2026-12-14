@@ -95,6 +95,16 @@ def _get_cost_center_for_update(
     return cost_center
 
 
+def get_cost_center_for_assignment(
+    *, session: Session, cost_center_id: uuid.UUID
+) -> CostCenterPublic:
+    """Lock and return a cost center in the caller's assignment transaction."""
+    cost_center = _get_cost_center_for_update(
+        session=session, cost_center_id=cost_center_id
+    )
+    return CostCenterPublic.model_validate(cost_center)
+
+
 def _lock_cost_center_for_command(
     *,
     session: Session,

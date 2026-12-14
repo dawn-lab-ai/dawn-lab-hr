@@ -35,6 +35,7 @@
     "foundation": "Foundation",
     "administrative": "Administrative Organization",
     "positions": "Positions",
+    "employees": "Employees",
     "costCenters": "Cost Centers"
   },
   "breadcrumb": {
@@ -158,7 +159,19 @@
     "COST_CENTER_PARENT_NOT_FOUND": "Parent cost center not found. Reload the current cost center tree.",
     "COST_CENTER_PARENT_INACTIVE": "An inactive cost center cannot become a new parent.",
     "COST_CENTER_COMPANY_MISMATCH": "A parent and child cost center must belong to the same company.",
-    "COST_CENTER_CYCLE": "A cost center cannot move to itself or a descendant because that would create a cycle."
+    "COST_CENTER_CYCLE": "A cost center cannot move to itself or a descendant because that would create a cycle.",
+    "EMPLOYEE_NOT_FOUND": "Employee not found. Reload the current view.",
+    "EMPLOYEE_CODE_CONFLICT": "This employee code is already in use.",
+    "EMPLOYEE_CONSTRAINT_CONFLICT": "Employee references or dates changed. Reload the current options and try again.",
+    "EMPLOYEE_ADMINISTRATIVE_COMPANY_MISMATCH": "The company, department, and position must belong to the same company.",
+    "EMPLOYEE_DEPARTMENT_INACTIVE": "An inactive department cannot accept a new employee assignment.",
+    "EMPLOYEE_POSITION_INACTIVE": "An inactive position cannot accept a new employee assignment.",
+    "EMPLOYEE_COST_CENTER_INACTIVE": "An inactive cost center cannot accept a new cost assignment.",
+    "EMPLOYEE_HIRE_DATE_IN_FUTURE": "Hire date cannot be later than the actual processing date.",
+    "EMPLOYEE_SUPERVISOR_NOT_FOUND": "Supervisor not found. Reload the employee options and try again.",
+    "EMPLOYEE_SUPERVISOR_COMPANY_MISMATCH": "The supervisor must belong to the employee's administrative company.",
+    "EMPLOYEE_SUPERVISOR_NOT_WORKING": "The supervisor must be a probationary or active employee.",
+    "EMPLOYEE_SUPERVISOR_CYCLE": "The supervisor assignment would create a reporting cycle."
   },
   "administrative": {
     "headTitle": "Administrative Organization - dawnAI",
@@ -456,6 +469,86 @@
     "headTitle": "Cost Centers - dawnAI",
     "title": "Cost Centers",
     "description": "Maintain the selected company's independent cost-center tree without deriving administrative assignments, data permissions, budgets, or reporting semantics"
+  },
+  "employees": {
+    "headTitle": "Employees - dawnAI",
+    "title": "Employees",
+    "description": "Onboard people and review their current administrative and independent cost assignments",
+    "add": {
+      "title": "Onboard Employee",
+      "description": "Create an employee archive without creating a system user or login account.",
+      "toast": "Employee onboarded successfully"
+    },
+    "form": {
+      "codeLabel": "Employee Code",
+      "codePlaceholder": "e.g. EMP-001",
+      "codeRequired": "Employee code is required",
+      "codeMaxLength": "Employee code must be at most 100 characters",
+      "nameLabel": "Name",
+      "namePlaceholder": "Employee name",
+      "nameRequired": "Name is required",
+      "nameMaxLength": "Name must be at most 255 characters",
+      "hireDateLabel": "Hire Date",
+      "hireDateRequired": "Hire date is required",
+      "statusLabel": "Employee Status",
+      "statusPlaceholder": "Select onboarding status",
+      "genderLabel": "Gender",
+      "genderPlaceholder": "Optional gender",
+      "companyLabel": "Administrative Company",
+      "companyPlaceholder": "Select a company",
+      "companyRequired": "Administrative company is required",
+      "departmentLabel": "Department",
+      "departmentPlaceholder": "Select a department",
+      "departmentRequired": "Department is required",
+      "positionLabel": "Position",
+      "positionPlaceholder": "Select a position",
+      "positionRequired": "Position is required",
+      "supervisorLabel": "Direct Supervisor",
+      "supervisorPlaceholder": "Optional direct supervisor",
+      "noSupervisor": "No supervisor",
+      "costCompanyLabel": "Cost Center Company",
+      "costCompanyPlaceholder": "Select any group company",
+      "costCenterLabel": "Cost Assignment",
+      "costCenterPlaceholder": "Select any hierarchy node or leave unassigned",
+      "costHint": "Cost assignment is independent of the administrative company. Unassigned does not mean zero cost or a default cost center.",
+      "cancel": "Cancel",
+      "save": "Onboard Employee"
+    },
+    "status": {
+      "probation": "Probation",
+      "active": "Active",
+      "terminated": "Terminated"
+    },
+    "gender": {
+      "unspecified": "Not specified",
+      "male": "Male",
+      "female": "Female"
+    },
+    "unassigned": "Unassigned",
+    "columnCode": "Employee Code",
+    "columnName": "Name",
+    "columnCompany": "Administrative Company",
+    "columnDepartment": "Department",
+    "columnPosition": "Position",
+    "columnSupervisor": "Direct Supervisor",
+    "columnCostCenter": "Cost Assignment",
+    "columnStatus": "Status",
+    "columnHireDate": "Hire Date",
+    "list": {
+      "label": "Current employee archives",
+      "title": "Current Employee Archives",
+      "loadErrorTitle": "Could not load employees",
+      "loadErrorDescription": "Refresh the page and try again."
+    },
+    "detail": {
+      "view": "View employee",
+      "title": "Current Employee Archive",
+      "description": "Read the current archive by its immutable internal identity.",
+      "identityLabel": "Internal Identity",
+      "terminationDate": "Termination Date",
+      "notTerminated": "Not terminated",
+      "versionLabel": "Current Version"
+    }
   },
   "admin": {
     "headTitle": "Users - dawnAI",

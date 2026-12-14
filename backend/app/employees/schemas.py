@@ -1,0 +1,75 @@
+import uuid
+from datetime import date
+from typing import Literal
+
+from pydantic import field_validator
+from sqlmodel import Field, SQLModel
+from sqlmodel._compat import SQLModelConfig
+
+from app.administrative.codes import normalize_code
+from app.administrative.schemas import CompanyPublic, DepartmentPublic
+from app.employees.models import EmployeeStatus
+from app.positions.schemas import PositionPublic
+
+
+class EmployeeCreate(SQLModel):
+    model_config = SQLModelConfig(extra="forbid")
+
+    code: str = Field(min_length=1, max_length=100)
+    name: str = Field(min_length=1, max_length=255)
+    gender: Literal["male", "female"] | None = None
+    status: Literal[EmployeeStatus.PROBATION, EmployeeStatus.ACTIVE]
+    hire_date: date
+    company_id: uuid.UUID
+    department_id: uuid.UUID
+    position_id: uuid.UUID
+    supervisor_id: uuid.UUID | None = None
+    cost_center_id: uuid.UUID | None = None
+
+    @field_validator("code", mode="before")
+    @classmethod
+    def _normalize_code(cls, value: object) -> object:
+        return normalize_code(value) if isinstance(value, str) else value
+
+
+class EmployeeSupervisorPublic(SQLModel):
+    id: uuid.UUID
+    code: str
+    name: str
+    status: EmployeeStatus
+
+
+class CostCenterPathNodePublic(SQLModel):
+    id: uuid.UUID
+    code: str
+    name: str
+
+
+class EmployeeCostCenterPublic(SQLModel):
+    id: uuid.UUID
+    company_id: uuid.UUID
+    code: str
+    name: str
+    is_active: bool
+    path: list[CostCenterPathNodePublic]
+
+
+class EmployeePublic(SQLModel):
+    id: uuid.UUID
+    code: str
+    name: str
+    gender: Literal["male", "female"] | None
+    status: EmployeeStatus
+    hire_date: date
+    termination_date: date | None
+    company: CompanyPublic
+    department: DepartmentPublic
+    position: PositionPublic
+    supervisor: EmployeeSupervisorPublic | None
+    cost_center: EmployeeCostCenterPublic | None
+    version: int
+
+
+class EmployeesPublic(SQLModel):
+    data: list[EmployeePublic]
+    count: int

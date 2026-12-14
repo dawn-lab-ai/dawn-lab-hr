@@ -1,0 +1,170 @@
+from fastapi import Request, status
+from fastapi.responses import JSONResponse
+
+
+def employee_not_found_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_404_NOT_FOUND,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_NOT_FOUND",
+                "message": "Employee not found",
+            }
+        },
+    )
+
+
+def employee_administrative_company_mismatch_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_ADMINISTRATIVE_COMPANY_MISMATCH",
+                "message": "Department and position must belong to the employee company",
+            }
+        },
+    )
+
+
+def employee_department_inactive_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_DEPARTMENT_INACTIVE",
+                "message": "Inactive department cannot accept a new assignment",
+            }
+        },
+    )
+
+
+def employee_position_inactive_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_POSITION_INACTIVE",
+                "message": "Inactive position cannot accept a new assignment",
+            }
+        },
+    )
+
+
+def employee_cost_center_inactive_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_COST_CENTER_INACTIVE",
+                "message": "Inactive cost center cannot accept a new assignment",
+            }
+        },
+    )
+
+
+def employee_supervisor_not_found_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_404_NOT_FOUND,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_SUPERVISOR_NOT_FOUND",
+                "message": "Supervisor employee not found",
+            }
+        },
+    )
+
+
+def employee_supervisor_company_mismatch_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_SUPERVISOR_COMPANY_MISMATCH",
+                "message": "Supervisor must belong to the employee company",
+            }
+        },
+    )
+
+
+def employee_supervisor_not_working_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_SUPERVISOR_NOT_WORKING",
+                "message": "Supervisor must be probationary or active",
+            }
+        },
+    )
+
+
+def employee_supervisor_cycle_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_SUPERVISOR_CYCLE",
+                "message": "Supervisor would create a reporting cycle",
+            }
+        },
+    )
+
+
+def employee_hire_date_in_future_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_HIRE_DATE_IN_FUTURE",
+                "message": "Hire date cannot be later than the processing date",
+            }
+        },
+    )
+
+
+def employee_constraint_conflict_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_CONSTRAINT_CONFLICT",
+                "message": "Employee references or dates changed; reload and try again",
+            }
+        },
+    )
+
+
+def employee_code_conflict_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_CODE_CONFLICT",
+                "message": "Employee code is already in use",
+            }
+        },
+    )

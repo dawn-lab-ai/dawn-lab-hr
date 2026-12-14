@@ -10,6 +10,7 @@ class AdministrativeResource(StrEnum):
     DEPARTMENT = "department"
     POSITION = "position"
     COST_CENTER = "cost_center"
+    EMPLOYEE = "employee"
 
 
 class AdministrativeAction(StrEnum):
@@ -45,6 +46,8 @@ _ALLOWED = {
     (AdministrativeResource.COST_CENTER, AdministrativeAction.CREATE),
     (AdministrativeResource.COST_CENTER, AdministrativeAction.UPDATE),
     (AdministrativeResource.COST_CENTER, AdministrativeAction.DELETE),
+    (AdministrativeResource.EMPLOYEE, AdministrativeAction.READ),
+    (AdministrativeResource.EMPLOYEE, AdministrativeAction.CREATE),
 }
 
 

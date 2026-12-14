@@ -21,6 +21,7 @@ const NO_COMPANY = "__no_company__"
 const breadcrumbs = [
   { prefix: "/administrative", keys: ["foundation", "administrative"] },
   { prefix: "/positions", keys: ["foundation", "positions"] },
+  { prefix: "/employees", keys: ["foundation", "employees"] },
   { prefix: "/cost-centers", keys: ["foundation", "costCenters"] },
   { prefix: "/admin", keys: ["admin"] },
   { prefix: "/settings", keys: ["settings"] },

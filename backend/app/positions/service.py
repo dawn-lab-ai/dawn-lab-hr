@@ -66,6 +66,14 @@ def _get_position_for_update(*, session: Session, position_id: uuid.UUID) -> Pos
     return position
 
 
+def get_position_for_assignment(
+    *, session: Session, position_id: uuid.UUID
+) -> PositionPublic:
+    """Lock and return a position in the caller's assignment transaction."""
+    position = _get_position_for_update(session=session, position_id=position_id)
+    return PositionPublic.model_validate(position)
+
+
 def create_position(
     *, session: Session, operator: User, position_in: PositionCreate
 ) -> PositionPublic:

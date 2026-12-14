@@ -195,6 +195,24 @@ export type CostCenterParentUpdate = {
 };
 
 /**
+ * CostCenterPathNodePublic
+ */
+export type CostCenterPathNodePublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
  * CostCenterPublic
  */
 export type CostCenterPublic = {
@@ -400,6 +418,160 @@ export type DepartmentsPublic = {
      * Data
      */
     data: Array<DepartmentPublic>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
+ * EmployeeCostCenterPublic
+ */
+export type EmployeeCostCenterPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Is Active
+     */
+    is_active: boolean;
+    /**
+     * Path
+     */
+    path: Array<CostCenterPathNodePublic>;
+};
+
+/**
+ * EmployeeCreate
+ */
+export type EmployeeCreate = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Gender
+     */
+    gender?: 'male' | 'female' | null;
+    /**
+     * Status
+     */
+    status: 'probation' | 'active';
+    /**
+     * Hire Date
+     */
+    hire_date: string;
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Department Id
+     */
+    department_id: string;
+    /**
+     * Position Id
+     */
+    position_id: string;
+    /**
+     * Supervisor Id
+     */
+    supervisor_id?: string | null;
+    /**
+     * Cost Center Id
+     */
+    cost_center_id?: string | null;
+};
+
+/**
+ * EmployeePublic
+ */
+export type EmployeePublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Gender
+     */
+    gender: 'male' | 'female' | null;
+    status: EmployeeStatus;
+    /**
+     * Hire Date
+     */
+    hire_date: string;
+    /**
+     * Termination Date
+     */
+    termination_date: string | null;
+    company: CompanyPublic;
+    department: DepartmentPublic;
+    position: PositionPublic;
+    supervisor: EmployeeSupervisorPublic | null;
+    cost_center: EmployeeCostCenterPublic | null;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * EmployeeStatus
+ */
+export type EmployeeStatus = 'probation' | 'active' | 'terminated';
+
+/**
+ * EmployeeSupervisorPublic
+ */
+export type EmployeeSupervisorPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+    status: EmployeeStatus;
+};
+
+/**
+ * EmployeesPublic
+ */
+export type EmployeesPublic = {
+    /**
+     * Data
+     */
+    data: Array<EmployeePublic>;
     /**
      * Count
      */
@@ -2123,6 +2295,77 @@ export type costCentersReactivateCostCenterResponses = {
 };
 
 export type costCentersReactivateCostCenterResponse = costCentersReactivateCostCenterResponses[keyof costCentersReactivateCostCenterResponses];
+
+export type employeesReadEmployeesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/employees/';
+};
+
+export type employeesReadEmployeesResponses = {
+    /**
+     * Successful Response
+     */
+    200: EmployeesPublic;
+};
+
+export type employeesReadEmployeesResponse = employeesReadEmployeesResponses[keyof employeesReadEmployeesResponses];
+
+export type employeesOnboardEmployeeData = {
+    body: EmployeeCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/employees/';
+};
+
+export type employeesOnboardEmployeeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type employeesOnboardEmployeeError = employeesOnboardEmployeeErrors[keyof employeesOnboardEmployeeErrors];
+
+export type employeesOnboardEmployeeResponses = {
+    /**
+     * Successful Response
+     */
+    201: EmployeePublic;
+};
+
+export type employeesOnboardEmployeeResponse = employeesOnboardEmployeeResponses[keyof employeesOnboardEmployeeResponses];
+
+export type employeesReadEmployeeData = {
+    body?: never;
+    path: {
+        /**
+         * Employee Id
+         */
+        employee_id: string;
+    };
+    query?: never;
+    url: '/api/v1/employees/{employee_id}';
+};
+
+export type employeesReadEmployeeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type employeesReadEmployeeError = employeesReadEmployeeErrors[keyof employeesReadEmployeeErrors];
+
+export type employeesReadEmployeeResponses = {
+    /**
+     * Successful Response
+     */
+    200: EmployeePublic;
+};
+
+export type employeesReadEmployeeResponse = employeesReadEmployeeResponses[keyof employeesReadEmployeeResponses];
 
 export type privateCreateUserData = {
     body: PrivateUserCreate;

@@ -15,6 +15,7 @@ import { Route as LayoutIndexRouteImport } from './routes/_layout/index'
 import { Route as LayoutAdminRouteImport } from './routes/_layout/admin'
 import { Route as LayoutAdministrativeRouteImport } from './routes/_layout/administrative'
 import { Route as LayoutCostCentersRouteImport } from './routes/_layout/cost-centers'
+import { Route as LayoutEmployeesRouteImport } from './routes/_layout/employees'
 import { Route as LayoutPositionsRouteImport } from './routes/_layout/positions'
 import { Route as LayoutSettingsRouteImport } from './routes/_layout/settings'
 
@@ -47,6 +48,11 @@ const LayoutCostCentersRoute = LayoutCostCentersRouteImport.update({
   path: '/cost-centers',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutEmployeesRoute = LayoutEmployeesRouteImport.update({
+  id: '/employees',
+  path: '/employees',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutPositionsRoute = LayoutPositionsRouteImport.update({
   id: '/positions',
   path: '/positions',
@@ -64,6 +70,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof LayoutAdminRoute
   '/administrative': typeof LayoutAdministrativeRoute
   '/cost-centers': typeof LayoutCostCentersRoute
+  '/employees': typeof LayoutEmployeesRoute
   '/positions': typeof LayoutPositionsRoute
   '/settings': typeof LayoutSettingsRoute
 }
@@ -72,6 +79,7 @@ export interface FileRoutesByTo {
   '/admin': typeof LayoutAdminRoute
   '/administrative': typeof LayoutAdministrativeRoute
   '/cost-centers': typeof LayoutCostCentersRoute
+  '/employees': typeof LayoutEmployeesRoute
   '/positions': typeof LayoutPositionsRoute
   '/settings': typeof LayoutSettingsRoute
   '/': typeof LayoutIndexRoute
@@ -83,6 +91,7 @@ export interface FileRoutesById {
   '/_layout/admin': typeof LayoutAdminRoute
   '/_layout/administrative': typeof LayoutAdministrativeRoute
   '/_layout/cost-centers': typeof LayoutCostCentersRoute
+  '/_layout/employees': typeof LayoutEmployeesRoute
   '/_layout/positions': typeof LayoutPositionsRoute
   '/_layout/settings': typeof LayoutSettingsRoute
   '/_layout/': typeof LayoutIndexRoute
@@ -95,6 +104,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/administrative'
     | '/cost-centers'
+    | '/employees'
     | '/positions'
     | '/settings'
   fileRoutesByTo: FileRoutesByTo
@@ -103,6 +113,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/administrative'
     | '/cost-centers'
+    | '/employees'
     | '/positions'
     | '/settings'
     | '/'
@@ -113,6 +124,7 @@ export interface FileRouteTypes {
     | '/_layout/admin'
     | '/_layout/administrative'
     | '/_layout/cost-centers'
+    | '/_layout/employees'
     | '/_layout/positions'
     | '/_layout/settings'
     | '/_layout/'
@@ -167,6 +179,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutCostCentersRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/employees': {
+      id: '/_layout/employees'
+      path: '/employees'
+      fullPath: '/employees'
+      preLoaderRoute: typeof LayoutEmployeesRouteImport
+      parentRoute: typeof LayoutRoute
+    }
     '/_layout/positions': {
       id: '/_layout/positions'
       path: '/positions'
@@ -188,6 +207,7 @@ interface LayoutRouteChildren {
   LayoutAdminRoute: typeof LayoutAdminRoute
   LayoutAdministrativeRoute: typeof LayoutAdministrativeRoute
   LayoutCostCentersRoute: typeof LayoutCostCentersRoute
+  LayoutEmployeesRoute: typeof LayoutEmployeesRoute
   LayoutPositionsRoute: typeof LayoutPositionsRoute
   LayoutSettingsRoute: typeof LayoutSettingsRoute
   LayoutIndexRoute: typeof LayoutIndexRoute
@@ -197,6 +217,7 @@ const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutAdminRoute: LayoutAdminRoute,
   LayoutAdministrativeRoute: LayoutAdministrativeRoute,
   LayoutCostCentersRoute: LayoutCostCentersRoute,
+  LayoutEmployeesRoute: LayoutEmployeesRoute,
   LayoutPositionsRoute: LayoutPositionsRoute,
   LayoutSettingsRoute: LayoutSettingsRoute,
   LayoutIndexRoute: LayoutIndexRoute,

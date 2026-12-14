@@ -18,6 +18,7 @@ export type NavItemKey =
   | "admin"
   | "administrative"
   | "positions"
+  | "employees"
   | "costCenters"
 
 export type Item = {

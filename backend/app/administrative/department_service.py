@@ -98,6 +98,16 @@ def _get_department_for_update(
     return department
 
 
+def get_department_for_assignment(
+    *, session: Session, department_id: uuid.UUID
+) -> DepartmentPublic:
+    """Lock and return a department in the caller's assignment transaction."""
+    department = _get_department_for_update(
+        session=session, department_id=department_id
+    )
+    return DepartmentPublic.model_validate(department)
+
+
 def _lock_department_for_command(
     *,
     session: Session,

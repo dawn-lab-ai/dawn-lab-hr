@@ -6,6 +6,7 @@ from sqlmodel import Field, SQLModel
 
 class Position(SQLModel, table=True):
     __table_args__ = (
+        UniqueConstraint("id", "company_id", name="position_id_company_unique"),
         UniqueConstraint("company_id", "code_key", name="position_company_code_unique"),
     )
 

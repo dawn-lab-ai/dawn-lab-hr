@@ -3,6 +3,7 @@ import {
   Building2,
   CircleDollarSign,
   Home,
+  UserRound,
   Users,
 } from "lucide-react"
 
@@ -30,6 +31,11 @@ const baseItems: Item[] = [
     icon: BriefcaseBusiness,
     titleKey: "positions",
     path: "/positions",
+  },
+  {
+    icon: UserRound,
+    titleKey: "employees",
+    path: "/employees",
   },
   {
     icon: CircleDollarSign,

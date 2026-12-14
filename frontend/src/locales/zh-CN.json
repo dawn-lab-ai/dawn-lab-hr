@@ -35,6 +35,7 @@
     "foundation": "基础管理",
     "administrative": "行政组织",
     "positions": "职位",
+    "employees": "员工",
     "costCenters": "成本中心"
   },
   "breadcrumb": {
@@ -158,7 +159,19 @@
     "COST_CENTER_PARENT_NOT_FOUND": "上级成本中心不存在，请刷新当前成本中心树。",
     "COST_CENTER_PARENT_INACTIVE": "已停用的成本中心不能成为新的上级成本中心。",
     "COST_CENTER_COMPANY_MISMATCH": "上下级成本中心必须属于同一家公司。",
-    "COST_CENTER_CYCLE": "不能将成本中心移动到自身或其下级，以免形成循环。"
+    "COST_CENTER_CYCLE": "不能将成本中心移动到自身或其下级，以免形成循环。",
+    "EMPLOYEE_NOT_FOUND": "员工不存在，请刷新当前视图。",
+    "EMPLOYEE_CODE_CONFLICT": "此工号已占用。",
+    "EMPLOYEE_CONSTRAINT_CONFLICT": "员工引用或日期已发生变化，请重新读取当前选项后重试。",
+    "EMPLOYEE_ADMINISTRATIVE_COMPANY_MISMATCH": "公司、部门和职位必须同属一家公司。",
+    "EMPLOYEE_DEPARTMENT_INACTIVE": "已停用的部门不能承接新的员工行政归属。",
+    "EMPLOYEE_POSITION_INACTIVE": "已停用的职位不能承接新的员工行政归属。",
+    "EMPLOYEE_COST_CENTER_INACTIVE": "已停用的成本中心不能承接新的成本归属。",
+    "EMPLOYEE_HIRE_DATE_IN_FUTURE": "入职日期不得晚于实际办理日期。",
+    "EMPLOYEE_SUPERVISOR_NOT_FOUND": "直属上级不存在，请刷新员工选项后重试。",
+    "EMPLOYEE_SUPERVISOR_COMPANY_MISMATCH": "直属上级必须与员工同属一家行政公司。",
+    "EMPLOYEE_SUPERVISOR_NOT_WORKING": "直属上级必须处于试用期或在职状态。",
+    "EMPLOYEE_SUPERVISOR_CYCLE": "此直属上级选择会形成循环汇报关系。"
   },
   "administrative": {
     "headTitle": "行政组织 - dawnAI",
@@ -456,6 +469,86 @@
     "headTitle": "成本中心 - dawnAI",
     "title": "成本中心",
     "description": "维护所选公司的独立成本中心树，不推导行政归属、数据权限、预算或统计口径"
+  },
+  "employees": {
+    "headTitle": "员工 - dawnAI",
+    "title": "员工",
+    "description": "办理员工入职，并查看当前行政归属与独立的成本归属",
+    "add": {
+      "title": "办理员工入职",
+      "description": "创建员工档案，不创建系统用户或登录账号。",
+      "toast": "员工入职办理成功"
+    },
+    "form": {
+      "codeLabel": "工号",
+      "codePlaceholder": "例如 EMP-001",
+      "codeRequired": "请输入工号",
+      "codeMaxLength": "工号最多 100 个字符",
+      "nameLabel": "姓名",
+      "namePlaceholder": "员工姓名",
+      "nameRequired": "请输入姓名",
+      "nameMaxLength": "姓名最多 255 个字符",
+      "hireDateLabel": "入职日期",
+      "hireDateRequired": "请选择入职日期",
+      "statusLabel": "员工状态",
+      "statusPlaceholder": "请选择入职状态",
+      "genderLabel": "性别",
+      "genderPlaceholder": "可选性别",
+      "companyLabel": "行政公司",
+      "companyPlaceholder": "请选择公司",
+      "companyRequired": "请选择行政公司",
+      "departmentLabel": "部门",
+      "departmentPlaceholder": "请选择部门",
+      "departmentRequired": "请选择部门",
+      "positionLabel": "职位",
+      "positionPlaceholder": "请选择职位",
+      "positionRequired": "请选择职位",
+      "supervisorLabel": "直属上级",
+      "supervisorPlaceholder": "可选直属上级",
+      "noSupervisor": "无直属上级",
+      "costCompanyLabel": "成本中心所属公司",
+      "costCompanyPlaceholder": "可选择集团内任意公司",
+      "costCenterLabel": "成本归属",
+      "costCenterPlaceholder": "可选择任意层级节点或未分配",
+      "costHint": "成本归属独立于行政公司。“未分配”不代表零成本或默认成本中心。",
+      "cancel": "取消",
+      "save": "办理入职"
+    },
+    "status": {
+      "probation": "试用期",
+      "active": "在职",
+      "terminated": "离职"
+    },
+    "gender": {
+      "unspecified": "未填写",
+      "male": "男",
+      "female": "女"
+    },
+    "unassigned": "未分配",
+    "columnCode": "工号",
+    "columnName": "姓名",
+    "columnCompany": "行政公司",
+    "columnDepartment": "部门",
+    "columnPosition": "职位",
+    "columnSupervisor": "直属上级",
+    "columnCostCenter": "成本归属",
+    "columnStatus": "员工状态",
+    "columnHireDate": "入职日期",
+    "list": {
+      "label": "当前员工档案",
+      "title": "当前员工档案",
+      "loadErrorTitle": "无法读取员工",
+      "loadErrorDescription": "请刷新页面后重试。"
+    },
+    "detail": {
+      "view": "查看员工",
+      "title": "当前员工档案",
+      "description": "通过不可变内部身份读取当前档案。",
+      "identityLabel": "内部身份",
+      "terminationDate": "离职日期",
+      "notTerminated": "未离职",
+      "versionLabel": "当前版本"
+    }
   },
   "admin": {
     "headTitle": "用户管理 - dawnAI",
