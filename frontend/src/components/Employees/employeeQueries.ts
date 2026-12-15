@@ -21,6 +21,17 @@ export function getEmployeeQueryOptions(employeeId: string) {
   }
 }
 
-export function invalidateEmployeeQueries(queryClient: QueryClient) {
-  return queryClient.invalidateQueries({ queryKey: ["employees"] })
+export function invalidateEmployeeQueries(
+  queryClient: QueryClient,
+  employeeId?: string,
+) {
+  const invalidations = [
+    queryClient.invalidateQueries({ queryKey: ["employees"] }),
+  ]
+  if (employeeId) {
+    invalidations.push(
+      queryClient.invalidateQueries({ queryKey: ["employee", employeeId] }),
+    )
+  }
+  return Promise.all(invalidations)
 }

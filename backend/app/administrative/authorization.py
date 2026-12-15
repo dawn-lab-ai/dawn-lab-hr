@@ -48,6 +48,7 @@ _ALLOWED = {
     (AdministrativeResource.COST_CENTER, AdministrativeAction.DELETE),
     (AdministrativeResource.EMPLOYEE, AdministrativeAction.READ),
     (AdministrativeResource.EMPLOYEE, AdministrativeAction.CREATE),
+    (AdministrativeResource.EMPLOYEE, AdministrativeAction.UPDATE),
 }
 
 

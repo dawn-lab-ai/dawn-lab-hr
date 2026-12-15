@@ -171,7 +171,10 @@
     "EMPLOYEE_SUPERVISOR_NOT_FOUND": "直属上级不存在，请刷新员工选项后重试。",
     "EMPLOYEE_SUPERVISOR_COMPANY_MISMATCH": "直属上级必须与员工同属一家行政公司。",
     "EMPLOYEE_SUPERVISOR_NOT_WORKING": "直属上级必须处于试用期或在职状态。",
-    "EMPLOYEE_SUPERVISOR_CYCLE": "此直属上级选择会形成循环汇报关系。"
+    "EMPLOYEE_SUPERVISOR_CYCLE": "此直属上级选择会形成循环汇报关系。",
+    "EMPLOYEE_VERSION_CONFLICT": "此员工已发生变更，请重新读取当前员工后重试。",
+    "EMPLOYEE_NOT_PROBATION": "只有试用期员工可以办理转正。",
+    "EMPLOYEE_NOT_WORKING": "只有试用期或在职员工可以通过普通编辑变更关系。"
   },
   "administrative": {
     "headTitle": "行政组织 - dawnAI",
@@ -479,6 +482,20 @@
       "description": "创建员工档案，不创建系统用户或登录账号。",
       "toast": "员工入职办理成功"
     },
+    "edit": {
+      "title": "编辑员工",
+      "description": "维护普通资料和独立的当前归属，不更改公司或员工状态。",
+      "save": "保存修改",
+      "toast": "员工资料已更新",
+      "inactiveHint": "既有停用归属保持可见，可原样保留；新归属必须当前可用。"
+    },
+    "confirm": {
+      "title": "员工转正",
+      "description": "确定将 {{name}}（{{code}}）转为在职吗？入职日期和全部当前归属保持不变。",
+      "submit": "确认转正",
+      "toast": "员工转正成功"
+    },
+    "menuLabel": "{{code}} · {{name}} 的操作",
     "form": {
       "codeLabel": "工号",
       "codePlaceholder": "例如 EMP-001",
@@ -534,6 +551,7 @@
     "columnCostCenter": "成本归属",
     "columnStatus": "员工状态",
     "columnHireDate": "入职日期",
+    "columnActions": "操作",
     "list": {
       "label": "当前员工档案",
       "title": "当前员工档案",

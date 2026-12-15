@@ -3,10 +3,13 @@ import {
   AdministrativeService,
   type CompanyPublic,
   CostCentersService,
+  type EmployeeCreate,
   EmployeesService,
   PositionsService,
 } from "../src/client"
 import { client } from "../src/client/client.gen"
+import en from "../src/locales/en.json" with { type: "json" }
+import zhCN from "../src/locales/zh-CN.json" with { type: "json" }
 import { randomUserCode } from "./utils/random.ts"
 
 test.use({ locale: "en-US" })
@@ -48,6 +51,46 @@ async function createAdministrativeAssignment(company: CompanyPublic) {
     })
   ).data
   return { department, position }
+}
+
+async function onboardEmployee(body: EmployeeCreate) {
+  return (await EmployeesService.onboardEmployee({ body })).data
+}
+
+async function createCostCenter(
+  company: CompanyPublic,
+  code: string,
+  name: string,
+) {
+  return (
+    await CostCentersService.createCostCenter({
+      body: {
+        company_id: company.id,
+        code,
+        name,
+        parent_id: null,
+        sort_order: 0,
+      },
+    })
+  ).data
+}
+
+async function openEmployeeEdit(page: Page, code: string) {
+  await employeeRow(page, code).getByTestId("employee-actions-menu").click()
+  await page.getByTestId("edit-employee").click()
+  await expect(page.getByTestId("edit-employee-name-input")).toBeVisible()
+}
+
+async function openEmployeeConfirmation(page: Page, code: string) {
+  await employeeRow(page, code).getByTestId("employee-actions-menu").click()
+  await page.getByTestId("confirm-employee").click()
+  await expect(page.getByTestId("confirm-employee-submit")).toBeVisible()
+}
+
+async function readEmployee(employeeId: string) {
+  return (
+    await EmployeesService.readEmployee({ path: { employee_id: employeeId } })
+  ).data
 }
 
 async function selectOption(page: Page, triggerTestId: string, name: string) {
@@ -410,4 +453,473 @@ test("employee navigation preserves independent administrative, position, and co
   )
   await page.getByRole("link", { name: "Positions", exact: true }).click()
   await expect(page).toHaveURL(`/positions?company=${positionCompany.id}`)
+})
+
+test("ordinary edit is cancellable, keeps relations independent, and persists without illegal shortcuts", async ({
+  page,
+}) => {
+  test.setTimeout(120_000)
+  await bootstrap(page)
+  const company = await createCompany(`EMP-EDIT-A-${randomUserCode()}`)
+  const original = await createAdministrativeAssignment(company)
+  const newDepartment = (
+    await AdministrativeService.createDepartment({
+      body: {
+        company_id: company.id,
+        code: `EMP-EDIT-D2-${randomUserCode()}`,
+        name: "Engineering",
+        parent_id: null,
+        sort_order: 0,
+      },
+    })
+  ).data
+  const newPosition = (
+    await PositionsService.createPosition({
+      body: {
+        company_id: company.id,
+        code: `EMP-EDIT-P2-${randomUserCode()}`,
+        name: "Engineering Manager",
+      },
+    })
+  ).data
+  const originalSupervisor = await onboardEmployee({
+    code: `EMP-EDIT-S1-${randomUserCode()}`,
+    name: "Original Supervisor",
+    gender: null,
+    status: "active",
+    hire_date: "2026-01-01",
+    company_id: company.id,
+    department_id: original.department.id,
+    position_id: original.position.id,
+    supervisor_id: null,
+    cost_center_id: null,
+  })
+  const newSupervisor = await onboardEmployee({
+    code: `EMP-EDIT-S2-${randomUserCode()}`,
+    name: "New Supervisor",
+    gender: null,
+    status: "active",
+    hire_date: "2026-01-02",
+    company_id: company.id,
+    department_id: original.department.id,
+    position_id: original.position.id,
+    supervisor_id: null,
+    cost_center_id: null,
+  })
+  const originalCostCompany = await createCompany(
+    `EMP-EDIT-C1-${randomUserCode()}`,
+    "Original Cost Company",
+  )
+  const originalCostCenter = await createCostCenter(
+    originalCostCompany,
+    `EMP-EDIT-CC1-${randomUserCode()}`,
+    "Original Cost",
+  )
+  const newCostCompany = await createCompany(
+    `EMP-EDIT-C2-${randomUserCode()}`,
+    "Independent Cost Company",
+  )
+  const newCostCenter = await createCostCenter(
+    newCostCompany,
+    `EMP-EDIT-CC2-${randomUserCode()}`,
+    "Independent Cost",
+  )
+  const originalPositionLabel = `${original.position.code} · ${original.position.name}`
+  const newDepartmentLabel = `${newDepartment.code} · ${newDepartment.name}`
+  const newPositionLabel = `${newPosition.code} · ${newPosition.name}`
+  const originalSupervisorLabel = `${originalSupervisor.code} · ${originalSupervisor.name}`
+  const newSupervisorLabel = `${newSupervisor.code} · ${newSupervisor.name}`
+  const originalCostPath = `${originalCostCenter.code} · ${originalCostCenter.name}`
+  const newCostPath = `${newCostCenter.code} · ${newCostCenter.name}`
+  const employee = await onboardEmployee({
+    code: `EMP-EDIT-${randomUserCode()}`,
+    name: "Before Edit",
+    gender: "male",
+    status: "active",
+    hire_date: "2026-03-01",
+    company_id: company.id,
+    department_id: original.department.id,
+    position_id: original.position.id,
+    supervisor_id: originalSupervisor.id,
+    cost_center_id: originalCostCenter.id,
+  })
+
+  await page.goto("/employees")
+  await showEmployees(page)
+  const row = employeeRow(page, employee.code)
+  await expect(row).toBeVisible()
+
+  await openEmployeeEdit(page, employee.code)
+  await page.getByTestId("edit-employee-name-input").fill("Cancelled Edit")
+  await selectOption(page, "edit-employee-department", newDepartmentLabel)
+  await expect(page.getByTestId("edit-employee-position")).toContainText(
+    originalPositionLabel,
+  )
+  await expect(page.getByTestId("edit-employee-supervisor")).toContainText(
+    originalSupervisorLabel,
+  )
+  await expect(page.getByTestId("edit-employee-cost-center")).toContainText(
+    originalCostPath,
+  )
+  await page.getByTestId("cancel-edit-employee").click()
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  expect(await readEmployee(employee.id)).toEqual(employee)
+
+  await openEmployeeEdit(page, employee.code)
+  const dialog = page.getByRole("dialog")
+  await expect(page.getByTestId("edit-employee-code")).toHaveText(employee.code)
+  await expect(page.getByTestId("edit-employee-company")).toContainText(
+    `${company.code} · ${company.name}`,
+  )
+  await expect(page.getByTestId("edit-employee-hire-date")).toHaveText(
+    employee.hire_date,
+  )
+  await expect(page.getByTestId("edit-employee-status")).toContainText(
+    en.employees.status.active,
+  )
+  await expect(
+    dialog.getByRole("combobox", {
+      name: en.employees.form.companyLabel,
+      exact: true,
+    }),
+  ).toHaveCount(0)
+  await expect(
+    dialog.getByRole("combobox", {
+      name: en.employees.form.statusLabel,
+      exact: true,
+    }),
+  ).toHaveCount(0)
+  await expect(dialog.getByTestId("employee-company")).toHaveCount(0)
+  await expect(dialog.getByTestId("employee-status")).toHaveCount(0)
+
+  await page.getByTestId("edit-employee-name-input").fill("After Edit")
+  await selectOption(page, "edit-employee-gender", en.employees.gender.female)
+  await selectOption(page, "edit-employee-department", newDepartmentLabel)
+  await expect(page.getByTestId("edit-employee-position")).toContainText(
+    originalPositionLabel,
+  )
+  await expect(page.getByTestId("edit-employee-supervisor")).toContainText(
+    originalSupervisorLabel,
+  )
+  await expect(page.getByTestId("edit-employee-cost-center")).toContainText(
+    originalCostPath,
+  )
+  await selectOption(page, "edit-employee-position", newPositionLabel)
+  await expect(page.getByTestId("edit-employee-department")).toContainText(
+    newDepartmentLabel,
+  )
+  await expect(page.getByTestId("edit-employee-supervisor")).toContainText(
+    originalSupervisorLabel,
+  )
+  await expect(page.getByTestId("edit-employee-cost-center")).toContainText(
+    originalCostPath,
+  )
+  await selectOption(page, "edit-employee-supervisor", newSupervisorLabel)
+  await expect(page.getByTestId("edit-employee-department")).toContainText(
+    newDepartmentLabel,
+  )
+  await expect(page.getByTestId("edit-employee-position")).toContainText(
+    newPositionLabel,
+  )
+  await expect(page.getByTestId("edit-employee-cost-center")).toContainText(
+    originalCostPath,
+  )
+  await selectOption(
+    page,
+    "edit-employee-cost-company",
+    `${newCostCompany.code} · ${newCostCompany.name}`,
+  )
+  await selectOption(
+    page,
+    "edit-employee-cost-center",
+    `${newCostPath} (${en.administrative.active})`,
+  )
+  await expect(page.getByTestId("edit-employee-department")).toContainText(
+    newDepartmentLabel,
+  )
+  await expect(page.getByTestId("edit-employee-position")).toContainText(
+    newPositionLabel,
+  )
+  await expect(page.getByTestId("edit-employee-supervisor")).toContainText(
+    newSupervisorLabel,
+  )
+  await page.getByTestId("save-edit-employee").click()
+
+  await expect(page.getByTestId("employee-updated-toast")).toBeVisible()
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  await expect(row).toContainText("After Edit")
+  await expect(row).toContainText(newDepartment.name)
+  await expect(row).toContainText(newPosition.name)
+  await expect(row).toContainText(newSupervisor.code)
+  await expect(row).toContainText(newCostPath)
+  await expect(row).toContainText(company.name)
+  await expect(row).toContainText(employee.hire_date)
+  await expect(row).toContainText(en.employees.status.active)
+  const updated = await readEmployee(employee.id)
+  expect(updated.name).toBe("After Edit")
+  expect(updated.gender).toBe("female")
+  expect(updated.status).toBe("active")
+  expect(updated.hire_date).toBe(employee.hire_date)
+  expect(updated.company.id).toBe(company.id)
+  expect(updated.department.id).toBe(newDepartment.id)
+  expect(updated.position.id).toBe(newPosition.id)
+  expect(updated.supervisor?.id).toBe(newSupervisor.id)
+  expect(updated.cost_center?.id).toBe(newCostCenter.id)
+  expect(updated.version).toBe(employee.version + 1)
+
+  await page.reload()
+  await showEmployees(page)
+  await expect(row).toContainText("After Edit")
+  await expect(row).toContainText(newDepartment.name)
+  await expect(row).toContainText(newPosition.name)
+  await expect(row).toContainText(newSupervisor.code)
+  await expect(row).toContainText(newCostPath)
+
+  await openEmployeeEdit(page, employee.code)
+  await selectOption(
+    page,
+    "edit-employee-gender",
+    en.employees.gender.unspecified,
+  )
+  await selectOption(
+    page,
+    "edit-employee-supervisor",
+    en.employees.form.noSupervisor,
+  )
+  await selectOption(page, "edit-employee-cost-center", en.employees.unassigned)
+  await expect(page.getByTestId("edit-employee-department")).toContainText(
+    newDepartmentLabel,
+  )
+  await expect(page.getByTestId("edit-employee-position")).toContainText(
+    newPositionLabel,
+  )
+  await page.getByTestId("save-edit-employee").click()
+  await expect(page.getByTestId("employee-updated-toast").last()).toBeVisible()
+  const cleared = await readEmployee(employee.id)
+  expect(cleared.gender).toBeNull()
+  expect(cleared.supervisor).toBeNull()
+  expect(cleared.cost_center).toBeNull()
+  expect(cleared.department.id).toBe(newDepartment.id)
+  expect(cleared.position.id).toBe(newPosition.id)
+
+  await page.reload()
+  await showEmployees(page)
+  await expect(row).toContainText(newDepartment.name)
+  await expect(row).toContainText(newPosition.name)
+  await expect(row).toContainText(en.employees.unassigned)
+})
+
+test("independent confirmation is cancellable, conflict-safe, and preserves every assignment after refresh", async ({
+  page,
+}) => {
+  test.setTimeout(90_000)
+  await bootstrap(page)
+  const company = await createCompany(`EMP-CONFIRM-A-${randomUserCode()}`)
+  const { department, position } = await createAdministrativeAssignment(company)
+  const supervisor = await onboardEmployee({
+    code: `EMP-CONFIRM-S-${randomUserCode()}`,
+    name: "Confirmation Supervisor",
+    gender: null,
+    status: "active",
+    hire_date: "2026-01-01",
+    company_id: company.id,
+    department_id: department.id,
+    position_id: position.id,
+    supervisor_id: null,
+    cost_center_id: null,
+  })
+  const costCompany = await createCompany(
+    `EMP-CONFIRM-C-${randomUserCode()}`,
+    "Confirmation Cost Company",
+  )
+  const costCenter = await createCostCenter(
+    costCompany,
+    `EMP-CONFIRM-CC-${randomUserCode()}`,
+    "Confirmation Cost",
+  )
+  const costPath = `${costCenter.code} · ${costCenter.name}`
+  const employee = await onboardEmployee({
+    code: `EMP-CONFIRM-${randomUserCode()}`,
+    name: "Probation Employee",
+    gender: "female",
+    status: "probation",
+    hire_date: "2026-04-01",
+    company_id: company.id,
+    department_id: department.id,
+    position_id: position.id,
+    supervisor_id: supervisor.id,
+    cost_center_id: costCenter.id,
+  })
+
+  await page.goto("/employees")
+  await showEmployees(page)
+  const row = employeeRow(page, employee.code)
+  await expect(row).toContainText(en.employees.status.probation)
+
+  await openEmployeeConfirmation(page, employee.code)
+  await expect(page.getByTestId("cancel-confirm-employee")).toHaveText(
+    en.employees.form.cancel,
+  )
+  await page.getByTestId("cancel-confirm-employee").click()
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  expect(await readEmployee(employee.id)).toEqual(employee)
+  await expect(row).toContainText(en.employees.status.probation)
+
+  await openEmployeeConfirmation(page, employee.code)
+  await EmployeesService.updateEmployee({
+    path: { employee_id: employee.id },
+    body: { name: "Concurrent Before Confirmation", version: employee.version },
+  })
+  await page.getByTestId("confirm-employee-submit").click()
+  await expect(
+    page
+      .getByTestId("error-toast")
+      .filter({ hasText: en.errors.EMPLOYEE_VERSION_CONFLICT }),
+  ).toBeVisible()
+  await expect(page.getByRole("dialog")).toBeVisible()
+  await page.getByTestId("cancel-confirm-employee").click()
+  const concurrent = await readEmployee(employee.id)
+  expect(concurrent.status).toBe("probation")
+  expect(concurrent.version).toBe(employee.version + 1)
+
+  await page.getByTestId("language-button").click()
+  await page.getByTestId("language-zh").click()
+  await openEmployeeConfirmation(page, employee.code)
+  await expect(page.getByTestId("cancel-confirm-employee")).toHaveText(
+    zhCN.employees.form.cancel,
+  )
+  await page.getByTestId("confirm-employee-submit").click()
+  await expect(page.getByTestId("employee-confirmed-toast")).toBeVisible()
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  await expect(row).toContainText(zhCN.employees.status.active)
+  await expect(row).toContainText(employee.hire_date)
+  await expect(row).toContainText(department.name)
+  await expect(row).toContainText(position.name)
+  await expect(row).toContainText(supervisor.code)
+  await expect(row).toContainText(costPath)
+
+  const confirmed = await readEmployee(employee.id)
+  expect(confirmed.status).toBe("active")
+  expect(confirmed.name).toBe(concurrent.name)
+  expect(confirmed.gender).toBe(employee.gender)
+  expect(confirmed.hire_date).toBe(employee.hire_date)
+  expect(confirmed.company.id).toBe(company.id)
+  expect(confirmed.department.id).toBe(department.id)
+  expect(confirmed.position.id).toBe(position.id)
+  expect(confirmed.supervisor?.id).toBe(supervisor.id)
+  expect(confirmed.cost_center?.id).toBe(costCenter.id)
+  expect(confirmed.version).toBe(concurrent.version + 1)
+
+  await page.reload()
+  await showEmployees(page)
+  await expect(row).toContainText(zhCN.employees.status.active)
+  await expect(row).toContainText(employee.hire_date)
+  await expect(row).toContainText(department.name)
+  await expect(row).toContainText(position.name)
+  await expect(row).toContainText(supervisor.code)
+  await expect(row).toContainText(costPath)
+})
+
+test("stale ordinary edits show Chinese and English version conflicts and retain each draft", async ({
+  page,
+}) => {
+  test.setTimeout(90_000)
+  await bootstrap(page)
+  const company = await createCompany(`EMP-STALE-A-${randomUserCode()}`)
+  const original = await createAdministrativeAssignment(company)
+  const newDepartment = (
+    await AdministrativeService.createDepartment({
+      body: {
+        company_id: company.id,
+        code: `EMP-STALE-D2-${randomUserCode()}`,
+        name: "Stale Draft Department",
+        parent_id: null,
+        sort_order: 0,
+      },
+    })
+  ).data
+  const originalDepartmentLabel = `${original.department.code} · ${original.department.name}`
+  const newDepartmentLabel = `${newDepartment.code} · ${newDepartment.name}`
+  const employee = await onboardEmployee({
+    code: `EMP-STALE-${randomUserCode()}`,
+    name: "Stale Original",
+    gender: null,
+    status: "active",
+    hire_date: "2026-05-01",
+    company_id: company.id,
+    department_id: original.department.id,
+    position_id: original.position.id,
+    supervisor_id: null,
+    cost_center_id: null,
+  })
+
+  await page.goto("/employees")
+  await showEmployees(page)
+  const row = employeeRow(page, employee.code)
+  await openEmployeeEdit(page, employee.code)
+  const dialog = page.getByRole("dialog")
+  await expect(dialog).toContainText(en.employees.form.nameLabel)
+  await expect(dialog).toContainText(en.employees.form.departmentLabel)
+  await expect(page.getByTestId("cancel-edit-employee")).toHaveText(
+    en.employees.form.cancel,
+  )
+  await page.getByTestId("edit-employee-name-input").fill("English Draft")
+  await selectOption(page, "edit-employee-department", newDepartmentLabel)
+  await EmployeesService.updateEmployee({
+    path: { employee_id: employee.id },
+    body: { name: "Concurrent English", version: employee.version },
+  })
+  await page.getByTestId("save-edit-employee").click()
+  await expect(
+    page
+      .getByTestId("error-toast")
+      .filter({ hasText: en.errors.EMPLOYEE_VERSION_CONFLICT }),
+  ).toBeVisible()
+  await expect(dialog).toBeVisible()
+  await expect(page.getByTestId("edit-employee-name-input")).toHaveValue(
+    "English Draft",
+  )
+  await expect(page.getByTestId("edit-employee-department")).toContainText(
+    newDepartmentLabel,
+  )
+  await page.getByTestId("cancel-edit-employee").click()
+  await expect(row).toContainText("Concurrent English")
+  expect((await readEmployee(employee.id)).name).toBe("Concurrent English")
+
+  await page.getByTestId("language-button").click()
+  await page.getByTestId("language-zh").click()
+  const beforeChineseConflict = await readEmployee(employee.id)
+  await openEmployeeEdit(page, employee.code)
+  await expect(dialog).toContainText(zhCN.employees.form.nameLabel)
+  await expect(dialog).toContainText(zhCN.employees.form.departmentLabel)
+  await expect(page.getByTestId("cancel-edit-employee")).toHaveText(
+    zhCN.employees.form.cancel,
+  )
+  await page.getByTestId("edit-employee-name-input").fill("中文草稿")
+  await selectOption(page, "edit-employee-department", originalDepartmentLabel)
+  await EmployeesService.updateEmployee({
+    path: { employee_id: employee.id },
+    body: { name: "第二次并发修改", version: beforeChineseConflict.version },
+  })
+  await page.getByTestId("save-edit-employee").click()
+  await expect(
+    page
+      .getByTestId("error-toast")
+      .filter({ hasText: zhCN.errors.EMPLOYEE_VERSION_CONFLICT }),
+  ).toBeVisible()
+  await expect(dialog).toBeVisible()
+  await expect(page.getByTestId("edit-employee-name-input")).toHaveValue(
+    "中文草稿",
+  )
+  await expect(page.getByTestId("edit-employee-department")).toContainText(
+    originalDepartmentLabel,
+  )
+  await page.getByTestId("cancel-edit-employee").click()
+  await expect(row).toContainText("第二次并发修改")
+  expect((await readEmployee(employee.id)).name).toBe("第二次并发修改")
+
+  await page.reload()
+  await showEmployees(page)
+  await expect(row).toContainText("第二次并发修改")
+  await expect(row).not.toContainText("中文草稿")
 })

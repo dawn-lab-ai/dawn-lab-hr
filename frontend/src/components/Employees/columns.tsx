@@ -5,6 +5,7 @@ import type { EmployeePublic } from "@/client"
 import type { DataTableFeatures } from "@/components/Common/DataTable"
 import { formatCostCenterPath } from "@/components/CostCenters/costCenterPaths"
 
+import EmployeeActionsMenu from "./EmployeeActionsMenu"
 import EmployeeDetail from "./EmployeeDetail"
 import EmployeeStatusBadge from "./EmployeeStatusBadge"
 
@@ -60,5 +61,10 @@ export const employeeColumns: ColumnDef<DataTableFeatures, EmployeePublic>[] = [
   {
     accessorKey: "hire_date",
     header: () => i18next.t("employees.columnHireDate"),
+  },
+  {
+    accessorKey: "actions",
+    header: () => i18next.t("employees.columnActions"),
+    cell: ({ row }) => <EmployeeActionsMenu employee={row.original} />,
   },
 ]

@@ -2,7 +2,7 @@
 
 import { type Client, type Options as Options2, type TDataShape, urlSearchParamsBodySerializer } from './client';
 import { client } from './client.gen';
-import type { administrativeCorrectCompanyCodeData, administrativeCorrectCompanyCodeErrors, administrativeCorrectCompanyCodeResponses, administrativeCorrectDepartmentCodeData, administrativeCorrectDepartmentCodeErrors, administrativeCorrectDepartmentCodeResponses, administrativeCreateCompanyData, administrativeCreateCompanyErrors, administrativeCreateCompanyResponses, administrativeCreateDepartmentData, administrativeCreateDepartmentErrors, administrativeCreateDepartmentResponses, administrativeDeactivateCompanyData, administrativeDeactivateCompanyErrors, administrativeDeactivateCompanyResponses, administrativeDeactivateDepartmentData, administrativeDeactivateDepartmentErrors, administrativeDeactivateDepartmentResponses, administrativeDeleteCompanyData, administrativeDeleteCompanyErrors, administrativeDeleteCompanyResponses, administrativeDeleteDepartmentData, administrativeDeleteDepartmentErrors, administrativeDeleteDepartmentResponses, administrativeMoveDepartmentData, administrativeMoveDepartmentErrors, administrativeMoveDepartmentResponses, administrativeReactivateCompanyData, administrativeReactivateCompanyErrors, administrativeReactivateCompanyResponses, administrativeReactivateDepartmentData, administrativeReactivateDepartmentErrors, administrativeReactivateDepartmentResponses, administrativeReadCompaniesData, administrativeReadCompaniesResponses, administrativeReadCompanyByCodeData, administrativeReadCompanyByCodeErrors, administrativeReadCompanyByCodeResponses, administrativeReadCompanyData, administrativeReadCompanyErrors, administrativeReadCompanyResponses, administrativeReadDepartmentByCodeData, administrativeReadDepartmentByCodeErrors, administrativeReadDepartmentByCodeResponses, administrativeReadDepartmentData, administrativeReadDepartmentErrors, administrativeReadDepartmentResponses, administrativeReadDepartmentsData, administrativeReadDepartmentsErrors, administrativeReadDepartmentsResponses, administrativeUpdateCompanyData, administrativeUpdateCompanyErrors, administrativeUpdateCompanyResponses, administrativeUpdateDepartmentData, administrativeUpdateDepartmentErrors, administrativeUpdateDepartmentResponses, costCentersCorrectCostCenterCodeData, costCentersCorrectCostCenterCodeErrors, costCentersCorrectCostCenterCodeResponses, costCentersCreateCostCenterData, costCentersCreateCostCenterErrors, costCentersCreateCostCenterResponses, costCentersDeactivateCostCenterData, costCentersDeactivateCostCenterErrors, costCentersDeactivateCostCenterResponses, costCentersDeleteCostCenterData, costCentersDeleteCostCenterErrors, costCentersDeleteCostCenterResponses, costCentersMoveCostCenterData, costCentersMoveCostCenterErrors, costCentersMoveCostCenterResponses, costCentersReactivateCostCenterData, costCentersReactivateCostCenterErrors, costCentersReactivateCostCenterResponses, costCentersReadCostCenterByCodeData, costCentersReadCostCenterByCodeErrors, costCentersReadCostCenterByCodeResponses, costCentersReadCostCenterData, costCentersReadCostCenterErrors, costCentersReadCostCenterResponses, costCentersReadCostCentersData, costCentersReadCostCentersErrors, costCentersReadCostCentersResponses, costCentersUpdateCostCenterData, costCentersUpdateCostCenterErrors, costCentersUpdateCostCenterResponses, employeesOnboardEmployeeData, employeesOnboardEmployeeErrors, employeesOnboardEmployeeResponses, employeesReadEmployeeData, employeesReadEmployeeErrors, employeesReadEmployeeResponses, employeesReadEmployeesData, employeesReadEmployeesResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginTestTokenData, loginTestTokenResponses, positionsCorrectPositionCodeData, positionsCorrectPositionCodeErrors, positionsCorrectPositionCodeResponses, positionsCreatePositionData, positionsCreatePositionErrors, positionsCreatePositionResponses, positionsDeactivatePositionData, positionsDeactivatePositionErrors, positionsDeactivatePositionResponses, positionsDeletePositionData, positionsDeletePositionErrors, positionsDeletePositionResponses, positionsReactivatePositionData, positionsReactivatePositionErrors, positionsReactivatePositionResponses, positionsReadPositionByCodeData, positionsReadPositionByCodeErrors, positionsReadPositionByCodeResponses, positionsReadPositionData, positionsReadPositionErrors, positionsReadPositionResponses, positionsReadPositionsData, positionsReadPositionsErrors, positionsReadPositionsResponses, positionsUpdatePositionData, positionsUpdatePositionErrors, positionsUpdatePositionResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersResetUserPasswordData, usersResetUserPasswordErrors, usersResetUserPasswordResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses } from './types.gen';
+import type { administrativeCorrectCompanyCodeData, administrativeCorrectCompanyCodeErrors, administrativeCorrectCompanyCodeResponses, administrativeCorrectDepartmentCodeData, administrativeCorrectDepartmentCodeErrors, administrativeCorrectDepartmentCodeResponses, administrativeCreateCompanyData, administrativeCreateCompanyErrors, administrativeCreateCompanyResponses, administrativeCreateDepartmentData, administrativeCreateDepartmentErrors, administrativeCreateDepartmentResponses, administrativeDeactivateCompanyData, administrativeDeactivateCompanyErrors, administrativeDeactivateCompanyResponses, administrativeDeactivateDepartmentData, administrativeDeactivateDepartmentErrors, administrativeDeactivateDepartmentResponses, administrativeDeleteCompanyData, administrativeDeleteCompanyErrors, administrativeDeleteCompanyResponses, administrativeDeleteDepartmentData, administrativeDeleteDepartmentErrors, administrativeDeleteDepartmentResponses, administrativeMoveDepartmentData, administrativeMoveDepartmentErrors, administrativeMoveDepartmentResponses, administrativeReactivateCompanyData, administrativeReactivateCompanyErrors, administrativeReactivateCompanyResponses, administrativeReactivateDepartmentData, administrativeReactivateDepartmentErrors, administrativeReactivateDepartmentResponses, administrativeReadCompaniesData, administrativeReadCompaniesResponses, administrativeReadCompanyByCodeData, administrativeReadCompanyByCodeErrors, administrativeReadCompanyByCodeResponses, administrativeReadCompanyData, administrativeReadCompanyErrors, administrativeReadCompanyResponses, administrativeReadDepartmentByCodeData, administrativeReadDepartmentByCodeErrors, administrativeReadDepartmentByCodeResponses, administrativeReadDepartmentData, administrativeReadDepartmentErrors, administrativeReadDepartmentResponses, administrativeReadDepartmentsData, administrativeReadDepartmentsErrors, administrativeReadDepartmentsResponses, administrativeUpdateCompanyData, administrativeUpdateCompanyErrors, administrativeUpdateCompanyResponses, administrativeUpdateDepartmentData, administrativeUpdateDepartmentErrors, administrativeUpdateDepartmentResponses, costCentersCorrectCostCenterCodeData, costCentersCorrectCostCenterCodeErrors, costCentersCorrectCostCenterCodeResponses, costCentersCreateCostCenterData, costCentersCreateCostCenterErrors, costCentersCreateCostCenterResponses, costCentersDeactivateCostCenterData, costCentersDeactivateCostCenterErrors, costCentersDeactivateCostCenterResponses, costCentersDeleteCostCenterData, costCentersDeleteCostCenterErrors, costCentersDeleteCostCenterResponses, costCentersMoveCostCenterData, costCentersMoveCostCenterErrors, costCentersMoveCostCenterResponses, costCentersReactivateCostCenterData, costCentersReactivateCostCenterErrors, costCentersReactivateCostCenterResponses, costCentersReadCostCenterByCodeData, costCentersReadCostCenterByCodeErrors, costCentersReadCostCenterByCodeResponses, costCentersReadCostCenterData, costCentersReadCostCenterErrors, costCentersReadCostCenterResponses, costCentersReadCostCentersData, costCentersReadCostCentersErrors, costCentersReadCostCentersResponses, costCentersUpdateCostCenterData, costCentersUpdateCostCenterErrors, costCentersUpdateCostCenterResponses, employeesConfirmEmployeeData, employeesConfirmEmployeeErrors, employeesConfirmEmployeeResponses, employeesOnboardEmployeeData, employeesOnboardEmployeeErrors, employeesOnboardEmployeeResponses, employeesReadEmployeeData, employeesReadEmployeeErrors, employeesReadEmployeeResponses, employeesReadEmployeesData, employeesReadEmployeesResponses, employeesUpdateEmployeeData, employeesUpdateEmployeeErrors, employeesUpdateEmployeeResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginTestTokenData, loginTestTokenResponses, positionsCorrectPositionCodeData, positionsCorrectPositionCodeErrors, positionsCorrectPositionCodeResponses, positionsCreatePositionData, positionsCreatePositionErrors, positionsCreatePositionResponses, positionsDeactivatePositionData, positionsDeactivatePositionErrors, positionsDeactivatePositionResponses, positionsDeletePositionData, positionsDeletePositionErrors, positionsDeletePositionResponses, positionsReactivatePositionData, positionsReactivatePositionErrors, positionsReactivatePositionResponses, positionsReadPositionByCodeData, positionsReadPositionByCodeErrors, positionsReadPositionByCodeResponses, positionsReadPositionData, positionsReadPositionErrors, positionsReadPositionResponses, positionsReadPositionsData, positionsReadPositionsErrors, positionsReadPositionsResponses, positionsUpdatePositionData, positionsUpdatePositionErrors, positionsUpdatePositionResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersResetUserPasswordData, usersResetUserPasswordErrors, usersResetUserPasswordResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -773,7 +773,7 @@ export class EmployeesService {
             ...options
         });
     }
-
+    
     /**
      * Onboard Employee
      */
@@ -789,7 +789,7 @@ export class EmployeesService {
             }
         });
     }
-
+    
     /**
      * Read Employee
      */
@@ -799,6 +799,38 @@ export class EmployeesService {
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/api/v1/employees/{employee_id}',
             ...options
+        });
+    }
+    
+    /**
+     * Update Employee
+     */
+    public static updateEmployee<ThrowOnError extends boolean = true>(options: Options<employeesUpdateEmployeeData, ThrowOnError>) {
+        return (options.client ?? client).patch<employeesUpdateEmployeeResponses, employeesUpdateEmployeeErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/employees/{employee_id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Confirm Employee
+     */
+    public static confirmEmployee<ThrowOnError extends boolean = true>(options: Options<employeesConfirmEmployeeData, ThrowOnError>) {
+        return (options.client ?? client).post<employeesConfirmEmployeeResponses, employeesConfirmEmployeeErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/employees/{employee_id}/confirm',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
         });
     }
 }

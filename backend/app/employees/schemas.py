@@ -32,6 +32,31 @@ class EmployeeCreate(SQLModel):
         return normalize_code(value) if isinstance(value, str) else value
 
 
+class EmployeeUpdate(SQLModel):
+    model_config = SQLModelConfig(extra="forbid")
+
+    name: str | None = Field(default=None, min_length=1, max_length=255)
+    gender: Literal["male", "female"] | None = None
+    department_id: uuid.UUID | None = None
+    position_id: uuid.UUID | None = None
+    supervisor_id: uuid.UUID | None = None
+    cost_center_id: uuid.UUID | None = None
+    version: int = Field(ge=1)
+
+    @field_validator("name", "department_id", "position_id")
+    @classmethod
+    def _reject_explicit_null(cls, value: object) -> object:
+        if value is None:
+            raise ValueError("field cannot be null")
+        return value
+
+
+class EmployeeCommand(SQLModel):
+    model_config = SQLModelConfig(extra="forbid")
+
+    version: int = Field(ge=1)
+
+
 class EmployeeSupervisorPublic(SQLModel):
     id: uuid.UUID
     code: str

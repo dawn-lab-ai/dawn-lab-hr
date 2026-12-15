@@ -26,6 +26,11 @@ def test_unauthenticated_requests_cannot_read_or_onboard_employees(
         ),
         client.get(EMPLOYEES_URL),
         client.get(f"{EMPLOYEES_URL}{uuid.uuid7()}"),
+        client.patch(
+            f"{EMPLOYEES_URL}{uuid.uuid7()}",
+            json={"name": "不可写入", "version": 1},
+        ),
+        client.post(f"{EMPLOYEES_URL}{uuid.uuid7()}/confirm", json={"version": 1}),
     ]
 
     for response in responses:

@@ -155,6 +155,14 @@ def set_company_active(
     return CompanyPublic.model_validate(company)
 
 
+def lock_company_for_command(
+    *, session: Session, company_id: uuid.UUID
+) -> CompanyPublic:
+    """Lock a company graph without imposing new-assignment availability."""
+    company = _get_company_for_update(session=session, company_id=company_id)
+    return CompanyPublic.model_validate(company)
+
+
 def require_active_company_for_assignment(
     *, session: Session, company_id: uuid.UUID
 ) -> CompanyPublic:

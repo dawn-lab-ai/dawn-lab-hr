@@ -16,6 +16,48 @@ def employee_not_found_response(
     )
 
 
+def employee_version_conflict_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_VERSION_CONFLICT",
+                "message": "Employee changed; reload and try again",
+            }
+        },
+    )
+
+
+def employee_not_probation_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_NOT_PROBATION",
+                "message": "Only a probationary employee can be confirmed as active",
+            }
+        },
+    )
+
+
+def employee_not_working_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_NOT_WORKING",
+                "message": "Terminated employee relationships require snapshot correction",
+            }
+        },
+    )
+
+
 def employee_administrative_company_mismatch_response(
     _request: Request, _exception: Exception
 ) -> JSONResponse:

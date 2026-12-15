@@ -4,7 +4,13 @@ from fastapi import APIRouter, status
 
 from app.api.deps import CurrentUser, SessionDep
 from app.employees import service
-from app.employees.schemas import EmployeeCreate, EmployeePublic, EmployeesPublic
+from app.employees.schemas import (
+    EmployeeCommand,
+    EmployeeCreate,
+    EmployeePublic,
+    EmployeesPublic,
+    EmployeeUpdate,
+)
 
 router = APIRouter(prefix="/employees", tags=["employees"])
 
@@ -21,6 +27,36 @@ def onboard_employee(
 @router.get("/", response_model=EmployeesPublic)
 def read_employees(session: SessionDep, current_user: CurrentUser) -> EmployeesPublic:
     return service.list_employees(session=session, operator=current_user)
+
+
+@router.patch("/{employee_id}", response_model=EmployeePublic)
+def update_employee(
+    employee_id: uuid.UUID,
+    session: SessionDep,
+    current_user: CurrentUser,
+    employee_in: EmployeeUpdate,
+) -> EmployeePublic:
+    return service.update_employee(
+        session=session,
+        operator=current_user,
+        employee_id=employee_id,
+        employee_in=employee_in,
+    )
+
+
+@router.post("/{employee_id}/confirm", response_model=EmployeePublic)
+def confirm_employee(
+    employee_id: uuid.UUID,
+    session: SessionDep,
+    current_user: CurrentUser,
+    command_in: EmployeeCommand,
+) -> EmployeePublic:
+    return service.confirm_employee(
+        session=session,
+        operator=current_user,
+        employee_id=employee_id,
+        command_in=command_in,
+    )
 
 
 @router.get("/{employee_id}", response_model=EmployeePublic)

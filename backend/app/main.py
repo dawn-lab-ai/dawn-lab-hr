@@ -69,11 +69,14 @@ from app.employees.http_errors import (
     employee_department_inactive_response,
     employee_hire_date_in_future_response,
     employee_not_found_response,
+    employee_not_probation_response,
+    employee_not_working_response,
     employee_position_inactive_response,
     employee_supervisor_company_mismatch_response,
     employee_supervisor_cycle_response,
     employee_supervisor_not_found_response,
     employee_supervisor_not_working_response,
+    employee_version_conflict_response,
 )
 from app.employees.service import (
     EmployeeAdministrativeCompanyMismatch,
@@ -83,11 +86,14 @@ from app.employees.service import (
     EmployeeDepartmentInactive,
     EmployeeHireDateInFuture,
     EmployeeNotFound,
+    EmployeeNotProbation,
+    EmployeeNotWorking,
     EmployeePositionInactive,
     EmployeeSupervisorCompanyMismatch,
     EmployeeSupervisorCycle,
     EmployeeSupervisorNotFound,
     EmployeeSupervisorNotWorking,
+    EmployeeVersionConflict,
 )
 from app.positions.http_errors import (
     position_code_conflict_response,
@@ -171,6 +177,9 @@ app.add_exception_handler(PositionDeleteProtected, position_delete_protected_res
 app.add_exception_handler(PositionNotFound, position_not_found_response)
 app.add_exception_handler(PositionVersionConflict, position_version_conflict_response)
 app.add_exception_handler(EmployeeCodeConflict, employee_code_conflict_response)
+app.add_exception_handler(EmployeeVersionConflict, employee_version_conflict_response)
+app.add_exception_handler(EmployeeNotProbation, employee_not_probation_response)
+app.add_exception_handler(EmployeeNotWorking, employee_not_working_response)
 app.add_exception_handler(
     EmployeeConstraintConflict, employee_constraint_conflict_response
 )

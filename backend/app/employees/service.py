@@ -22,6 +22,7 @@ from app.administrative.department_service import (
 )
 from app.administrative.service import (
     get_company,
+    lock_company_for_command,
     require_active_company_for_assignment,
 )
 from app.core.db import has_integrity_constraint, has_sqlstate
@@ -33,11 +34,13 @@ from app.cost_centers.service import (
 from app.employees.models import Employee, EmployeeCodeReservation, EmployeeStatus
 from app.employees.schemas import (
     CostCenterPathNodePublic,
+    EmployeeCommand,
     EmployeeCostCenterPublic,
     EmployeeCreate,
     EmployeePublic,
     EmployeesPublic,
     EmployeeSupervisorPublic,
+    EmployeeUpdate,
 )
 from app.models import User
 from app.positions.service import get_position, get_position_for_assignment
@@ -48,6 +51,18 @@ class EmployeeNotFound(Exception):
 
 
 class EmployeeCodeConflict(Exception):
+    pass
+
+
+class EmployeeVersionConflict(Exception):
+    pass
+
+
+class EmployeeNotProbation(Exception):
+    pass
+
+
+class EmployeeNotWorking(Exception):
     pass
 
 
@@ -192,6 +207,177 @@ def get_employee(
     return _employee_public(session=session, operator=operator, employee=employee)
 
 
+def _get_employee_for_update(*, session: Session, employee_id: uuid.UUID) -> Employee:
+    employee = session.exec(
+        select(Employee)
+        .where(Employee.id == employee_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    ).one_or_none()
+    if employee is None:
+        raise EmployeeNotFound
+    return employee
+
+
+def update_employee(
+    *,
+    session: Session,
+    operator: User,
+    employee_id: uuid.UUID,
+    employee_in: EmployeeUpdate,
+) -> EmployeePublic:
+    preview = session.get(Employee, employee_id)
+    if preview is None:
+        raise EmployeeNotFound
+    authorize(
+        operator=operator,
+        resource=AdministrativeResource.EMPLOYEE,
+        action=AdministrativeAction.UPDATE,
+        context=AdministrativeContext(company_id=preview.company_id),
+    )
+    company_ids = {preview.company_id}
+    if (
+        "cost_center_id" in employee_in.model_fields_set
+        and employee_in.cost_center_id is not None
+    ):
+        cost_center_preview = get_cost_center(
+            session=session,
+            operator=operator,
+            cost_center_id=employee_in.cost_center_id,
+        )
+        company_ids.add(cost_center_preview.company_id)
+    # The administrative company lock serializes its current reporting graph.
+    # Include a submitted cost target's company and always use deterministic
+    # company -> employee -> target lock order, including cross-company costs.
+    for company_id in sorted(company_ids, key=lambda value: value.hex):
+        lock_company_for_command(session=session, company_id=company_id)
+    employee = _get_employee_for_update(session=session, employee_id=employee_id)
+    if employee.version != employee_in.version:
+        raise EmployeeVersionConflict
+
+    department_changed = (
+        employee_in.department_id is not None
+        and employee_in.department_id != employee.department_id
+    )
+    position_changed = (
+        employee_in.position_id is not None
+        and employee_in.position_id != employee.position_id
+    )
+    supervisor_changed = (
+        "supervisor_id" in employee_in.model_fields_set
+        and employee_in.supervisor_id != employee.supervisor_id
+    )
+    cost_center_changed = (
+        "cost_center_id" in employee_in.model_fields_set
+        and employee_in.cost_center_id != employee.cost_center_id
+    )
+    if employee.status == EmployeeStatus.TERMINATED and (
+        department_changed
+        or position_changed
+        or supervisor_changed
+        or cost_center_changed
+    ):
+        raise EmployeeNotWorking
+    if department_changed or position_changed:
+        require_active_company_for_assignment(
+            session=session, company_id=employee.company_id
+        )
+    if department_changed:
+        assert employee_in.department_id is not None
+        department = get_department_for_assignment(
+            session=session, department_id=employee_in.department_id
+        )
+        if department.company_id != employee.company_id:
+            raise EmployeeAdministrativeCompanyMismatch
+        if not department.is_active:
+            raise EmployeeDepartmentInactive
+    if position_changed:
+        assert employee_in.position_id is not None
+        position = get_position_for_assignment(
+            session=session, position_id=employee_in.position_id
+        )
+        if position.company_id != employee.company_id:
+            raise EmployeeAdministrativeCompanyMismatch
+        if not position.is_active:
+            raise EmployeePositionInactive
+    if cost_center_changed and employee_in.cost_center_id is not None:
+        cost_center_preview = get_cost_center(
+            session=session,
+            operator=operator,
+            cost_center_id=employee_in.cost_center_id,
+        )
+        require_active_company_for_assignment(
+            session=session, company_id=cost_center_preview.company_id
+        )
+        cost_center = get_cost_center_for_assignment(
+            session=session, cost_center_id=employee_in.cost_center_id
+        )
+        if not cost_center.is_active:
+            raise EmployeeCostCenterInactive
+    if supervisor_changed and employee_in.supervisor_id is not None:
+        _validate_current_supervisor(
+            session=session,
+            supervisor_id=employee_in.supervisor_id,
+            company_id=employee.company_id,
+            employee_id=employee.id,
+        )
+
+    changes = employee_in.model_dump(exclude_unset=True)
+    changes.pop("version")
+    employee.sqlmodel_update(changes)
+    employee.version += 1
+    try:
+        session.add(employee)
+        session.commit()
+    except IntegrityError as error:
+        session.rollback()
+        if has_integrity_constraint(error, _ADMINISTRATIVE_CONSTRAINTS):
+            raise EmployeeAdministrativeCompanyMismatch
+        if has_integrity_constraint(error, {"employee_supervisor_not_self_check"}):
+            raise EmployeeSupervisorCycle
+        if any(
+            has_sqlstate(error, sqlstate) for sqlstate in {"23503", "23514", "23001"}
+        ):
+            raise EmployeeConstraintConflict
+        raise
+    except Exception:
+        session.rollback()
+        raise
+    session.refresh(employee)
+    return _employee_public(session=session, operator=operator, employee=employee)
+
+
+def confirm_employee(
+    *,
+    session: Session,
+    operator: User,
+    employee_id: uuid.UUID,
+    command_in: EmployeeCommand,
+) -> EmployeePublic:
+    employee = _get_employee_for_update(session=session, employee_id=employee_id)
+    authorize(
+        operator=operator,
+        resource=AdministrativeResource.EMPLOYEE,
+        action=AdministrativeAction.UPDATE,
+        context=AdministrativeContext(company_id=employee.company_id),
+    )
+    if employee.version != command_in.version:
+        raise EmployeeVersionConflict
+    if employee.status != EmployeeStatus.PROBATION:
+        raise EmployeeNotProbation
+
+    employee.status = EmployeeStatus.ACTIVE
+    employee.version += 1
+    try:
+        session.add(employee)
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
+    session.refresh(employee)
+    return _employee_public(session=session, operator=operator, employee=employee)
+
+
 def _compare_employees(left: Employee, right: Employee) -> int:
     comparison = compare_natural_codes(left.code_key, right.code_key)
     if comparison != 0:
@@ -215,7 +401,7 @@ def list_employees(*, session: Session, operator: User) -> EmployeesPublic:
     return EmployeesPublic(data=data, count=len(data))
 
 
-def _validate_supervisor_for_onboarding(
+def _validate_current_supervisor(
     *,
     session: Session,
     supervisor_id: uuid.UUID,
@@ -310,7 +496,7 @@ def onboard_employee(
 
     employee_id = uuid.uuid7()
     if employee_in.supervisor_id is not None:
-        _validate_supervisor_for_onboarding(
+        _validate_current_supervisor(
             session=session,
             supervisor_id=employee_in.supervisor_id,
             company_id=employee_in.company_id,

@@ -425,6 +425,16 @@ export type DepartmentsPublic = {
 };
 
 /**
+ * EmployeeCommand
+ */
+export type EmployeeCommand = {
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
  * EmployeeCostCenterPublic
  */
 export type EmployeeCostCenterPublic = {
@@ -562,6 +572,40 @@ export type EmployeeSupervisorPublic = {
      */
     name: string;
     status: EmployeeStatus;
+};
+
+/**
+ * EmployeeUpdate
+ */
+export type EmployeeUpdate = {
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * Gender
+     */
+    gender?: 'male' | 'female' | null;
+    /**
+     * Department Id
+     */
+    department_id?: string | null;
+    /**
+     * Position Id
+     */
+    position_id?: string | null;
+    /**
+     * Supervisor Id
+     */
+    supervisor_id?: string | null;
+    /**
+     * Cost Center Id
+     */
+    cost_center_id?: string | null;
+    /**
+     * Version
+     */
+    version: number;
 };
 
 /**
@@ -2366,6 +2410,66 @@ export type employeesReadEmployeeResponses = {
 };
 
 export type employeesReadEmployeeResponse = employeesReadEmployeeResponses[keyof employeesReadEmployeeResponses];
+
+export type employeesUpdateEmployeeData = {
+    body: EmployeeUpdate;
+    path: {
+        /**
+         * Employee Id
+         */
+        employee_id: string;
+    };
+    query?: never;
+    url: '/api/v1/employees/{employee_id}';
+};
+
+export type employeesUpdateEmployeeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type employeesUpdateEmployeeError = employeesUpdateEmployeeErrors[keyof employeesUpdateEmployeeErrors];
+
+export type employeesUpdateEmployeeResponses = {
+    /**
+     * Successful Response
+     */
+    200: EmployeePublic;
+};
+
+export type employeesUpdateEmployeeResponse = employeesUpdateEmployeeResponses[keyof employeesUpdateEmployeeResponses];
+
+export type employeesConfirmEmployeeData = {
+    body: EmployeeCommand;
+    path: {
+        /**
+         * Employee Id
+         */
+        employee_id: string;
+    };
+    query?: never;
+    url: '/api/v1/employees/{employee_id}/confirm';
+};
+
+export type employeesConfirmEmployeeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type employeesConfirmEmployeeError = employeesConfirmEmployeeErrors[keyof employeesConfirmEmployeeErrors];
+
+export type employeesConfirmEmployeeResponses = {
+    /**
+     * Successful Response
+     */
+    200: EmployeePublic;
+};
+
+export type employeesConfirmEmployeeResponse = employeesConfirmEmployeeResponses[keyof employeesConfirmEmployeeResponses];
 
 export type privateCreateUserData = {
     body: PrivateUserCreate;

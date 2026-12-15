@@ -2,12 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Plus } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
-import {
-  type Control,
-  type FieldPath,
-  useForm,
-  useWatch,
-} from "react-hook-form"
+import { type FieldPath, useForm, useWatch } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
@@ -50,13 +45,15 @@ import useCustomToast from "@/hooks/useCustomToast"
 import { handleError } from "@/utils"
 
 import {
+  EmployeeFormSelect,
+  NO_SUPERVISOR,
+  UNASSIGNED,
+  UNSPECIFIED,
+} from "./EmployeeFormControls"
+import {
   getEmployeesQueryOptions,
   invalidateEmployeeQueries,
 } from "./employeeQueries"
-
-const UNSPECIFIED = "__unspecified__"
-const NO_SUPERVISOR = "__no_supervisor__"
-const UNASSIGNED = "__unassigned__"
 
 function createFormSchema(t: (key: string) => string) {
   return z.object({
@@ -93,78 +90,6 @@ function createFormSchema(t: (key: string) => string) {
 }
 
 type FormData = z.infer<ReturnType<typeof createFormSchema>>
-type SelectFieldName = Exclude<
-  FieldPath<FormData>,
-  "code" | "name" | "hireDate"
->
-type SelectOption = { value: string; label: string; disabled?: boolean }
-
-function FormSelect({
-  control,
-  name,
-  label,
-  placeholder,
-  testId,
-  options,
-  required = false,
-  disabled = false,
-  onValueChange,
-}: {
-  control: Control<FormData>
-  name: SelectFieldName
-  label: string
-  placeholder: string
-  testId: string
-  options: SelectOption[]
-  required?: boolean
-  disabled?: boolean
-  onValueChange?: (value: string) => void
-}) {
-  return (
-    <FormField
-      control={control}
-      name={name}
-      render={({ field }) => (
-        <FormItem>
-          <FormLabel>
-            {label} {required && <span className="text-destructive">*</span>}
-          </FormLabel>
-          <Select
-            value={field.value}
-            onValueChange={(value) => {
-              field.onChange(value)
-              onValueChange?.(value)
-            }}
-            disabled={disabled}
-          >
-            <FormControl>
-              <SelectTrigger
-                className="w-full"
-                aria-label={label}
-                data-testid={testId}
-              >
-                <SelectValue placeholder={placeholder} />
-              </SelectTrigger>
-            </FormControl>
-            <SelectContent>
-              {options.map((option) => (
-                <SelectItem
-                  key={option.value}
-                  value={option.value}
-                  disabled={option.disabled}
-                >
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <FormMessage />
-        </FormItem>
-      )}
-    />
-  )
-}
-
 export default function AddEmployee() {
   const [isOpen, setIsOpen] = useState(false)
   const [costCompanyId, setCostCompanyId] = useState("")
@@ -364,7 +289,7 @@ export default function AddEmployee() {
                   </FormItem>
                 )}
               />
-              <FormSelect
+              <EmployeeFormSelect
                 control={form.control}
                 name="status"
                 required
@@ -379,7 +304,7 @@ export default function AddEmployee() {
                   { value: "active", label: t("employees.status.active") },
                 ]}
               />
-              <FormSelect
+              <EmployeeFormSelect
                 control={form.control}
                 name="gender"
                 label={t("employees.form.genderLabel")}
@@ -394,7 +319,7 @@ export default function AddEmployee() {
                   { value: "female", label: t("employees.gender.female") },
                 ]}
               />
-              <FormSelect
+              <EmployeeFormSelect
                 control={form.control}
                 name="companyId"
                 required
@@ -416,7 +341,7 @@ export default function AddEmployee() {
                   disabled: !company.is_active,
                 }))}
               />
-              <FormSelect
+              <EmployeeFormSelect
                 control={form.control}
                 name="departmentId"
                 required
@@ -434,7 +359,7 @@ export default function AddEmployee() {
                   disabled: !department.is_active,
                 }))}
               />
-              <FormSelect
+              <EmployeeFormSelect
                 control={form.control}
                 name="positionId"
                 required
@@ -452,7 +377,7 @@ export default function AddEmployee() {
                   disabled: !position.is_active,
                 }))}
               />
-              <FormSelect
+              <EmployeeFormSelect
                 control={form.control}
                 name="supervisorId"
                 disabled={!companyId || employeesQuery.isPending}
@@ -504,7 +429,7 @@ export default function AddEmployee() {
                   </SelectContent>
                 </Select>
               </div>
-              <FormSelect
+              <EmployeeFormSelect
                 control={form.control}
                 name="costCenterId"
                 disabled={!costCompanyId || costCentersQuery.isPending}

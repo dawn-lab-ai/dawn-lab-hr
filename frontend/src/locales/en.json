@@ -171,7 +171,10 @@
     "EMPLOYEE_SUPERVISOR_NOT_FOUND": "Supervisor not found. Reload the employee options and try again.",
     "EMPLOYEE_SUPERVISOR_COMPANY_MISMATCH": "The supervisor must belong to the employee's administrative company.",
     "EMPLOYEE_SUPERVISOR_NOT_WORKING": "The supervisor must be a probationary or active employee.",
-    "EMPLOYEE_SUPERVISOR_CYCLE": "The supervisor assignment would create a reporting cycle."
+    "EMPLOYEE_SUPERVISOR_CYCLE": "The supervisor assignment would create a reporting cycle.",
+    "EMPLOYEE_VERSION_CONFLICT": "This employee has changed. Reload the current employee and try again.",
+    "EMPLOYEE_NOT_PROBATION": "Only a probationary employee can be confirmed as active.",
+    "EMPLOYEE_NOT_WORKING": "Only probationary or active employees can use ordinary relationship editing."
   },
   "administrative": {
     "headTitle": "Administrative Organization - dawnAI",
@@ -479,6 +482,20 @@
       "description": "Create an employee archive without creating a system user or login account.",
       "toast": "Employee onboarded successfully"
     },
+    "edit": {
+      "title": "Edit Employee",
+      "description": "Maintain ordinary profile details and independent current assignments without changing company or employee status.",
+      "save": "Save Changes",
+      "toast": "Employee updated successfully",
+      "inactiveHint": "An inactive current assignment remains visible so it can be preserved. New assignments must be active."
+    },
+    "confirm": {
+      "title": "Confirm Employee as Active",
+      "description": "Confirm {{name}} ({{code}}) as active? This preserves the hire date and every current assignment.",
+      "submit": "Confirm as Active",
+      "toast": "Employee confirmed as active"
+    },
+    "menuLabel": "Actions for {{code}} · {{name}}",
     "form": {
       "codeLabel": "Employee Code",
       "codePlaceholder": "e.g. EMP-001",
@@ -534,6 +551,7 @@
     "columnCostCenter": "Cost Assignment",
     "columnStatus": "Status",
     "columnHireDate": "Hire Date",
+    "columnActions": "Actions",
     "list": {
       "label": "Current employee archives",
       "title": "Current Employee Archives",
