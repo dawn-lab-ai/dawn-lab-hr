@@ -174,7 +174,11 @@
     "EMPLOYEE_SUPERVISOR_CYCLE": "此直属上级选择会形成循环汇报关系。",
     "EMPLOYEE_VERSION_CONFLICT": "此员工已发生变更，请重新读取当前员工后重试。",
     "EMPLOYEE_NOT_PROBATION": "只有试用期员工可以办理转正。",
-    "EMPLOYEE_NOT_WORKING": "只有试用期或在职员工可以通过普通编辑变更关系。"
+    "EMPLOYEE_NOT_WORKING": "只有试用期或在职员工可以通过普通编辑变更关系。",
+    "EMPLOYEE_RESPONSIBILITY_NOT_FOUND": "负责人员工不存在，请刷新员工选项后重试。",
+    "EMPLOYEE_RESPONSIBILITY_CONFLICT": "负责人关系已发生变化，请重新读取当前选项后重试。",
+    "EMPLOYEE_RESPONSIBILITY_COMPANY_MISMATCH": "负责人必须与部门或成本中心同属一家公司。",
+    "EMPLOYEE_RESPONSIBILITY_NOT_WORKING": "负责人必须处于试用期或在职状态。"
   },
   "administrative": {
     "headTitle": "行政组织 - dawnAI",
@@ -295,6 +299,19 @@
         "parentDescription": "自身及所有后代不可选；其他停用部门不可选，当前上级部门即使停用也可保留。",
         "confirm": "移动部门",
         "toast": "部门移动成功"
+      },
+      "manager": {
+        "assignTitle": "指定部门负责人",
+        "replaceTitle": "更换部门负责人",
+        "current": "负责人",
+        "description": "为部门 {{code}}（{{name}}）指定、更换或明确清空负责人，不修改员工的行政归属或成本归属。",
+        "label": "部门负责人",
+        "unassigned": "无负责人（明确清空）",
+        "hint": "仅可选择与部门同属一家公司且在岗的员工；通过工号区分重名员工，提交使用内部身份。",
+        "optionsError": "无法读取员工选项，请重新打开对话框后重试。",
+        "cancel": "取消",
+        "confirm": "确认负责人变更",
+        "toast": "部门负责人已更新"
       },
       "deactivate": {
         "title": "停用部门",
@@ -440,6 +457,19 @@
       "parentDescription": "自身及所有后代不可选；其他停用成本中心不可选，当前上级成本中心即使停用也可保留。",
       "confirm": "移动成本中心",
       "toast": "成本中心移动成功"
+    },
+    "manager": {
+      "assignTitle": "指定成本中心负责人",
+      "replaceTitle": "更换成本中心负责人",
+      "current": "负责人",
+      "description": "为成本中心 {{code}}（{{name}}）指定、更换或明确清空负责人，不修改员工的行政归属或成本归属。",
+      "label": "成本中心负责人",
+      "unassigned": "无负责人（明确清空）",
+      "hint": "仅可选择与成本中心同属一家公司且在岗的员工，不限定其部门、职位或自身成本归属。",
+      "optionsError": "无法读取员工选项，请重新打开对话框后重试。",
+      "cancel": "取消",
+      "confirm": "确认负责人变更",
+      "toast": "成本中心负责人已更新"
     },
     "deactivate": {
       "title": "停用成本中心",

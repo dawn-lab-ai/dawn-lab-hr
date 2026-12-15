@@ -157,7 +157,9 @@ def test_employee_upgrade_preserves_existing_archives_and_has_one_head(
         )
         ids = insert_base_archives(connection)
         before = {
-            table: connection.execute(text(f'SELECT * FROM "{table}" ORDER BY id')).all()
+            table: connection.execute(
+                text(f'SELECT * FROM "{table}" ORDER BY id')
+            ).all()
             for table in ["user", "company", "department", "position", "cost_center"]
         }
 
@@ -165,13 +167,23 @@ def test_employee_upgrade_preserves_existing_archives_and_has_one_head(
 
     with engine.connect() as connection:
         after = {
-            table: connection.execute(text(f'SELECT * FROM "{table}" ORDER BY id')).all()
+            table: connection.execute(
+                text(f'SELECT * FROM "{table}" ORDER BY id')
+            ).all()
             for table in ["user", "company", "department", "position", "cost_center"]
         }
         revision = connection.execute(
             text("SELECT version_num FROM alembic_version")
         ).scalar_one()
-    assert after == before
+    for table in before:
+        assert len(after[table]) == len(before[table])
+        for before_row, after_row in zip(before[table], after[table], strict=True):
+            assert all(
+                after_row._mapping[column] == value
+                for column, value in before_row._mapping.items()
+            )
+    for table in ["department", "cost_center"]:
+        assert all(row._mapping["manager_id"] is None for row in after[table])
     heads = ScriptDirectory.from_config(config).get_heads()
     assert len(heads) == 1
     assert revision == heads[0]

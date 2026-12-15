@@ -72,11 +72,21 @@ from app.employees.http_errors import (
     employee_not_probation_response,
     employee_not_working_response,
     employee_position_inactive_response,
+    employee_responsibility_company_mismatch_response,
+    employee_responsibility_conflict_response,
+    employee_responsibility_not_found_response,
+    employee_responsibility_not_working_response,
     employee_supervisor_company_mismatch_response,
     employee_supervisor_cycle_response,
     employee_supervisor_not_found_response,
     employee_supervisor_not_working_response,
     employee_version_conflict_response,
+)
+from app.employees.responsibilities import (
+    EmployeeResponsibilityCompanyMismatch,
+    EmployeeResponsibilityConflict,
+    EmployeeResponsibilityNotFound,
+    EmployeeResponsibilityNotWorking,
 )
 from app.employees.service import (
     EmployeeAdministrativeCompanyMismatch,
@@ -209,5 +219,18 @@ app.add_exception_handler(
     EmployeeSupervisorNotWorking, employee_supervisor_not_working_response
 )
 app.add_exception_handler(EmployeeNotFound, employee_not_found_response)
+app.add_exception_handler(
+    EmployeeResponsibilityNotFound, employee_responsibility_not_found_response
+)
+app.add_exception_handler(
+    EmployeeResponsibilityCompanyMismatch,
+    employee_responsibility_company_mismatch_response,
+)
+app.add_exception_handler(
+    EmployeeResponsibilityNotWorking, employee_responsibility_not_working_response
+)
+app.add_exception_handler(
+    EmployeeResponsibilityConflict, employee_responsibility_conflict_response
+)
 app.include_router(api_router, prefix=settings.API_V1_STR)
 app.frontend("/", directory=FRONTEND_DIR)

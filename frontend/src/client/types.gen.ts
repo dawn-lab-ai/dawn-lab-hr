@@ -181,6 +181,20 @@ export type CostCenterCreate = {
 };
 
 /**
+ * CostCenterManagerUpdate
+ */
+export type CostCenterManagerUpdate = {
+    /**
+     * Manager Id
+     */
+    manager_id: string | null;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
  * CostCenterParentUpdate
  */
 export type CostCenterParentUpdate = {
@@ -236,6 +250,11 @@ export type CostCenterPublic = {
      * Parent Id
      */
     parent_id: string | null;
+    /**
+     * Manager Id
+     */
+    manager_id: string | null;
+    manager: EmployeeResponsibilityPublic | null;
     /**
      * Sort Order
      */
@@ -341,6 +360,20 @@ export type DepartmentCreate = {
 };
 
 /**
+ * DepartmentManagerUpdate
+ */
+export type DepartmentManagerUpdate = {
+    /**
+     * Manager Id
+     */
+    manager_id: string | null;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
  * DepartmentParentUpdate
  */
 export type DepartmentParentUpdate = {
@@ -378,6 +411,11 @@ export type DepartmentPublic = {
      * Parent Id
      */
     parent_id: string | null;
+    /**
+     * Manager Id
+     */
+    manager_id: string | null;
+    manager: EmployeeResponsibilityPublic | null;
     /**
      * Sort Order
      */
@@ -548,6 +586,25 @@ export type EmployeePublic = {
      * Version
      */
     version: number;
+};
+
+/**
+ * EmployeeResponsibilityPublic
+ */
+export type EmployeeResponsibilityPublic = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+    status: EmployeeStatus;
 };
 
 /**
@@ -1712,6 +1769,36 @@ export type administrativeMoveDepartmentResponses = {
 
 export type administrativeMoveDepartmentResponse = administrativeMoveDepartmentResponses[keyof administrativeMoveDepartmentResponses];
 
+export type administrativeSetDepartmentManagerData = {
+    body: DepartmentManagerUpdate;
+    path: {
+        /**
+         * Department Id
+         */
+        department_id: string;
+    };
+    query?: never;
+    url: '/api/v1/administrative/departments/{department_id}/manager';
+};
+
+export type administrativeSetDepartmentManagerErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type administrativeSetDepartmentManagerError = administrativeSetDepartmentManagerErrors[keyof administrativeSetDepartmentManagerErrors];
+
+export type administrativeSetDepartmentManagerResponses = {
+    /**
+     * Successful Response
+     */
+    200: DepartmentPublic;
+};
+
+export type administrativeSetDepartmentManagerResponse = administrativeSetDepartmentManagerResponses[keyof administrativeSetDepartmentManagerResponses];
+
 export type administrativeDeactivateDepartmentData = {
     body: DepartmentCommand;
     path: {
@@ -2279,6 +2366,36 @@ export type costCentersMoveCostCenterResponses = {
 };
 
 export type costCentersMoveCostCenterResponse = costCentersMoveCostCenterResponses[keyof costCentersMoveCostCenterResponses];
+
+export type costCentersSetCostCenterManagerData = {
+    body: CostCenterManagerUpdate;
+    path: {
+        /**
+         * Cost Center Id
+         */
+        cost_center_id: string;
+    };
+    query?: never;
+    url: '/api/v1/cost-centers/{cost_center_id}/manager';
+};
+
+export type costCentersSetCostCenterManagerErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type costCentersSetCostCenterManagerError = costCentersSetCostCenterManagerErrors[keyof costCentersSetCostCenterManagerErrors];
+
+export type costCentersSetCostCenterManagerResponses = {
+    /**
+     * Successful Response
+     */
+    200: CostCenterPublic;
+};
+
+export type costCentersSetCostCenterManagerResponse = costCentersSetCostCenterManagerResponses[keyof costCentersSetCostCenterManagerResponses];
 
 export type costCentersDeactivateCostCenterData = {
     body: CostCenterCommand;

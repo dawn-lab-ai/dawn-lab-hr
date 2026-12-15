@@ -69,6 +69,8 @@ def test_create_multiple_roots_and_deep_tree_in_deterministic_dfs_order(
         "code": "ROOT-2",
         "name": "研发中心",
         "parent_id": None,
+        "manager_id": None,
+        "manager": None,
         "sort_order": 1,
         "note": None,
         "is_active": True,

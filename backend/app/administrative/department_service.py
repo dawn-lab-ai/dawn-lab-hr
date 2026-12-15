@@ -24,6 +24,7 @@ from app.administrative.schemas import (
     DepartmentCodeCorrection,
     DepartmentCommand,
     DepartmentCreate,
+    DepartmentManagerUpdate,
     DepartmentParentUpdate,
     DepartmentPublic,
     DepartmentsPublic,
@@ -34,6 +35,12 @@ from app.administrative.service import (
     require_active_company_for_assignment,
 )
 from app.core.db import has_integrity_constraint, has_sqlstate
+from app.employees.responsibilities import (
+    EmployeeResponsibilityConflict,
+    get_employee_responsibility,
+    lock_employee_responsibility,
+    validate_employee_responsibility_company,
+)
 from app.models import User
 
 
@@ -75,6 +82,26 @@ _CODE_CONSTRAINTS = {
 }
 
 
+def _department_public(*, session: Session, department: Department) -> DepartmentPublic:
+    manager = None
+    if department.manager_id is not None:
+        manager = get_employee_responsibility(
+            session=session, employee_id=department.manager_id
+        )
+    return DepartmentPublic(
+        id=department.id,
+        company_id=department.company_id,
+        code=department.code,
+        name=department.name,
+        parent_id=department.parent_id,
+        manager_id=department.manager_id,
+        manager=manager,
+        sort_order=department.sort_order,
+        is_active=department.is_active,
+        version=department.version,
+    )
+
+
 def _lock_company(*, session: Session, company_id: uuid.UUID) -> Company:
     company = session.exec(
         select(Company).where(Company.id == company_id).with_for_update()
@@ -105,7 +132,7 @@ def get_department_for_assignment(
     department = _get_department_for_update(
         session=session, department_id=department_id
     )
-    return DepartmentPublic.model_validate(department)
+    return _department_public(session=session, department=department)
 
 
 def _lock_department_for_command(
@@ -219,7 +246,7 @@ def create_department(
         session.rollback()
         raise
     session.refresh(department)
-    return DepartmentPublic.model_validate(department)
+    return _department_public(session=session, department=department)
 
 
 def get_department(
@@ -234,7 +261,7 @@ def get_department(
         action=AdministrativeAction.READ,
         context=AdministrativeContext(company_id=department.company_id),
     )
-    return DepartmentPublic.model_validate(department)
+    return _department_public(session=session, department=department)
 
 
 def get_department_by_code(
@@ -254,7 +281,7 @@ def get_department_by_code(
     ).one_or_none()
     if department is None:
         raise DepartmentNotFound
-    return DepartmentPublic.model_validate(department)
+    return _department_public(session=session, department=department)
 
 
 def update_department(
@@ -282,7 +309,7 @@ def update_department(
         session.rollback()
         raise
     session.refresh(department)
-    return DepartmentPublic.model_validate(department)
+    return _department_public(session=session, department=department)
 
 
 def correct_department_code(
@@ -327,7 +354,7 @@ def correct_department_code(
         session.rollback()
         raise
     session.refresh(department)
-    return DepartmentPublic.model_validate(department)
+    return _department_public(session=session, department=department)
 
 
 def move_department(
@@ -384,7 +411,7 @@ def move_department(
         session.rollback()
         raise
     session.refresh(department)
-    return DepartmentPublic.model_validate(department)
+    return _department_public(session=session, department=department)
 
 
 def set_department_active(
@@ -412,7 +439,62 @@ def set_department_active(
         session.rollback()
         raise
     session.refresh(department)
-    return DepartmentPublic.model_validate(department)
+    return _department_public(session=session, department=department)
+
+
+def set_department_manager(
+    *,
+    session: Session,
+    operator: User,
+    department_id: uuid.UUID,
+    manager_in: DepartmentManagerUpdate,
+) -> DepartmentPublic:
+    current = session.get(Department, department_id)
+    if current is None:
+        raise DepartmentNotFound
+    authorize(
+        operator=operator,
+        resource=AdministrativeResource.DEPARTMENT,
+        action=AdministrativeAction.UPDATE,
+        context=AdministrativeContext(company_id=current.company_id),
+    )
+    if manager_in.manager_id is not None:
+        validate_employee_responsibility_company(
+            session=session,
+            employee_id=manager_in.manager_id,
+            company_id=current.company_id,
+        )
+    department = _lock_department_for_command(
+        session=session,
+        operator=operator,
+        department_id=department_id,
+        action=AdministrativeAction.UPDATE,
+    )
+    if department.version != manager_in.version:
+        raise DepartmentVersionConflict
+    if manager_in.manager_id is not None:
+        lock_employee_responsibility(
+            session=session,
+            employee_id=manager_in.manager_id,
+            company_id=department.company_id,
+        )
+    department.manager_id = manager_in.manager_id
+    department.version += 1
+    try:
+        session.add(department)
+        session.commit()
+    except IntegrityError as error:
+        session.rollback()
+        if has_integrity_constraint(error, {"department_manager_company_fk"}) or any(
+            has_sqlstate(error, state) for state in {"23503", "23001"}
+        ):
+            raise EmployeeResponsibilityConflict
+        raise
+    except Exception:
+        session.rollback()
+        raise
+    session.refresh(department)
+    return _department_public(session=session, department=department)
 
 
 def delete_department(
@@ -485,5 +567,8 @@ def list_departments(
         department = pending.pop()
         ordered.append(department)
         pending.extend(reversed(children.get(department.id, [])))
-    data = [DepartmentPublic.model_validate(department) for department in ordered]
+    data = [
+        _department_public(session=session, department=department)
+        for department in ordered
+    ]
     return DepartmentsPublic(data=data, count=len(data))

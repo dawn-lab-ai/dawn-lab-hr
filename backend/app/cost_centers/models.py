@@ -17,6 +17,12 @@ class CostCenter(SQLModel, table=True):
             name="cost_center_parent_company_fk",
             ondelete="RESTRICT",
         ),
+        ForeignKeyConstraint(
+            ["manager_id", "company_id"],
+            ["employee.id", "employee.company_id"],
+            name="cost_center_manager_company_fk",
+            ondelete="RESTRICT",
+        ),
         UniqueConstraint("id", "company_id", name="cost_center_id_company_unique"),
         UniqueConstraint(
             "company_id", "code_key", name="cost_center_company_code_unique"
@@ -29,6 +35,7 @@ class CostCenter(SQLModel, table=True):
     code_key: str = Field(max_length=400)
     name: str = Field(max_length=255)
     parent_id: uuid.UUID | None = Field(default=None, index=True)
+    manager_id: uuid.UUID | None = Field(default=None, index=True)
     sort_order: int = Field(default=0, sa_column_kwargs={"server_default": "0"})
     note: str | None = Field(default=None, max_length=2000)
     is_active: bool = True

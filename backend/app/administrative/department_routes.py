@@ -9,6 +9,7 @@ from app.administrative.schemas import (
     DepartmentCodeLookup,
     DepartmentCommand,
     DepartmentCreate,
+    DepartmentManagerUpdate,
     DepartmentParentUpdate,
     DepartmentPublic,
     DepartmentsPublic,
@@ -102,6 +103,21 @@ def move_department(
         operator=current_user,
         department_id=department_id,
         parent_in=parent_in,
+    )
+
+
+@router.post("/{department_id}/manager", response_model=DepartmentPublic)
+def set_department_manager(
+    department_id: uuid.UUID,
+    session: SessionDep,
+    current_user: CurrentUser,
+    manager_in: DepartmentManagerUpdate,
+) -> DepartmentPublic:
+    return department_service.set_department_manager(
+        session=session,
+        operator=current_user,
+        department_id=department_id,
+        manager_in=manager_in,
     )
 
 

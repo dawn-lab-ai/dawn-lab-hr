@@ -34,6 +34,9 @@ def test_unauthenticated_requests_cannot_read_or_write_departments(
             f"{department_url}/code", json={"code": "PRIVATE-02", "version": 1}
         ),
         client.post(f"{department_url}/parent", json={"parent_id": None, "version": 1}),
+        client.post(
+            f"{department_url}/manager", json={"manager_id": None, "version": 1}
+        ),
         client.post(f"{department_url}/deactivate", json={"version": 1}),
         client.post(f"{department_url}/reactivate", json={"version": 1}),
         client.request("DELETE", department_url, json={"version": 1}),

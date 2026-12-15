@@ -210,3 +210,59 @@ def employee_code_conflict_response(
             }
         },
     )
+
+
+def employee_responsibility_not_found_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_404_NOT_FOUND,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_RESPONSIBILITY_NOT_FOUND",
+                "message": "Manager employee not found; reload and try again",
+            }
+        },
+    )
+
+
+def employee_responsibility_conflict_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_RESPONSIBILITY_CONFLICT",
+                "message": "Manager relationship changed; reload and try again",
+            }
+        },
+    )
+
+
+def employee_responsibility_company_mismatch_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_RESPONSIBILITY_COMPANY_MISMATCH",
+                "message": "Manager must belong to the same company",
+            }
+        },
+    )
+
+
+def employee_responsibility_not_working_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_RESPONSIBILITY_NOT_WORKING",
+                "message": "Manager must be a probationary or active employee",
+            }
+        },
+    )

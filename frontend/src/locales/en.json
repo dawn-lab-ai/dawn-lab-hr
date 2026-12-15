@@ -174,7 +174,11 @@
     "EMPLOYEE_SUPERVISOR_CYCLE": "The supervisor assignment would create a reporting cycle.",
     "EMPLOYEE_VERSION_CONFLICT": "This employee has changed. Reload the current employee and try again.",
     "EMPLOYEE_NOT_PROBATION": "Only a probationary employee can be confirmed as active.",
-    "EMPLOYEE_NOT_WORKING": "Only probationary or active employees can use ordinary relationship editing."
+    "EMPLOYEE_NOT_WORKING": "Only probationary or active employees can use ordinary relationship editing.",
+    "EMPLOYEE_RESPONSIBILITY_NOT_FOUND": "The manager employee no longer exists. Reload the employee options and try again.",
+    "EMPLOYEE_RESPONSIBILITY_CONFLICT": "The manager relationship changed. Reload the current options and try again.",
+    "EMPLOYEE_RESPONSIBILITY_COMPANY_MISMATCH": "The manager must belong to the same company as the department or cost center.",
+    "EMPLOYEE_RESPONSIBILITY_NOT_WORKING": "The manager must be a probationary or active employee."
   },
   "administrative": {
     "headTitle": "Administrative Organization - dawnAI",
@@ -295,6 +299,19 @@
         "parentDescription": "The department and all its descendants are excluded. Other inactive departments are unavailable, but the current parent can be kept even if inactive.",
         "confirm": "Move Department",
         "toast": "Department moved successfully"
+      },
+      "manager": {
+        "assignTitle": "Assign Department Manager",
+        "replaceTitle": "Replace Department Manager",
+        "current": "Manager",
+        "description": "Assign, replace, or explicitly clear the manager for department {{code}} ({{name}}). Employee administrative and cost assignments are not changed.",
+        "label": "Department Manager",
+        "unassigned": "No manager (explicitly clear)",
+        "hint": "Only probationary or active employees in this company can be assigned. Employee codes distinguish duplicate names; internal identities are submitted.",
+        "optionsError": "Could not load employee options. Reopen the dialog and try again.",
+        "cancel": "Cancel",
+        "confirm": "Confirm Manager Change",
+        "toast": "Department manager updated"
       },
       "deactivate": {
         "title": "Deactivate Department",
@@ -440,6 +457,19 @@
       "parentDescription": "The cost center and all its descendants are excluded. Other inactive cost centers are unavailable, but the current parent can be kept even if inactive.",
       "confirm": "Move Cost center",
       "toast": "Cost center moved successfully"
+    },
+    "manager": {
+      "assignTitle": "Assign Cost Center Manager",
+      "replaceTitle": "Replace Cost Center Manager",
+      "current": "Manager",
+      "description": "Assign, replace, or explicitly clear the manager for cost center {{code}} ({{name}}). Employee administrative and cost assignments are not changed.",
+      "label": "Cost Center Manager",
+      "unassigned": "No manager (explicitly clear)",
+      "hint": "Only probationary or active employees in this company can be assigned. Their department, position, and own cost assignment do not restrict eligibility.",
+      "optionsError": "Could not load employee options. Reopen the dialog and try again.",
+      "cancel": "Cancel",
+      "confirm": "Confirm Manager Change",
+      "toast": "Cost center manager updated"
     },
     "deactivate": {
       "title": "Deactivate Cost center",

@@ -10,6 +10,7 @@ from app.cost_centers.schemas import (
     CostCenterCodeLookup,
     CostCenterCommand,
     CostCenterCreate,
+    CostCenterManagerUpdate,
     CostCenterParentUpdate,
     CostCenterPublic,
     CostCentersPublic,
@@ -102,6 +103,21 @@ def move_cost_center(
         operator=current_user,
         cost_center_id=cost_center_id,
         parent_in=parent_in,
+    )
+
+
+@router.post("/{cost_center_id}/manager", response_model=CostCenterPublic)
+def set_cost_center_manager(
+    cost_center_id: uuid.UUID,
+    session: SessionDep,
+    current_user: CurrentUser,
+    manager_in: CostCenterManagerUpdate,
+) -> CostCenterPublic:
+    return cost_center_service.set_cost_center_manager(
+        session=session,
+        operator=current_user,
+        cost_center_id=cost_center_id,
+        manager_in=manager_in,
     )
 
 

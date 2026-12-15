@@ -88,11 +88,13 @@ def test_position_upgrade_preserves_existing_archives_and_has_one_head(
             ).one()
             == before_company
         )
-        assert (
-            connection.execute(
-                text("SELECT * FROM department WHERE id = :id"), {"id": department_id}
-            ).one()
-            == before_department
+        after_department = connection.execute(
+            text("SELECT * FROM department WHERE id = :id"), {"id": department_id}
+        ).one()
+        assert after_department._mapping["manager_id"] is None
+        assert all(
+            after_department._mapping[column] == value
+            for column, value in before_department._mapping.items()
         )
         revision = connection.execute(
             text("SELECT version_num FROM alembic_version")

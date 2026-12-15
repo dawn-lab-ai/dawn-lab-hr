@@ -26,10 +26,17 @@ from app.cost_centers.schemas import (
     CostCenterCodeCorrection,
     CostCenterCommand,
     CostCenterCreate,
+    CostCenterManagerUpdate,
     CostCenterParentUpdate,
     CostCenterPublic,
     CostCentersPublic,
     CostCenterUpdate,
+)
+from app.employees.responsibilities import (
+    EmployeeResponsibilityConflict,
+    get_employee_responsibility,
+    lock_employee_responsibility,
+    validate_employee_responsibility_company,
 )
 from app.models import User
 
@@ -72,6 +79,29 @@ _CODE_CONSTRAINTS = {
 }
 
 
+def _cost_center_public(
+    *, session: Session, cost_center: CostCenter
+) -> CostCenterPublic:
+    manager = None
+    if cost_center.manager_id is not None:
+        manager = get_employee_responsibility(
+            session=session, employee_id=cost_center.manager_id
+        )
+    return CostCenterPublic(
+        id=cost_center.id,
+        company_id=cost_center.company_id,
+        code=cost_center.code,
+        name=cost_center.name,
+        parent_id=cost_center.parent_id,
+        manager_id=cost_center.manager_id,
+        manager=manager,
+        sort_order=cost_center.sort_order,
+        note=cost_center.note,
+        is_active=cost_center.is_active,
+        version=cost_center.version,
+    )
+
+
 def _lock_company(*, session: Session, company_id: uuid.UUID) -> Company:
     company = session.exec(
         select(Company).where(Company.id == company_id).with_for_update()
@@ -102,7 +132,7 @@ def get_cost_center_for_assignment(
     cost_center = _get_cost_center_for_update(
         session=session, cost_center_id=cost_center_id
     )
-    return CostCenterPublic.model_validate(cost_center)
+    return _cost_center_public(session=session, cost_center=cost_center)
 
 
 def _lock_cost_center_for_command(
@@ -229,7 +259,7 @@ def create_cost_center(
         session.rollback()
         raise
     session.refresh(cost_center)
-    return CostCenterPublic.model_validate(cost_center)
+    return _cost_center_public(session=session, cost_center=cost_center)
 
 
 def get_cost_center(
@@ -244,7 +274,7 @@ def get_cost_center(
         action=AdministrativeAction.READ,
         context=AdministrativeContext(company_id=cost_center.company_id),
     )
-    return CostCenterPublic.model_validate(cost_center)
+    return _cost_center_public(session=session, cost_center=cost_center)
 
 
 def get_cost_center_by_code(
@@ -264,7 +294,7 @@ def get_cost_center_by_code(
     ).one_or_none()
     if cost_center is None:
         raise CostCenterNotFound
-    return CostCenterPublic.model_validate(cost_center)
+    return _cost_center_public(session=session, cost_center=cost_center)
 
 
 def update_cost_center(
@@ -293,7 +323,7 @@ def update_cost_center(
         session.rollback()
         raise
     session.refresh(cost_center)
-    return CostCenterPublic.model_validate(cost_center)
+    return _cost_center_public(session=session, cost_center=cost_center)
 
 
 def correct_cost_center_code(
@@ -338,7 +368,7 @@ def correct_cost_center_code(
         session.rollback()
         raise
     session.refresh(cost_center)
-    return CostCenterPublic.model_validate(cost_center)
+    return _cost_center_public(session=session, cost_center=cost_center)
 
 
 def move_cost_center(
@@ -395,7 +425,7 @@ def move_cost_center(
         session.rollback()
         raise
     session.refresh(cost_center)
-    return CostCenterPublic.model_validate(cost_center)
+    return _cost_center_public(session=session, cost_center=cost_center)
 
 
 def set_cost_center_active(
@@ -423,7 +453,62 @@ def set_cost_center_active(
         session.rollback()
         raise
     session.refresh(cost_center)
-    return CostCenterPublic.model_validate(cost_center)
+    return _cost_center_public(session=session, cost_center=cost_center)
+
+
+def set_cost_center_manager(
+    *,
+    session: Session,
+    operator: User,
+    cost_center_id: uuid.UUID,
+    manager_in: CostCenterManagerUpdate,
+) -> CostCenterPublic:
+    current = session.get(CostCenter, cost_center_id)
+    if current is None:
+        raise CostCenterNotFound
+    authorize(
+        operator=operator,
+        resource=AdministrativeResource.COST_CENTER,
+        action=AdministrativeAction.UPDATE,
+        context=AdministrativeContext(company_id=current.company_id),
+    )
+    if manager_in.manager_id is not None:
+        validate_employee_responsibility_company(
+            session=session,
+            employee_id=manager_in.manager_id,
+            company_id=current.company_id,
+        )
+    cost_center = _lock_cost_center_for_command(
+        session=session,
+        operator=operator,
+        cost_center_id=cost_center_id,
+        action=AdministrativeAction.UPDATE,
+    )
+    if cost_center.version != manager_in.version:
+        raise CostCenterVersionConflict
+    if manager_in.manager_id is not None:
+        lock_employee_responsibility(
+            session=session,
+            employee_id=manager_in.manager_id,
+            company_id=cost_center.company_id,
+        )
+    cost_center.manager_id = manager_in.manager_id
+    cost_center.version += 1
+    try:
+        session.add(cost_center)
+        session.commit()
+    except IntegrityError as error:
+        session.rollback()
+        if has_integrity_constraint(error, {"cost_center_manager_company_fk"}) or any(
+            has_sqlstate(error, state) for state in {"23503", "23001"}
+        ):
+            raise EmployeeResponsibilityConflict
+        raise
+    except Exception:
+        session.rollback()
+        raise
+    session.refresh(cost_center)
+    return _cost_center_public(session=session, cost_center=cost_center)
 
 
 def delete_cost_center(
@@ -496,5 +581,8 @@ def list_cost_centers(
         cost_center = pending.pop()
         ordered.append(cost_center)
         pending.extend(reversed(children.get(cost_center.id, [])))
-    data = [CostCenterPublic.model_validate(cost_center) for cost_center in ordered]
+    data = [
+        _cost_center_public(session=session, cost_center=cost_center)
+        for cost_center in ordered
+    ]
     return CostCentersPublic(data=data, count=len(data))

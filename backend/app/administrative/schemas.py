@@ -5,6 +5,7 @@ from sqlmodel import Field, SQLModel
 from sqlmodel._compat import SQLModelConfig
 
 from app.administrative.codes import normalize_code
+from app.employees.responsibilities import EmployeeResponsibilityPublic
 
 
 class CompanyCreate(SQLModel):
@@ -108,12 +109,21 @@ class DepartmentParentUpdate(SQLModel):
     version: int = Field(ge=1)
 
 
+class DepartmentManagerUpdate(SQLModel):
+    model_config = SQLModelConfig(extra="forbid")
+
+    manager_id: uuid.UUID | None
+    version: int = Field(ge=1)
+
+
 class DepartmentPublic(SQLModel):
     id: uuid.UUID
     company_id: uuid.UUID
     code: str
     name: str
     parent_id: uuid.UUID | None
+    manager_id: uuid.UUID | None
+    manager: EmployeeResponsibilityPublic | None
     sort_order: int
     is_active: bool
     version: int

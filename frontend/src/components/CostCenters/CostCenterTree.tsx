@@ -76,6 +76,17 @@ function CostCenterNode({
           )}
           <div
             className="mt-1 text-xs text-muted-foreground"
+            data-testid="cost-center-manager"
+          >
+            {t("costCenters.manager.current")}:{" "}
+            {costCenter.manager
+              ? `${costCenter.manager.code} · ${costCenter.manager.name} (${t(
+                  `employees.status.${costCenter.manager.status}`,
+                )})`
+              : t("costCenters.manager.unassigned")}
+          </div>
+          <div
+            className="mt-1 text-xs text-muted-foreground"
             data-testid="cost-center-sort-order"
           >
             {t("costCenters.tree.sortOrder", {

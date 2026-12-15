@@ -61,6 +61,17 @@ function DepartmentNode({
           </div>
           <div
             className="mt-1 text-xs text-muted-foreground"
+            data-testid="department-manager"
+          >
+            {t("administrative.departments.manager.current")}:{" "}
+            {department.manager
+              ? `${department.manager.code} · ${department.manager.name} (${t(
+                  `employees.status.${department.manager.status}`,
+                )})`
+              : t("administrative.departments.manager.unassigned")}
+          </div>
+          <div
+            className="mt-1 text-xs text-muted-foreground"
             data-testid="department-sort-order"
           >
             {t("administrative.departments.tree.sortOrder", {

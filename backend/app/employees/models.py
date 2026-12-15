@@ -47,6 +47,7 @@ class Employee(SQLModel, table=True):
             ondelete="RESTRICT",
         ),
         UniqueConstraint("code_key", name="employee_code_unique"),
+        UniqueConstraint("id", "company_id", name="employee_id_company_unique"),
     )
 
     id: uuid.UUID = Field(default_factory=uuid.uuid7, primary_key=True)
