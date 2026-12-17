@@ -3,7 +3,7 @@ from datetime import UTC, date, datetime
 from functools import cmp_to_key
 
 from sqlalchemy.exc import IntegrityError
-from sqlmodel import Session, select
+from sqlmodel import Session, col, select
 
 from app.administrative.authorization import (
     AdministrativeAction,
@@ -19,6 +19,7 @@ from app.administrative.codes import (
 from app.administrative.department_service import (
     get_department,
     get_department_for_assignment,
+    get_department_subtree_ids,
 )
 from app.administrative.service import (
     get_company,
@@ -30,6 +31,8 @@ from app.cost_centers.schemas import CostCenterPublic
 from app.cost_centers.service import (
     get_cost_center,
     get_cost_center_for_assignment,
+    get_cost_center_subtree_ids,
+    list_company_cost_center_ids,
 )
 from app.employees.models import Employee, EmployeeCodeReservation, EmployeeStatus
 from app.employees.schemas import (
@@ -38,6 +41,7 @@ from app.employees.schemas import (
     EmployeeCostCenterPublic,
     EmployeeCreate,
     EmployeePublic,
+    EmployeeQuery,
     EmployeesPublic,
     EmployeeSupervisorPublic,
     EmployeeUpdate,
@@ -385,20 +389,58 @@ def _compare_employees(left: Employee, right: Employee) -> int:
     return (left.id.hex > right.id.hex) - (left.id.hex < right.id.hex)
 
 
-def list_employees(*, session: Session, operator: User) -> EmployeesPublic:
+def list_employees(
+    *, session: Session, operator: User, query: EmployeeQuery
+) -> EmployeesPublic:
     authorize(
         operator=operator,
         resource=AdministrativeResource.EMPLOYEE,
         action=AdministrativeAction.READ,
         context=AdministrativeContext(),
     )
-    employees = session.exec(select(Employee)).all()
+    statement = select(Employee)
+    if query.company_id is not None:
+        get_company(session=session, operator=operator, company_id=query.company_id)
+        statement = statement.where(Employee.company_id == query.company_id)
+    if query.cost_company_id is not None:
+        cost_center_ids = list_company_cost_center_ids(
+            session=session, operator=operator, company_id=query.cost_company_id
+        )
+        statement = statement.where(col(Employee.cost_center_id).in_(cost_center_ids))
+    if query.department_id is not None:
+        if query.department_scope == "subtree":
+            department_ids = get_department_subtree_ids(
+                session=session, operator=operator, department_id=query.department_id
+            )
+        else:
+            get_department(
+                session=session, operator=operator, department_id=query.department_id
+            )
+            department_ids = {query.department_id}
+        statement = statement.where(col(Employee.department_id).in_(department_ids))
+    if query.cost_center_id is not None:
+        if query.cost_center_scope == "subtree":
+            cost_center_ids = get_cost_center_subtree_ids(
+                session=session, operator=operator, cost_center_id=query.cost_center_id
+            )
+        else:
+            get_cost_center(
+                session=session, operator=operator, cost_center_id=query.cost_center_id
+            )
+            cost_center_ids = {query.cost_center_id}
+        statement = statement.where(col(Employee.cost_center_id).in_(cost_center_ids))
+
+    employees = session.exec(statement).all()
     employees = sorted(employees, key=cmp_to_key(_compare_employees))
+    if query.sort_order == "desc":
+        employees.reverse()
+    count = len(employees)
+    employees = employees[query.skip : query.skip + query.limit]
     data = [
         _employee_public(session=session, operator=operator, employee=employee)
         for employee in employees
     ]
-    return EmployeesPublic(data=data, count=len(data))
+    return EmployeesPublic(data=data, count=count)
 
 
 def _validate_current_supervisor(

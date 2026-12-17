@@ -51,7 +51,7 @@ import {
   UNSPECIFIED,
 } from "./EmployeeFormControls"
 import {
-  getEmployeesQueryOptions,
+  getEmployeeOptionsQueryOptions,
   invalidateEmployeeQueries,
 } from "./employeeQueries"
 
@@ -128,7 +128,7 @@ export default function AddEmployee() {
     enabled: isOpen && Boolean(companyId),
   })
   const employeesQuery = useQuery({
-    ...getEmployeesQueryOptions(),
+    ...getEmployeeOptionsQueryOptions(),
     enabled: isOpen,
   })
   const costCentersQuery = useQuery({

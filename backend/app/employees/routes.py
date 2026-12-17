@@ -1,6 +1,7 @@
 import uuid
+from typing import Annotated
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Query, status
 
 from app.api.deps import CurrentUser, SessionDep
 from app.employees import service
@@ -8,6 +9,7 @@ from app.employees.schemas import (
     EmployeeCommand,
     EmployeeCreate,
     EmployeePublic,
+    EmployeeQuery,
     EmployeesPublic,
     EmployeeUpdate,
 )
@@ -25,8 +27,12 @@ def onboard_employee(
 
 
 @router.get("/", response_model=EmployeesPublic)
-def read_employees(session: SessionDep, current_user: CurrentUser) -> EmployeesPublic:
-    return service.list_employees(session=session, operator=current_user)
+def read_employees(
+    session: SessionDep,
+    current_user: CurrentUser,
+    query: Annotated[EmployeeQuery, Query()],
+) -> EmployeesPublic:
+    return service.list_employees(session=session, operator=current_user, query=query)
 
 
 @router.patch("/{employee_id}", response_model=EmployeePublic)

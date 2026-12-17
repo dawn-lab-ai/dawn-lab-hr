@@ -572,6 +572,27 @@
       "female": "Female"
     },
     "unassigned": "Unassigned",
+    "filters": {
+      "label": "Combined employee filters",
+      "administrativeCompany": "Administrative company",
+      "costCompany": "Cost center company",
+      "department": "Administrative department",
+      "costCenter": "Cost center",
+      "departmentScope": "Department subtree scope",
+      "costCenterScope": "Cost-center subtree scope",
+      "allAdministrativeCompanies": "All administrative companies",
+      "allCostCompanies": "All cost companies",
+      "allDepartments": "All departments",
+      "allCostCenters": "All cost centers",
+      "includeDescendants": "Include all descendants",
+      "currentOnly": "Current node only",
+      "hint": "All conditions use AND. Parent filters include every current descendant by default; inactive references remain visible.",
+      "reset": "Reset employee filters",
+      "unavailable": "Selected value unavailable ({{id}})",
+      "headerAdministrative": "Admin:",
+      "headerCost": "Cost:",
+      "headerAll": "All companies"
+    },
     "columnCode": "Employee Code",
     "columnName": "Name",
     "columnCompany": "Administrative Company",
@@ -585,6 +606,8 @@
     "list": {
       "label": "Current employee archives",
       "title": "Current Employee Archives",
+      "matching": "{{count}} matching",
+      "sortCode": "Toggle employee code sort order",
       "loadErrorTitle": "Could not load employees",
       "loadErrorDescription": "Refresh the page and try again."
     },

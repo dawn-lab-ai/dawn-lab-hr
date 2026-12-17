@@ -57,6 +57,19 @@ class EmployeeCommand(SQLModel):
     version: int = Field(ge=1)
 
 
+class EmployeeQuery(SQLModel):
+    company_id: uuid.UUID | None = None
+    cost_company_id: uuid.UUID | None = None
+    department_id: uuid.UUID | None = None
+    department_scope: Literal["subtree", "current"] = "subtree"
+    cost_center_id: uuid.UUID | None = None
+    cost_center_scope: Literal["subtree", "current"] = "subtree"
+    skip: int = Field(default=0, ge=0)
+    limit: int = Field(default=100, ge=1, le=100)
+    sort_by: Literal["code"] = "code"
+    sort_order: Literal["asc", "desc"] = "asc"
+
+
 class EmployeeSupervisorPublic(SQLModel):
     id: uuid.UUID
     code: str

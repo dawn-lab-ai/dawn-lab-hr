@@ -2460,9 +2460,59 @@ export type costCentersReactivateCostCenterResponse = costCentersReactivateCostC
 export type employeesReadEmployeesData = {
     body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * Company Id
+         */
+        company_id?: string | null;
+        /**
+         * Cost Company Id
+         */
+        cost_company_id?: string | null;
+        /**
+         * Department Id
+         */
+        department_id?: string | null;
+        /**
+         * Department Scope
+         */
+        department_scope?: 'subtree' | 'current';
+        /**
+         * Cost Center Id
+         */
+        cost_center_id?: string | null;
+        /**
+         * Cost Center Scope
+         */
+        cost_center_scope?: 'subtree' | 'current';
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Sort By
+         */
+        sort_by?: 'code';
+        /**
+         * Sort Order
+         */
+        sort_order?: 'asc' | 'desc';
+    };
     url: '/api/v1/employees/';
 };
+
+export type employeesReadEmployeesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type employeesReadEmployeesError = employeesReadEmployeesErrors[keyof employeesReadEmployeesErrors];
 
 export type employeesReadEmployeesResponses = {
     /**

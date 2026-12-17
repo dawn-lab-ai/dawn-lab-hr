@@ -572,6 +572,27 @@
       "female": "女"
     },
     "unassigned": "未分配",
+    "filters": {
+      "label": "员工组合筛选",
+      "administrativeCompany": "行政公司",
+      "costCompany": "成本中心所属公司",
+      "department": "行政部门",
+      "costCenter": "成本中心",
+      "departmentScope": "部门子树范围",
+      "costCenterScope": "成本中心子树范围",
+      "allAdministrativeCompanies": "全部行政公司",
+      "allCostCompanies": "全部成本公司",
+      "allDepartments": "全部部门",
+      "allCostCenters": "全部成本中心",
+      "includeDescendants": "包含全部下级",
+      "currentOnly": "仅当前节点",
+      "hint": "所有条件按 AND 组合。父节点默认包含当前关系图中的全部下级；停用引用仍保持可见。",
+      "reset": "重置员工筛选",
+      "unavailable": "所选值不可用（{{id}}）",
+      "headerAdministrative": "行政：",
+      "headerCost": "成本：",
+      "headerAll": "全部公司"
+    },
     "columnCode": "工号",
     "columnName": "姓名",
     "columnCompany": "行政公司",
@@ -585,6 +606,8 @@
     "list": {
       "label": "当前员工档案",
       "title": "当前员工档案",
+      "matching": "共 {{count}} 人",
+      "sortCode": "切换工号排序方向",
       "loadErrorTitle": "无法读取员工",
       "loadErrorDescription": "请刷新页面后重试。"
     },

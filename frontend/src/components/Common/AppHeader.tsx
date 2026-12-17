@@ -5,7 +5,10 @@ import { Fragment } from "react"
 import { useTranslation } from "react-i18next"
 
 import { getCompaniesQueryOptions } from "@/components/Administrative/companyQueries"
+import { getDepartmentsQueryOptions } from "@/components/Administrative/departmentQueries"
 import { Logo } from "@/components/Common/Logo"
+import { getCostCenterPath } from "@/components/CostCenters/costCenterPaths"
+import { getCostCentersQueryOptions } from "@/components/CostCenters/costCenterQueries"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -115,6 +118,127 @@ function CompanySelector({
   )
 }
 
+function EmployeeFilterContext({
+  administrativeCompanyId,
+  costCompanyId,
+  departmentId,
+  departmentScope = "subtree",
+  costCenterId,
+  costCenterScope = "subtree",
+}: {
+  administrativeCompanyId?: string
+  costCompanyId?: string
+  departmentId?: string
+  departmentScope?: "subtree" | "current"
+  costCenterId?: string
+  costCenterScope?: "subtree" | "current"
+}) {
+  const { t } = useTranslation()
+  const { data: companies } = useQuery(getCompaniesQueryOptions())
+  const { data: departments } = useQuery({
+    ...getDepartmentsQueryOptions(administrativeCompanyId ?? ""),
+    enabled: Boolean(administrativeCompanyId && departmentId),
+  })
+  const { data: costCenters } = useQuery({
+    ...getCostCentersQueryOptions(costCompanyId ?? ""),
+    enabled: Boolean(costCompanyId && costCenterId),
+  })
+  const administrativeCompany = companies?.data.find(
+    (company) => company.id === administrativeCompanyId,
+  )
+  const costCompany = companies?.data.find(
+    (company) => company.id === costCompanyId,
+  )
+  const department = departments?.data.find(
+    (candidate) => candidate.id === departmentId,
+  )
+  const costCenter = costCenters?.data.find(
+    (candidate) => candidate.id === costCenterId,
+  )
+  const costCentersById = new Map(
+    costCenters?.data.map((candidate) => [candidate.id, candidate]),
+  )
+  const departmentScopeLabel = t(
+    `employees.filters.${departmentScope === "subtree" ? "includeDescendants" : "currentOnly"}`,
+  )
+  const costCenterScopeLabel = t(
+    `employees.filters.${costCenterScope === "subtree" ? "includeDescendants" : "currentOnly"}`,
+  )
+  const departmentDetail = departmentId
+    ? department
+      ? `${department.code} · ${department.name} · ${departmentScopeLabel}${department.is_active ? "" : ` · ${t("administrative.inactive")}`}`
+      : t("employees.filters.unavailable", { id: departmentId })
+    : t("employees.filters.allDepartments")
+  const costCenterDetail = costCenterId
+    ? costCenter
+      ? `${getCostCenterPath(costCenter, costCentersById)} · ${costCenterScopeLabel}${costCenter.is_active ? "" : ` · ${t("administrative.inactive")}`}`
+      : t("employees.filters.unavailable", { id: costCenterId })
+    : t("employees.filters.allCostCenters")
+  const contexts = [
+    {
+      key: "administrative",
+      label: t("employees.filters.headerAdministrative"),
+      company: administrativeCompany,
+      selectedId: administrativeCompanyId,
+      testId: "header-administrative-filter",
+      detail: departmentDetail,
+      detailTestId: "header-department-filter",
+    },
+    {
+      key: "cost",
+      label: t("employees.filters.headerCost"),
+      company: costCompany,
+      selectedId: costCompanyId,
+      testId: "header-cost-filter",
+      detail: costCenterDetail,
+      detailTestId: "header-cost-center-filter",
+    },
+  ]
+
+  return (
+    <div
+      className="hidden min-w-0 items-center gap-4 lg:flex"
+      data-testid="employee-filter-context"
+    >
+      {contexts.map(
+        ({ key, label, company, selectedId, testId, detail, detailTestId }) => (
+          <div
+            key={key}
+            className="flex min-w-0 items-center gap-1 text-xs"
+            data-testid={testId}
+          >
+            <span className="text-muted-foreground">{label}</span>
+            <span className="max-w-32 truncate font-medium">
+              {company
+                ? `${company.code} · ${company.name}`
+                : selectedId
+                  ? t("employees.filters.unavailable", { id: selectedId })
+                  : t("employees.filters.headerAll")}
+            </span>
+            <span
+              className="hidden max-w-48 truncate text-muted-foreground xl:inline"
+              title={detail}
+              data-testid={detailTestId}
+            >
+              {detail}
+            </span>
+            {company && (
+              <Badge
+                variant={company.is_active ? "default" : "secondary"}
+                data-testid={`${testId}-status`}
+              >
+                {company.is_active
+                  ? t("administrative.active")
+                  : t("administrative.inactive")}
+              </Badge>
+            )}
+          </div>
+        ),
+      )}
+    </div>
+  )
+}
+
 export function AppHeader() {
   const { t } = useTranslation()
   const pathname = useRouterState({
@@ -124,6 +248,38 @@ export function AppHeader() {
     select: (state) => {
       const company = (state.location.search as { company?: unknown }).company
       return typeof company === "string" ? company : undefined
+    },
+  })
+  const employeeCompanyIds = useRouterState({
+    select: (state) => {
+      const search = state.location.search as {
+        company?: unknown
+        costCompany?: unknown
+        department?: unknown
+        departmentScope?: unknown
+        costCenter?: unknown
+        costCenterScope?: unknown
+      }
+      return {
+        administrativeCompanyId:
+          typeof search.company === "string" ? search.company : undefined,
+        costCompanyId:
+          typeof search.costCompany === "string"
+            ? search.costCompany
+            : undefined,
+        departmentId:
+          typeof search.department === "string" ? search.department : undefined,
+        departmentScope:
+          search.departmentScope === "current"
+            ? ("current" as const)
+            : ("subtree" as const),
+        costCenterId:
+          typeof search.costCenter === "string" ? search.costCenter : undefined,
+        costCenterScope:
+          search.costCenterScope === "current"
+            ? ("current" as const)
+            : ("subtree" as const),
+      }
     },
   })
   const companyRoute =
@@ -167,6 +323,9 @@ export function AppHeader() {
       </nav>
       {companyRoute && (
         <CompanySelector companyId={companyId} route={companyRoute} />
+      )}
+      {pathname === "/employees" && (
+        <EmployeeFilterContext {...employeeCompanyIds} />
       )}
     </div>
   )

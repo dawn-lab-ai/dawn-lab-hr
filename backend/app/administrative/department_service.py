@@ -541,6 +541,32 @@ def _compare_departments(left: Department, right: Department) -> int:
     return (left.id.hex > right.id.hex) - (left.id.hex < right.id.hex)
 
 
+def get_department_subtree_ids(
+    *, session: Session, operator: User, department_id: uuid.UUID
+) -> set[uuid.UUID]:
+    department = get_department(
+        session=session, operator=operator, department_id=department_id
+    )
+    departments = session.exec(
+        select(Department.id, Department.parent_id).where(
+            Department.company_id == department.company_id
+        )
+    ).all()
+    children: dict[uuid.UUID | None, list[uuid.UUID]] = {}
+    for candidate_id, parent_id in departments:
+        children.setdefault(parent_id, []).append(candidate_id)
+
+    subtree_ids: set[uuid.UUID] = set()
+    pending = [department.id]
+    while pending:
+        current_id = pending.pop()
+        if current_id in subtree_ids:
+            continue
+        subtree_ids.add(current_id)
+        pending.extend(children.get(current_id, []))
+    return subtree_ids
+
+
 def list_departments(
     *, session: Session, operator: User, company_id: uuid.UUID
 ) -> DepartmentsPublic:

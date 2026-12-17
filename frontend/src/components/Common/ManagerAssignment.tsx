@@ -5,7 +5,7 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import type { EmployeeResponsibilityPublic } from "@/client"
-import { getEmployeesQueryOptions } from "@/components/Employees/employeeQueries"
+import { getEmployeeOptionsQueryOptions } from "@/components/Employees/employeeQueries"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
@@ -66,7 +66,7 @@ export default function ManagerAssignment({
   const { showSuccessToast, showErrorToast } = useCustomToast()
   const { t } = useTranslation()
   const employeesQuery = useQuery({
-    ...getEmployeesQueryOptions(),
+    ...getEmployeeOptionsQueryOptions(),
     enabled: isOpen,
   })
   const title = t(

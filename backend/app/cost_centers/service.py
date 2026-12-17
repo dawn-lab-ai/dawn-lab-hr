@@ -555,6 +555,50 @@ def _compare_cost_centers(left: CostCenter, right: CostCenter) -> int:
     return (left.id.hex > right.id.hex) - (left.id.hex < right.id.hex)
 
 
+def list_company_cost_center_ids(
+    *, session: Session, operator: User, company_id: uuid.UUID
+) -> set[uuid.UUID]:
+    authorize(
+        operator=operator,
+        resource=AdministrativeResource.COST_CENTER,
+        action=AdministrativeAction.READ,
+        context=AdministrativeContext(company_id=company_id),
+    )
+    if session.get(Company, company_id) is None:
+        raise CompanyNotFound
+    return set(
+        session.exec(
+            select(CostCenter.id).where(CostCenter.company_id == company_id)
+        ).all()
+    )
+
+
+def get_cost_center_subtree_ids(
+    *, session: Session, operator: User, cost_center_id: uuid.UUID
+) -> set[uuid.UUID]:
+    cost_center = get_cost_center(
+        session=session, operator=operator, cost_center_id=cost_center_id
+    )
+    cost_centers = session.exec(
+        select(CostCenter.id, CostCenter.parent_id).where(
+            CostCenter.company_id == cost_center.company_id
+        )
+    ).all()
+    children: dict[uuid.UUID | None, list[uuid.UUID]] = {}
+    for candidate_id, parent_id in cost_centers:
+        children.setdefault(parent_id, []).append(candidate_id)
+
+    subtree_ids: set[uuid.UUID] = set()
+    pending = [cost_center.id]
+    while pending:
+        current_id = pending.pop()
+        if current_id in subtree_ids:
+            continue
+        subtree_ids.add(current_id)
+        pending.extend(children.get(current_id, []))
+    return subtree_ids
+
+
 def list_cost_centers(
     *, session: Session, operator: User, company_id: uuid.UUID
 ) -> CostCentersPublic:

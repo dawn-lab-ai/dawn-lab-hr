@@ -34,6 +34,7 @@ interface MainProps {
 const routesWithSearch = new Set([
   "/administrative",
   "/positions",
+  "/employees",
   "/cost-centers",
 ])
 

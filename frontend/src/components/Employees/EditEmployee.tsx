@@ -60,7 +60,7 @@ import {
 } from "./EmployeeFormControls"
 import EmployeeStatusBadge from "./EmployeeStatusBadge"
 import {
-  getEmployeesQueryOptions,
+  getEmployeeOptionsQueryOptions,
   invalidateEmployeeQueries,
 } from "./employeeQueries"
 
@@ -133,7 +133,7 @@ export default function EditEmployee({ employee, onClose }: EditEmployeeProps) {
     enabled: isOpen,
   })
   const employeesQuery = useQuery({
-    ...getEmployeesQueryOptions(),
+    ...getEmployeeOptionsQueryOptions(),
     enabled: isOpen,
   })
   const costCentersQuery = useQuery({

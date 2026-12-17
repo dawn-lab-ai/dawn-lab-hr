@@ -104,13 +104,31 @@ function employeeRow(page: Page, code: string) {
   )
 }
 
-async function showEmployees(page: Page) {
+async function showEmployees(page: Page, companyId: string) {
+  const url = new URL(page.url())
+  if (url.searchParams.get("company") !== companyId) {
+    url.searchParams.set("company", companyId)
+    url.searchParams.delete("page")
+    await page.goto(`${url.pathname}${url.search}`)
+  }
   await expect(page.getByTestId("employees-ready")).toBeVisible()
   const pagination = page.getByTestId("table-pagination")
   if (await pagination.isVisible()) {
     await pagination.getByRole("combobox").click()
     await page.getByRole("option", { name: "50", exact: true }).click()
   }
+}
+
+async function captureEmployeeQuery(page: Page, action: () => Promise<void>) {
+  const responsePromise = page.waitForResponse(
+    (response) =>
+      response.request().method() === "GET" &&
+      new URL(response.url()).pathname.endsWith("/api/v1/employees/"),
+  )
+  await action()
+  const response = await responsePromise
+  expect(response.ok()).toBe(true)
+  return new URL(response.url()).searchParams
 }
 
 test("onboards an active employee with unassigned cost and shows the current list and detail", async ({
@@ -135,7 +153,7 @@ test("onboards an active employee with unassigned cost and shows the current lis
   await expect(page.getByTestId("business-breadcrumb")).toContainText(
     "Employees",
   )
-  await showEmployees(page)
+  await showEmployees(page, company.id)
 
   const cancelledCode = `EMP-CANCEL-${randomUserCode()}`
   await page.getByTestId("add-employee").click()
@@ -199,7 +217,7 @@ test("onboards an active employee with unassigned cost and shows the current lis
   await page.getByTestId("close-employee-detail").click()
 
   await page.reload()
-  await showEmployees(page)
+  await showEmployees(page, company.id)
   await expect(employeeRow(page, code)).toBeVisible()
 })
 
@@ -263,7 +281,7 @@ test("probation, supervisor, independent cross-company cost, conflict, and bilin
   const costPath = `${root.code} · ${root.name} / ${child.code} · ${child.name}`
 
   await page.goto("/employees")
-  await showEmployees(page)
+  await showEmployees(page, administrativeCompany.id)
   const code = `EMP-PROB-${randomUserCode()}`
   await page.getByTestId("add-employee").click()
   await page.getByTestId("employee-code-input").fill(code)
@@ -545,7 +563,7 @@ test("ordinary edit is cancellable, keeps relations independent, and persists wi
   })
 
   await page.goto("/employees")
-  await showEmployees(page)
+  await showEmployees(page, company.id)
   const row = employeeRow(page, employee.code)
   await expect(row).toBeVisible()
 
@@ -668,7 +686,7 @@ test("ordinary edit is cancellable, keeps relations independent, and persists wi
   expect(updated.version).toBe(employee.version + 1)
 
   await page.reload()
-  await showEmployees(page)
+  await showEmployees(page, company.id)
   await expect(row).toContainText("After Edit")
   await expect(row).toContainText(newDepartment.name)
   await expect(row).toContainText(newPosition.name)
@@ -703,7 +721,7 @@ test("ordinary edit is cancellable, keeps relations independent, and persists wi
   expect(cleared.position.id).toBe(newPosition.id)
 
   await page.reload()
-  await showEmployees(page)
+  await showEmployees(page, company.id)
   await expect(row).toContainText(newDepartment.name)
   await expect(row).toContainText(newPosition.name)
   await expect(row).toContainText(en.employees.unassigned)
@@ -752,7 +770,7 @@ test("independent confirmation is cancellable, conflict-safe, and preserves ever
   })
 
   await page.goto("/employees")
-  await showEmployees(page)
+  await showEmployees(page, company.id)
   const row = employeeRow(page, employee.code)
   await expect(row).toContainText(en.employees.status.probation)
 
@@ -811,7 +829,7 @@ test("independent confirmation is cancellable, conflict-safe, and preserves ever
   expect(confirmed.version).toBe(concurrent.version + 1)
 
   await page.reload()
-  await showEmployees(page)
+  await showEmployees(page, company.id)
   await expect(row).toContainText(zhCN.employees.status.active)
   await expect(row).toContainText(employee.hire_date)
   await expect(row).toContainText(department.name)
@@ -854,7 +872,7 @@ test("stale ordinary edits show Chinese and English version conflicts and retain
   })
 
   await page.goto("/employees")
-  await showEmployees(page)
+  await showEmployees(page, company.id)
   const row = employeeRow(page, employee.code)
   await openEmployeeEdit(page, employee.code)
   const dialog = page.getByRole("dialog")
@@ -919,7 +937,383 @@ test("stale ordinary edits show Chinese and English version conflicts and retain
   expect((await readEmployee(employee.id)).name).toBe("第二次并发修改")
 
   await page.reload()
-  await showEmployees(page)
+  await showEmployees(page, company.id)
   await expect(row).toContainText("第二次并发修改")
   await expect(row).not.toContainText("中文草稿")
+})
+
+test("combined filters own server requests, URL history, deep links, and reset", async ({
+  page,
+}) => {
+  test.setTimeout(120_000)
+  await bootstrap(page)
+  const administrativeCompany = await createCompany(
+    `FILTER-ADMIN-${randomUserCode()}`,
+    "Yuanchuan Filter Admin",
+  )
+  const otherAdministrativeCompany = await createCompany(
+    `FILTER-OTHER-${randomUserCode()}`,
+    "Xinglan Filter Admin",
+  )
+  const costCompany = await createCompany(
+    `FILTER-COST-${randomUserCode()}`,
+    "Xinglan Filter Cost",
+  )
+  const otherCostCompany = await createCompany(
+    `FILTER-COST-OTHER-${randomUserCode()}`,
+    "Independent Filter Cost",
+  )
+  const administrative = await createAdministrativeAssignment(
+    administrativeCompany,
+  )
+  const otherAdministrative = await createAdministrativeAssignment(
+    otherAdministrativeCompany,
+  )
+  const childDepartment = (
+    await AdministrativeService.createDepartment({
+      body: {
+        company_id: administrativeCompany.id,
+        code: `FILTER-DEPT-CHILD-${randomUserCode()}`,
+        name: "Filter Child Department",
+        parent_id: administrative.department.id,
+        sort_order: 0,
+      },
+    })
+  ).data
+  const rootCostCenter = await createCostCenter(
+    costCompany,
+    `FILTER-COST-ROOT-${randomUserCode()}`,
+    "Filter Root Cost",
+  )
+  const childCostCenter = (
+    await CostCentersService.createCostCenter({
+      body: {
+        company_id: costCompany.id,
+        code: `FILTER-COST-CHILD-${randomUserCode()}`,
+        name: "Filter Child Cost",
+        parent_id: rootCostCenter.id,
+        sort_order: 0,
+      },
+    })
+  ).data
+  const otherCostCenter = await createCostCenter(
+    otherCostCompany,
+    `FILTER-OTHER-COST-${randomUserCode()}`,
+    "Other Company Cost",
+  )
+  const prefix = `FILTER-EMP-${randomUserCode()}`
+  for (let index = 1; index <= 6; index++) {
+    await onboardEmployee({
+      code: `${prefix}-${index}`,
+      name: `Filter Employee ${index}`,
+      gender: null,
+      status: "active",
+      hire_date: "2026-01-01",
+      company_id: administrativeCompany.id,
+      department_id:
+        index <= 3 ? childDepartment.id : administrative.department.id,
+      position_id: administrative.position.id,
+      supervisor_id: null,
+      cost_center_id: index % 2 === 0 ? rootCostCenter.id : childCostCenter.id,
+    })
+  }
+  const controls = [
+    {
+      code: `${prefix}-OTHER-ADMIN`,
+      company: otherAdministrativeCompany,
+      assignment: otherAdministrative,
+      costCenterId: childCostCenter.id,
+    },
+    {
+      code: `${prefix}-OTHER-COST`,
+      company: administrativeCompany,
+      assignment: administrative,
+      costCenterId: otherCostCenter.id,
+    },
+    {
+      code: `${prefix}-UNASSIGNED`,
+      company: administrativeCompany,
+      assignment: administrative,
+      costCenterId: null,
+    },
+  ]
+  for (const control of controls) {
+    await onboardEmployee({
+      code: control.code,
+      name: "Filter Control",
+      gender: null,
+      status: "active",
+      hire_date: "2026-01-01",
+      company_id: control.company.id,
+      department_id: control.assignment.department.id,
+      position_id: control.assignment.position.id,
+      supervisor_id: null,
+      cost_center_id: control.costCenterId,
+    })
+  }
+
+  await page.goto("/employees")
+  await expect(page.getByTestId("employees-ready")).toBeVisible()
+  let query = await captureEmployeeQuery(page, () =>
+    selectOption(
+      page,
+      "employee-company-filter",
+      `${administrativeCompany.code} · ${administrativeCompany.name}`,
+    ),
+  )
+  query = await captureEmployeeQuery(page, () =>
+    selectOption(
+      page,
+      "employee-cost-company-filter",
+      `${costCompany.code} · ${costCompany.name}`,
+    ),
+  )
+  expect(query.get("company_id")).toBe(administrativeCompany.id)
+  expect(query.get("cost_company_id")).toBe(costCompany.id)
+  await expect(page.getByTestId("employee-filtered-count")).toHaveText(
+    "6 matching",
+  )
+  await expect(page.getByTestId("header-administrative-filter")).toContainText(
+    administrativeCompany.code,
+  )
+  await expect(page.getByTestId("header-cost-filter")).toContainText(
+    costCompany.code,
+  )
+  await expect(
+    page.getByTestId("header-administrative-filter-status"),
+  ).toHaveText("Active")
+  await expect(page.getByTestId("header-cost-filter-status")).toHaveText(
+    "Active",
+  )
+  for (const control of controls) {
+    await expect(employeeRow(page, control.code)).toHaveCount(0)
+  }
+
+  query = await captureEmployeeQuery(page, () =>
+    selectOption(
+      page,
+      "employee-cost-center-filter",
+      `${rootCostCenter.code} · ${rootCostCenter.name}`,
+    ),
+  )
+  expect(query.get("cost_center_id")).toBe(rootCostCenter.id)
+  expect(query.get("cost_center_scope")).toBe("subtree")
+  await expect(page.getByTestId("employee-filtered-count")).toHaveText(
+    "6 matching",
+  )
+  query = await captureEmployeeQuery(page, () =>
+    selectOption(
+      page,
+      "employee-company-filter",
+      `${otherAdministrativeCompany.code} · ${otherAdministrativeCompany.name}`,
+    ),
+  )
+  expect(query.get("company_id")).toBe(otherAdministrativeCompany.id)
+  expect(query.get("cost_company_id")).toBe(costCompany.id)
+  expect(query.get("cost_center_id")).toBe(rootCostCenter.id)
+  await expect(page.getByTestId("employee-cost-center-filter")).toContainText(
+    rootCostCenter.code,
+  )
+  await expect(page.getByTestId("employee-filtered-count")).toHaveText(
+    "1 matching",
+  )
+  await captureEmployeeQuery(page, () =>
+    selectOption(
+      page,
+      "employee-company-filter",
+      `${administrativeCompany.code} · ${administrativeCompany.name}`,
+    ),
+  )
+  await expect(page.getByTestId("employee-filtered-count")).toHaveText(
+    "6 matching",
+  )
+  await captureEmployeeQuery(page, () =>
+    selectOption(page, "employee-cost-center-filter", "All cost centers"),
+  )
+
+  query = await captureEmployeeQuery(page, async () => {
+    await page.getByTestId("table-pagination").getByRole("combobox").click()
+    await page.getByRole("option", { name: "5", exact: true }).click()
+  })
+  expect(query.get("skip")).toBe("0")
+  expect(query.get("limit")).toBe("5")
+  await expect(page.getByTestId("employee-row")).toHaveCount(5)
+  await expect(page.getByTestId("table-total-count")).toHaveText("6")
+  await expect(employeeRow(page, `${prefix}-1`)).toBeVisible()
+  await expect(employeeRow(page, `${prefix}-5`)).toBeVisible()
+  await expect(employeeRow(page, `${prefix}-6`)).toHaveCount(0)
+
+  query = await captureEmployeeQuery(page, async () => {
+    await page.getByTestId("table-next-page").click()
+  })
+  expect(query.get("skip")).toBe("5")
+  expect(query.get("limit")).toBe("5")
+  await expect(page).toHaveURL(/[?&]page=2(?:&|$)/)
+  await expect(employeeRow(page, `${prefix}-6`)).toBeVisible()
+  await expect(employeeRow(page, `${prefix}-5`)).toHaveCount(0)
+
+  await page.reload()
+  await expect(page.getByTestId("employees-ready")).toBeVisible()
+  await expect(employeeRow(page, `${prefix}-6`)).toBeVisible()
+  await expect(page).toHaveURL(/[?&]pageSize=5(?:&|$)/)
+
+  await captureEmployeeQuery(page, async () => {
+    await page.goBack()
+  })
+  await expect(page).toHaveURL(/[?&]page=1(?:&|$)/)
+  await expect(employeeRow(page, `${prefix}-1`)).toBeVisible()
+  await captureEmployeeQuery(page, async () => {
+    await page.goForward()
+  })
+  await expect(page).toHaveURL(/[?&]page=2(?:&|$)/)
+  await expect(employeeRow(page, `${prefix}-6`)).toBeVisible()
+
+  query = await captureEmployeeQuery(page, () =>
+    page.getByTestId("employee-code-sort").click(),
+  )
+  expect(query.get("sort_by")).toBe("code")
+  expect(query.get("sort_order")).toBe("desc")
+  expect(query.get("skip")).toBe("0")
+  await expect(employeeRow(page, `${prefix}-6`)).toBeVisible()
+  await expect(employeeRow(page, `${prefix}-2`)).toBeVisible()
+  await expect(employeeRow(page, `${prefix}-1`)).toHaveCount(0)
+
+  await AdministrativeService.deactivateDepartment({
+    path: { department_id: administrative.department.id },
+    body: { version: administrative.department.version },
+  })
+  await CostCentersService.deactivateCostCenter({
+    path: { cost_center_id: rootCostCenter.id },
+    body: { version: rootCostCenter.version },
+  })
+  const deepLink =
+    `/employees?company=${administrativeCompany.id}` +
+    `&costCompany=${costCompany.id}` +
+    `&department=${administrative.department.id}` +
+    `&departmentScope=subtree&costCenter=${rootCostCenter.id}` +
+    `&costCenterScope=current&page=1&pageSize=5&sortBy=code&sortOrder=desc`
+  query = await captureEmployeeQuery(page, async () => {
+    await page.goto(deepLink)
+  })
+  for (const [key, value] of Object.entries({
+    company_id: administrativeCompany.id,
+    cost_company_id: costCompany.id,
+    department_id: administrative.department.id,
+    department_scope: "subtree",
+    cost_center_id: rootCostCenter.id,
+    cost_center_scope: "current",
+    skip: "0",
+    limit: "5",
+    sort_by: "code",
+    sort_order: "desc",
+  })) {
+    expect(query.get(key)).toBe(value)
+  }
+  await expect(page.getByTestId("employee-filtered-count")).toHaveText(
+    "3 matching",
+  )
+  await expect(page.getByTestId("employee-row")).toHaveCount(3)
+  for (const index of [2, 4, 6]) {
+    await expect(employeeRow(page, `${prefix}-${index}`)).toBeVisible()
+  }
+  await expect(page.getByTestId("employee-department-filter")).toContainText(
+    "Inactive",
+  )
+  await expect(page.getByTestId("employee-cost-center-filter")).toContainText(
+    "Inactive",
+  )
+  await expect(page.getByTestId("header-department-filter")).toContainText(
+    administrative.department.code,
+  )
+  await expect(page.getByTestId("header-department-filter")).toContainText(
+    "Include all descendants",
+  )
+  await expect(page.getByTestId("header-cost-center-filter")).toContainText(
+    rootCostCenter.code,
+  )
+  await expect(page.getByTestId("header-cost-center-filter")).toContainText(
+    "Current node only",
+  )
+
+  query = await captureEmployeeQuery(page, () =>
+    selectOption(page, "employee-cost-center-scope", "Include all descendants"),
+  )
+  expect(query.get("cost_center_scope")).toBe("subtree")
+  await expect(page.getByTestId("employee-filtered-count")).toHaveText(
+    "6 matching",
+  )
+  await captureEmployeeQuery(page, async () => {
+    await page.goBack()
+  })
+  await expect(page.getByTestId("employee-cost-center-scope")).toContainText(
+    "Current node only",
+  )
+  await expect(page.getByTestId("employee-filtered-count")).toHaveText(
+    "3 matching",
+  )
+
+  query = await captureEmployeeQuery(page, () =>
+    selectOption(page, "employee-department-scope", "Current node only"),
+  )
+  expect(query.get("department_scope")).toBe("current")
+  expect(query.get("cost_center_scope")).toBe("current")
+  await expect(page.getByTestId("employee-filtered-count")).toHaveText(
+    "2 matching",
+  )
+  for (const index of [4, 6]) {
+    await expect(employeeRow(page, `${prefix}-${index}`)).toBeVisible()
+  }
+
+  await page.goto(`/positions?company=${otherAdministrativeCompany.id}`)
+  await expect(page.getByTestId("positions-ready")).toBeVisible()
+  await page.goto(deepLink)
+  await expect(page.getByTestId("employees-ready")).toBeVisible()
+  query = await captureEmployeeQuery(page, async () => {
+    await page.getByTestId("reset-employee-filters").click()
+  })
+  expect(query.get("company_id")).toBeNull()
+  expect(query.get("cost_company_id")).toBeNull()
+  expect(query.get("department_id")).toBeNull()
+  expect(query.get("cost_center_id")).toBeNull()
+  expect(query.get("skip")).toBe("0")
+  expect(query.get("limit")).toBe("10")
+  await expect(page).toHaveURL("/employees")
+  await expect(page.getByTestId("employee-filtered-count")).not.toHaveText(
+    "3 matching",
+  )
+  await expect(page.getByTestId("header-administrative-filter")).toContainText(
+    "All companies",
+  )
+  await expect(page.getByTestId("header-cost-filter")).toContainText(
+    "All companies",
+  )
+  await captureEmployeeQuery(page, async () => {
+    await page.goBack()
+  })
+  await expect(page).toHaveURL(deepLink)
+  await expect(page.getByTestId("employee-filtered-count")).toHaveText(
+    "3 matching",
+  )
+  await captureEmployeeQuery(page, async () => {
+    await page.goForward()
+  })
+  await expect(page).toHaveURL("/employees")
+  await expect(page.getByTestId("header-cost-filter")).toContainText(
+    "All companies",
+  )
+  await page.getByRole("link", { name: "Positions", exact: true }).click()
+  await expect(page).toHaveURL(
+    `/positions?company=${otherAdministrativeCompany.id}`,
+  )
+
+  await page.getByRole("link", { name: "Employees", exact: true }).click()
+  await expect(page).toHaveURL("/employees")
+  await page.getByTestId("language-button").click()
+  await page.getByTestId("language-zh").click()
+  await expect(page.getByTestId("reset-employee-filters")).toHaveText(
+    "重置员工筛选",
+  )
+  await expect(page.getByTestId("employee-filters")).toContainText(
+    "所有条件按 AND 组合",
+  )
 })

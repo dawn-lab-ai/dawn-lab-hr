@@ -2,6 +2,7 @@ import {
   type ColumnDef,
   createPaginatedRowModel,
   flexRender,
+  type PaginationState,
   type RowData,
   rowPaginationFeature,
   tableFeatures,
@@ -46,6 +47,12 @@ interface DataTableProps<TData extends RowData> {
   preservePageOnDataChange?: boolean
   getRowTestId?: (data: TData) => string
   getRowDataAttributes?: (data: TData) => Record<string, string | undefined>
+  serverPagination?: {
+    pageIndex: number
+    pageSize: number
+    totalCount: number
+    onChange: (pagination: PaginationState) => void
+  }
 }
 
 export function DataTable<TData extends RowData>({
@@ -54,21 +61,52 @@ export function DataTable<TData extends RowData>({
   preservePageOnDataChange = false,
   getRowTestId,
   getRowDataAttributes,
+  serverPagination,
 }: DataTableProps<TData>) {
   const { t } = useTranslation()
   const table = useTable({
     features: dataTableFeatures,
     data,
     columns,
-    autoResetPageIndex: !preservePageOnDataChange,
+    autoResetPageIndex: serverPagination ? false : !preservePageOnDataChange,
+    ...(serverPagination
+      ? {
+          manualPagination: true,
+          pageCount: Math.max(
+            1,
+            Math.ceil(serverPagination.totalCount / serverPagination.pageSize),
+          ),
+          rowCount: serverPagination.totalCount,
+          state: {
+            pagination: {
+              pageIndex: serverPagination.pageIndex,
+              pageSize: serverPagination.pageSize,
+            },
+          },
+          onPaginationChange: (updater) => {
+            const current = {
+              pageIndex: serverPagination.pageIndex,
+              pageSize: serverPagination.pageSize,
+            }
+            serverPagination.onChange(
+              typeof updater === "function" ? updater(current) : updater,
+            )
+          },
+        }
+      : {}),
   })
   const pageCount = table.getPageCount()
   const pageIndex = table.state.pagination.pageIndex
   useLayoutEffect(() => {
-    if (pageIndex >= pageCount) {
+    if (!serverPagination && pageIndex >= pageCount) {
       table.setPageIndex(Math.max(0, pageCount - 1))
     }
-  }, [pageCount, pageIndex, table])
+  }, [pageCount, pageIndex, serverPagination, table])
+
+  const totalCount = serverPagination?.totalCount ?? data.length
+  const pageSize = table.state.pagination.pageSize
+  const summaryStart = totalCount === 0 ? 0 : pageIndex * pageSize + 1
+  const summaryEnd = Math.min((pageIndex + 1) * pageSize, totalCount)
 
   return (
     <div className="flex flex-col gap-4">
@@ -119,7 +157,7 @@ export function DataTable<TData extends RowData>({
         </TableBody>
       </Table>
 
-      {table.getPageCount() > 1 && (
+      {(serverPagination || table.getPageCount() > 1) && (
         <div
           className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 border-t bg-muted/20"
           data-testid="table-pagination"
@@ -130,21 +168,14 @@ export function DataTable<TData extends RowData>({
               data-testid="table-entries-summary"
             >
               {t("common.tableSummaryStart", {
-                start:
-                  table.state.pagination.pageIndex *
-                    table.state.pagination.pageSize +
-                  1,
-                end: Math.min(
-                  (table.state.pagination.pageIndex + 1) *
-                    table.state.pagination.pageSize,
-                  data.length,
-                ),
+                start: summaryStart,
+                end: summaryEnd,
               })}
               <span
                 data-testid="table-total-count"
                 className="font-medium text-foreground"
               >
-                {data.length}
+                {totalCount}
               </span>
               {t("common.tableSummaryEnd")}
             </div>
