@@ -363,6 +363,10 @@ def test_terminated_snapshot_keeps_archive_delete_protection(
 
     cases = [
         (
+            f"{settings.API_V1_STR}/administrative/companies/{company['id']}",
+            "ADMIN_ORG_COMPANY_DELETE_PROTECTED",
+        ),
+        (
             f"{settings.API_V1_STR}/administrative/departments/{department['id']}",
             "ADMIN_ORG_DEPARTMENT_DELETE_PROTECTED",
         ),
@@ -381,3 +385,13 @@ def test_terminated_snapshot_keeps_archive_delete_protection(
         )
         assert protected.status_code == 409, protected.text
         assert protected.json()["detail"]["code"] == error_code
+    current_company = client.get(
+        f"{settings.API_V1_STR}/administrative/companies/{company['id']}",
+        headers=normal_user_token_headers,
+    )
+    assert current_company.status_code == 200, current_company.text
+    assert current_company.json() == company
+    current_employee = client.get(
+        f"{EMPLOYEES_URL}{employee['id']}", headers=normal_user_token_headers
+    )
+    assert current_employee.json() == terminated.json()

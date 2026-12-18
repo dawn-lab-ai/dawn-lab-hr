@@ -1,10 +1,9 @@
 import uuid
 
 from fastapi.testclient import TestClient
-from sqlalchemy import text
-from sqlalchemy.engine import Engine
 
 from tests.api.routes.departments.test_departments import create_department
+from tests.api.routes.employees.test_employee_termination import terminate_employee
 from tests.api.routes.employees.test_employees import (
     EMPLOYEES_URL,
     create_administrative_assignment,
@@ -70,9 +69,7 @@ def test_new_supervisor_can_cross_departments_but_cannot_create_a_cycle(
 
 
 def test_missing_foreign_and_terminated_supervisors_are_rejected_without_changes(
-    client: TestClient,
-    normal_user_token_headers: dict[str, str],
-    company_engine: Engine,
+    client: TestClient, normal_user_token_headers: dict[str, str]
 ) -> None:
     assignment = create_administrative_assignment(client, normal_user_token_headers)
     created = onboard_employee(
@@ -93,16 +90,8 @@ def test_missing_foreign_and_terminated_supervisors_are_rejected_without_changes
         assignment,
         code="TERMINATED-REPORT-SUPERVISOR",
     ).json()
-    # Termination is delivered by a later issue. Seed only this unreachable state;
-    # exercise the edit rule entirely through the public API.
-    with company_engine.begin() as connection:
-        connection.execute(
-            text(
-                "UPDATE employee SET status = 'terminated', "
-                "termination_date = hire_date WHERE id = :id"
-            ),
-            {"id": terminated["id"]},
-        )
+    termination = terminate_employee(client, normal_user_token_headers, terminated)
+    assert termination.status_code == 200, termination.text
     employee_url = f"{EMPLOYEES_URL}{created['id']}"
 
     for supervisor_id, status_code, error_code in [

@@ -1,13 +1,12 @@
 import uuid
 
 from fastapi.testclient import TestClient
-from sqlalchemy import text
-from sqlalchemy.engine import Engine
 
 from tests.api.routes.departments.test_departments import (
     DEPARTMENTS_URL,
     create_department,
 )
+from tests.api.routes.employees.test_employee_termination import terminate_employee
 from tests.api.routes.employees.test_employees import (
     EMPLOYEES_URL,
     create_administrative_assignment,
@@ -107,9 +106,7 @@ def test_assign_replace_and_clear_department_manager_across_departments(
 
 
 def test_department_manager_rejects_missing_foreign_and_terminated_employees(
-    client: TestClient,
-    normal_user_token_headers: dict[str, str],
-    company_engine: Engine,
+    client: TestClient, normal_user_token_headers: dict[str, str]
 ) -> None:
     assignment = create_administrative_assignment(client, normal_user_token_headers)
     _, department, _ = assignment
@@ -130,16 +127,8 @@ def test_department_manager_rejects_missing_foreign_and_terminated_employees(
         code="MANAGER-TERMINATED",
         status="active",
     ).json()
-    # Termination has no public command yet. Match the existing supervisor tests
-    # by seeding only this state; every manager behavior below uses public HTTP.
-    with company_engine.begin() as connection:
-        connection.execute(
-            text(
-                "UPDATE employee SET status = 'terminated', "
-                "termination_date = hire_date WHERE id = :id"
-            ),
-            {"id": terminated["id"]},
-        )
+    termination = terminate_employee(client, normal_user_token_headers, terminated)
+    assert termination.status_code == 200, termination.text
     department_url = f"{DEPARTMENTS_URL}{department['id']}"
     before = client.get(department_url, headers=normal_user_token_headers).json()
 

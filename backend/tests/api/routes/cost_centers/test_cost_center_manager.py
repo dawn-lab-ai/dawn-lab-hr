@@ -1,12 +1,11 @@
 from fastapi.testclient import TestClient
-from sqlalchemy import text
-from sqlalchemy.engine import Engine
 
 from tests.api.routes.cost_centers.test_cost_centers import (
     COST_CENTERS_URL,
     create_cost_center,
 )
 from tests.api.routes.departments.test_departments import create_department
+from tests.api.routes.employees.test_employee_termination import terminate_employee
 from tests.api.routes.employees.test_employees import (
     EMPLOYEES_URL,
     create_administrative_assignment,
@@ -107,9 +106,7 @@ def test_assign_replace_and_clear_cost_center_manager_without_assignment_restric
 
 
 def test_cost_center_manager_rejects_foreign_and_terminated_employees(
-    client: TestClient,
-    normal_user_token_headers: dict[str, str],
-    company_engine: Engine,
+    client: TestClient, normal_user_token_headers: dict[str, str]
 ) -> None:
     assignment = create_administrative_assignment(client, normal_user_token_headers)
     company, _, _ = assignment
@@ -134,16 +131,8 @@ def test_cost_center_manager_rejects_foreign_and_terminated_employees(
         assignment,
         code="TERMINATED-COST-MANAGER",
     ).json()
-    # Termination has no public command yet. Match the existing supervisor tests
-    # by seeding only this state; every manager behavior below uses public HTTP.
-    with company_engine.begin() as connection:
-        connection.execute(
-            text(
-                "UPDATE employee SET status = 'terminated', "
-                "termination_date = hire_date WHERE id = :id"
-            ),
-            {"id": terminated["id"]},
-        )
+    termination = terminate_employee(client, normal_user_token_headers, terminated)
+    assert termination.status_code == 200, termination.text
     owner_url = f"{COST_CENTERS_URL}{cost_center['id']}"
     before = client.get(owner_url, headers=normal_user_token_headers).json()
 

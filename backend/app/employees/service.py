@@ -1,4 +1,5 @@
 import uuid
+from collections.abc import Callable
 from datetime import UTC, date, datetime
 from functools import cmp_to_key
 
@@ -436,6 +437,23 @@ def _require_handover_complete(*, session: Session, employee_id: uuid.UUID) -> N
         raise EmployeeHandoverIncomplete
 
 
+def _run_employee_command_with_transient_retries(
+    *, session: Session, operation: Callable[[], Employee]
+) -> Employee:
+    attempts = 0
+    while True:
+        try:
+            return operation()
+        except DBAPIError as error:
+            session.rollback()
+            attempts += 1
+            transient = any(
+                has_sqlstate(error, sqlstate) for sqlstate in {"40001", "40P01"}
+            )
+            if not transient or attempts == 3:
+                raise
+
+
 def _terminate_employee_once(
     *,
     session: Session,
@@ -492,24 +510,15 @@ def terminate_employee(
     employee_id: uuid.UUID,
     command_in: EmployeeTerminateCommand,
 ) -> EmployeePublic:
-    attempts = 0
-    while True:
-        try:
-            employee = _terminate_employee_once(
-                session=session,
-                operator=operator,
-                employee_id=employee_id,
-                command_in=command_in,
-            )
-            break
-        except DBAPIError as error:
-            session.rollback()
-            attempts += 1
-            transient = any(
-                has_sqlstate(error, sqlstate) for sqlstate in {"40001", "40P01"}
-            )
-            if not transient or attempts == 3:
-                raise
+    employee = _run_employee_command_with_transient_retries(
+        session=session,
+        operation=lambda: _terminate_employee_once(
+            session=session,
+            operator=operator,
+            employee_id=employee_id,
+            command_in=command_in,
+        ),
+    )
 
     session.refresh(employee)
     return _employee_public(session=session, operator=operator, employee=employee)
@@ -613,24 +622,15 @@ def transfer_employee(
     employee_id: uuid.UUID,
     command_in: EmployeeTransferCommand,
 ) -> EmployeePublic:
-    attempts = 0
-    while True:
-        try:
-            employee = _transfer_employee_once(
-                session=session,
-                operator=operator,
-                employee_id=employee_id,
-                command_in=command_in,
-            )
-            break
-        except DBAPIError as error:
-            session.rollback()
-            attempts += 1
-            transient = any(
-                has_sqlstate(error, sqlstate) for sqlstate in {"40001", "40P01"}
-            )
-            if not transient or attempts == 3:
-                raise
+    employee = _run_employee_command_with_transient_retries(
+        session=session,
+        operation=lambda: _transfer_employee_once(
+            session=session,
+            operator=operator,
+            employee_id=employee_id,
+            command_in=command_in,
+        ),
+    )
 
     session.refresh(employee)
     return _employee_public(session=session, operator=operator, employee=employee)
