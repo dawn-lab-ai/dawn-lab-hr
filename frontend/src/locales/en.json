@@ -174,7 +174,9 @@
     "EMPLOYEE_SUPERVISOR_CYCLE": "The supervisor assignment would create a reporting cycle.",
     "EMPLOYEE_VERSION_CONFLICT": "This employee has changed. Reload the current employee and try again.",
     "EMPLOYEE_NOT_PROBATION": "Only a probationary employee can be confirmed as active.",
-    "EMPLOYEE_NOT_WORKING": "Only probationary or active employees can use ordinary relationship editing.",
+    "EMPLOYEE_NOT_WORKING": "Only probationary or active employees can change current relationships or transfer between companies.",
+    "EMPLOYEE_HANDOVER_INCOMPLETE": "Complete the handover first: reassign or clear every non-terminated direct report and all department and cost-center manager responsibilities.",
+    "EMPLOYEE_TRANSFER_SAME_COMPANY": "Choose a different target company. Use ordinary editing for changes within the current company.",
     "EMPLOYEE_RESPONSIBILITY_NOT_FOUND": "The manager employee no longer exists. Reload the employee options and try again.",
     "EMPLOYEE_RESPONSIBILITY_CONFLICT": "The manager relationship changed. Reload the current options and try again.",
     "EMPLOYEE_RESPONSIBILITY_COMPANY_MISMATCH": "The manager must belong to the same company as the department or cost center.",
@@ -524,6 +526,16 @@
       "description": "Confirm {{name}} ({{code}}) as active? This preserves the hire date and every current assignment.",
       "submit": "Confirm as Active",
       "toast": "Employee confirmed as active"
+    },
+    "transfer": {
+      "title": "Cross-Company Transfer",
+      "description": "Confirm the complete target administrative assignment and direct supervisor for {{name}} ({{code}}).",
+      "currentCompany": "Current Administrative Company",
+      "targetCompany": "Target Administrative Company",
+      "explicitNoSupervisor": "No supervisor (explicitly vacant)",
+      "preservationHint": "The employee identity, code, probation/active status, hire date, and cost assignment stay unchanged. Complete every direct-report and manager handover before transferring; nothing is handed over automatically.",
+      "submit": "Confirm Cross-Company Transfer",
+      "toast": "Employee transferred successfully"
     },
     "menuLabel": "Actions for {{code}} · {{name}}",
     "form": {

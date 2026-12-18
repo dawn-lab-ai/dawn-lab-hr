@@ -2,7 +2,7 @@ import uuid
 from datetime import UTC, date, datetime
 from functools import cmp_to_key
 
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlmodel import Session, col, select
 
 from app.administrative.authorization import (
@@ -21,12 +21,14 @@ from app.administrative.department_service import (
     get_department_for_assignment,
     get_department_subtree_ids,
 )
+from app.administrative.models import Department
 from app.administrative.service import (
     get_company,
     lock_company_for_command,
     require_active_company_for_assignment,
 )
 from app.core.db import has_integrity_constraint, has_sqlstate
+from app.cost_centers.models import CostCenter
 from app.cost_centers.schemas import CostCenterPublic
 from app.cost_centers.service import (
     get_cost_center,
@@ -44,6 +46,7 @@ from app.employees.schemas import (
     EmployeeQuery,
     EmployeesPublic,
     EmployeeSupervisorPublic,
+    EmployeeTransferCommand,
     EmployeeUpdate,
 )
 from app.models import User
@@ -110,10 +113,22 @@ class EmployeeConstraintConflict(Exception):
     pass
 
 
+class EmployeeHandoverIncomplete(Exception):
+    pass
+
+
+class EmployeeTransferSameCompany(Exception):
+    pass
+
+
 _CODE_CONSTRAINTS = {"employee_code_unique", "employee_code_reservation_pkey"}
 _ADMINISTRATIVE_CONSTRAINTS = {
     "employee_department_company_fk",
     "employee_position_company_fk",
+}
+_HANDOVER_CONSTRAINTS = {
+    "department_manager_company_fk",
+    "cost_center_manager_company_fk",
 }
 
 
@@ -378,6 +393,153 @@ def confirm_employee(
     except Exception:
         session.rollback()
         raise
+    session.refresh(employee)
+    return _employee_public(session=session, operator=operator, employee=employee)
+
+
+def _transfer_employee_once(
+    *,
+    session: Session,
+    operator: User,
+    employee_id: uuid.UUID,
+    command_in: EmployeeTransferCommand,
+) -> Employee:
+    preview = session.get(Employee, employee_id)
+    if preview is None:
+        raise EmployeeNotFound
+    authorize(
+        operator=operator,
+        resource=AdministrativeResource.EMPLOYEE,
+        action=AdministrativeAction.UPDATE,
+        context=AdministrativeContext(company_id=preview.company_id),
+    )
+    authorize(
+        operator=operator,
+        resource=AdministrativeResource.EMPLOYEE,
+        action=AdministrativeAction.UPDATE,
+        context=AdministrativeContext(company_id=command_in.company_id),
+    )
+
+    company_ids = {preview.company_id, command_in.company_id}
+    for company_id in sorted(company_ids, key=lambda value: value.hex):
+        if company_id == command_in.company_id:
+            require_active_company_for_assignment(
+                session=session, company_id=company_id
+            )
+        else:
+            lock_company_for_command(session=session, company_id=company_id)
+
+    employee = _get_employee_for_update(session=session, employee_id=employee_id)
+    if employee.version != command_in.version:
+        raise EmployeeVersionConflict
+    if employee.status not in {EmployeeStatus.PROBATION, EmployeeStatus.ACTIVE}:
+        raise EmployeeNotWorking
+    if employee.company_id == command_in.company_id:
+        raise EmployeeTransferSameCompany
+
+    department = get_department_for_assignment(
+        session=session, department_id=command_in.department_id
+    )
+    position = get_position_for_assignment(
+        session=session, position_id=command_in.position_id
+    )
+    if (
+        department.company_id != command_in.company_id
+        or position.company_id != command_in.company_id
+    ):
+        raise EmployeeAdministrativeCompanyMismatch
+    if not department.is_active:
+        raise EmployeeDepartmentInactive
+    if not position.is_active:
+        raise EmployeePositionInactive
+    if command_in.supervisor_id is not None:
+        _validate_current_supervisor(
+            session=session,
+            supervisor_id=command_in.supervisor_id,
+            company_id=command_in.company_id,
+            employee_id=employee.id,
+        )
+    has_current_direct_reports = (
+        session.exec(
+            select(Employee.id).where(
+                Employee.supervisor_id == employee.id,
+                Employee.status != EmployeeStatus.TERMINATED,
+            )
+        ).first()
+        is not None
+    )
+    has_department_responsibilities = (
+        session.exec(
+            select(Department.id).where(Department.manager_id == employee.id)
+        ).first()
+        is not None
+    )
+    has_cost_center_responsibilities = (
+        session.exec(
+            select(CostCenter.id).where(CostCenter.manager_id == employee.id)
+        ).first()
+        is not None
+    )
+    if (
+        has_current_direct_reports
+        or has_department_responsibilities
+        or has_cost_center_responsibilities
+    ):
+        raise EmployeeHandoverIncomplete
+
+    employee.company_id = command_in.company_id
+    employee.department_id = command_in.department_id
+    employee.position_id = command_in.position_id
+    employee.supervisor_id = command_in.supervisor_id
+    employee.version += 1
+    try:
+        session.add(employee)
+        session.commit()
+    except IntegrityError as error:
+        session.rollback()
+        if has_integrity_constraint(error, _ADMINISTRATIVE_CONSTRAINTS):
+            raise EmployeeAdministrativeCompanyMismatch
+        if has_integrity_constraint(error, _HANDOVER_CONSTRAINTS):
+            raise EmployeeHandoverIncomplete
+        if has_integrity_constraint(error, {"employee_supervisor_not_self_check"}):
+            raise EmployeeSupervisorCycle
+        if any(
+            has_sqlstate(error, sqlstate) for sqlstate in {"23503", "23514", "23001"}
+        ):
+            raise EmployeeConstraintConflict
+        raise
+    except Exception:
+        session.rollback()
+        raise
+    return employee
+
+
+def transfer_employee(
+    *,
+    session: Session,
+    operator: User,
+    employee_id: uuid.UUID,
+    command_in: EmployeeTransferCommand,
+) -> EmployeePublic:
+    attempts = 0
+    while True:
+        try:
+            employee = _transfer_employee_once(
+                session=session,
+                operator=operator,
+                employee_id=employee_id,
+                command_in=command_in,
+            )
+            break
+        except DBAPIError as error:
+            session.rollback()
+            attempts += 1
+            transient = any(
+                has_sqlstate(error, sqlstate) for sqlstate in {"40001", "40P01"}
+            )
+            if not transient or attempts == 3:
+                raise
+
     session.refresh(employee)
     return _employee_public(session=session, operator=operator, employee=employee)
 

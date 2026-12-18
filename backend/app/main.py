@@ -67,6 +67,7 @@ from app.employees.http_errors import (
     employee_constraint_conflict_response,
     employee_cost_center_inactive_response,
     employee_department_inactive_response,
+    employee_handover_incomplete_response,
     employee_hire_date_in_future_response,
     employee_not_found_response,
     employee_not_probation_response,
@@ -80,6 +81,7 @@ from app.employees.http_errors import (
     employee_supervisor_cycle_response,
     employee_supervisor_not_found_response,
     employee_supervisor_not_working_response,
+    employee_transfer_same_company_response,
     employee_version_conflict_response,
 )
 from app.employees.responsibilities import (
@@ -94,6 +96,7 @@ from app.employees.service import (
     EmployeeConstraintConflict,
     EmployeeCostCenterInactive,
     EmployeeDepartmentInactive,
+    EmployeeHandoverIncomplete,
     EmployeeHireDateInFuture,
     EmployeeNotFound,
     EmployeeNotProbation,
@@ -103,6 +106,7 @@ from app.employees.service import (
     EmployeeSupervisorCycle,
     EmployeeSupervisorNotFound,
     EmployeeSupervisorNotWorking,
+    EmployeeTransferSameCompany,
     EmployeeVersionConflict,
 )
 from app.positions.http_errors import (
@@ -190,6 +194,12 @@ app.add_exception_handler(EmployeeCodeConflict, employee_code_conflict_response)
 app.add_exception_handler(EmployeeVersionConflict, employee_version_conflict_response)
 app.add_exception_handler(EmployeeNotProbation, employee_not_probation_response)
 app.add_exception_handler(EmployeeNotWorking, employee_not_working_response)
+app.add_exception_handler(
+    EmployeeHandoverIncomplete, employee_handover_incomplete_response
+)
+app.add_exception_handler(
+    EmployeeTransferSameCompany, employee_transfer_same_company_response
+)
 app.add_exception_handler(
     EmployeeConstraintConflict, employee_constraint_conflict_response
 )

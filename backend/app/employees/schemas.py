@@ -57,6 +57,16 @@ class EmployeeCommand(SQLModel):
     version: int = Field(ge=1)
 
 
+class EmployeeTransferCommand(SQLModel):
+    model_config = SQLModelConfig(extra="forbid")
+
+    company_id: uuid.UUID
+    department_id: uuid.UUID
+    position_id: uuid.UUID
+    supervisor_id: uuid.UUID | None
+    version: int = Field(ge=1)
+
+
 class EmployeeQuery(SQLModel):
     company_id: uuid.UUID | None = None
     cost_company_id: uuid.UUID | None = None

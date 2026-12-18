@@ -11,6 +11,7 @@ from app.employees.schemas import (
     EmployeePublic,
     EmployeeQuery,
     EmployeesPublic,
+    EmployeeTransferCommand,
     EmployeeUpdate,
 )
 
@@ -58,6 +59,21 @@ def confirm_employee(
     command_in: EmployeeCommand,
 ) -> EmployeePublic:
     return service.confirm_employee(
+        session=session,
+        operator=current_user,
+        employee_id=employee_id,
+        command_in=command_in,
+    )
+
+
+@router.post("/{employee_id}/transfer", response_model=EmployeePublic)
+def transfer_employee(
+    employee_id: uuid.UUID,
+    session: SessionDep,
+    current_user: CurrentUser,
+    command_in: EmployeeTransferCommand,
+) -> EmployeePublic:
+    return service.transfer_employee(
         session=session,
         operator=current_user,
         employee_id=employee_id,

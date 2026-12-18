@@ -174,7 +174,9 @@
     "EMPLOYEE_SUPERVISOR_CYCLE": "此直属上级选择会形成循环汇报关系。",
     "EMPLOYEE_VERSION_CONFLICT": "此员工已发生变更，请重新读取当前员工后重试。",
     "EMPLOYEE_NOT_PROBATION": "只有试用期员工可以办理转正。",
-    "EMPLOYEE_NOT_WORKING": "只有试用期或在职员工可以通过普通编辑变更关系。",
+    "EMPLOYEE_NOT_WORKING": "只有试用期或在职员工可以变更当前关系或跨公司调动。",
+    "EMPLOYEE_HANDOVER_INCOMPLETE": "请先完成交接：重新指定或明确清空所有非离职直属下级，以及全部部门负责人和成本中心负责人关系。",
+    "EMPLOYEE_TRANSFER_SAME_COMPANY": "跨公司调动必须选择另一家公司；公司内调整请使用普通编辑。",
     "EMPLOYEE_RESPONSIBILITY_NOT_FOUND": "负责人员工不存在，请刷新员工选项后重试。",
     "EMPLOYEE_RESPONSIBILITY_CONFLICT": "负责人关系已发生变化，请重新读取当前选项后重试。",
     "EMPLOYEE_RESPONSIBILITY_COMPANY_MISMATCH": "负责人必须与部门或成本中心同属一家公司。",
@@ -524,6 +526,16 @@
       "description": "确定将 {{name}}（{{code}}）转为在职吗？入职日期和全部当前归属保持不变。",
       "submit": "确认转正",
       "toast": "员工转正成功"
+    },
+    "transfer": {
+      "title": "跨公司调动",
+      "description": "请一次确认 {{name}}（{{code}}）的完整目标行政归属和直属上级。",
+      "currentCompany": "当前行政公司",
+      "targetCompany": "目标行政公司",
+      "explicitNoSupervisor": "无直属上级（明确空缺）",
+      "preservationHint": "员工内部身份、工号、试用期／在职状态、入职日期和成本归属保持不变。调动前必须完成全部直属下级和负责人交接，系统不会自动交接。",
+      "submit": "确认跨公司调动",
+      "toast": "员工跨公司调动成功"
     },
     "menuLabel": "{{code}} · {{name}} 的操作",
     "form": {

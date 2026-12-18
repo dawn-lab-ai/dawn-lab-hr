@@ -58,6 +58,37 @@ def employee_not_working_response(
     )
 
 
+def employee_handover_incomplete_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_HANDOVER_INCOMPLETE",
+                "message": (
+                    "Employee handover is incomplete; reassign or clear current "
+                    "direct reports and manager responsibilities first"
+                ),
+            }
+        },
+    )
+
+
+def employee_transfer_same_company_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_TRANSFER_SAME_COMPANY",
+                "message": "Cross-company transfer requires a different target company",
+            }
+        },
+    )
+
+
 def employee_administrative_company_mismatch_response(
     _request: Request, _exception: Exception
 ) -> JSONResponse:

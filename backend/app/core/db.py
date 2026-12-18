@@ -1,4 +1,4 @@
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlmodel import Session, create_engine, select
 
 from app import crud
@@ -13,7 +13,7 @@ def has_integrity_constraint(error: IntegrityError, constraint_names: set[str]) 
     return getattr(diagnostics, "constraint_name", None) in constraint_names
 
 
-def has_sqlstate(error: IntegrityError, sqlstate: str) -> bool:
+def has_sqlstate(error: DBAPIError, sqlstate: str) -> bool:
     return getattr(error.orig, "sqlstate", None) == sqlstate
 
 

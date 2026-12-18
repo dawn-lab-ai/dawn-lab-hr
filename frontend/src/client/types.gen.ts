@@ -632,6 +632,32 @@ export type EmployeeSupervisorPublic = {
 };
 
 /**
+ * EmployeeTransferCommand
+ */
+export type EmployeeTransferCommand = {
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Department Id
+     */
+    department_id: string;
+    /**
+     * Position Id
+     */
+    position_id: string;
+    /**
+     * Supervisor Id
+     */
+    supervisor_id: string | null;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
  * EmployeeUpdate
  */
 export type EmployeeUpdate = {
@@ -2637,6 +2663,36 @@ export type employeesConfirmEmployeeResponses = {
 };
 
 export type employeesConfirmEmployeeResponse = employeesConfirmEmployeeResponses[keyof employeesConfirmEmployeeResponses];
+
+export type employeesTransferEmployeeData = {
+    body: EmployeeTransferCommand;
+    path: {
+        /**
+         * Employee Id
+         */
+        employee_id: string;
+    };
+    query?: never;
+    url: '/api/v1/employees/{employee_id}/transfer';
+};
+
+export type employeesTransferEmployeeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type employeesTransferEmployeeError = employeesTransferEmployeeErrors[keyof employeesTransferEmployeeErrors];
+
+export type employeesTransferEmployeeResponses = {
+    /**
+     * Successful Response
+     */
+    200: EmployeePublic;
+};
+
+export type employeesTransferEmployeeResponse = employeesTransferEmployeeResponses[keyof employeesTransferEmployeeResponses];
 
 export type privateCreateUserData = {
     body: PrivateUserCreate;
