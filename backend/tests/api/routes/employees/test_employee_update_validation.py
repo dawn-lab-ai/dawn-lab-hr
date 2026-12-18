@@ -1,12 +1,11 @@
 import uuid
 
 from fastapi.testclient import TestClient
-from sqlalchemy import text
-from sqlalchemy.engine import Engine
 
 from app.core.config import settings
 from tests.api.routes.cost_centers.test_cost_centers import create_cost_center
 from tests.api.routes.departments.test_departments import create_department
+from tests.api.routes.employees.test_employee_termination import terminate_employee
 from tests.api.routes.employees.test_employees import (
     EMPLOYEES_URL,
     create_administrative_assignment,
@@ -238,9 +237,7 @@ def test_new_relationship_targets_must_be_same_company_and_available(
 
 
 def test_terminated_snapshot_relationships_require_a_dedicated_correction_command(
-    client: TestClient,
-    normal_user_token_headers: dict[str, str],
-    company_engine: Engine,
+    client: TestClient, normal_user_token_headers: dict[str, str]
 ) -> None:
     assignment = create_administrative_assignment(client, normal_user_token_headers)
     company, _, _ = assignment
@@ -266,14 +263,7 @@ def test_terminated_snapshot_relationships_require_a_dedicated_correction_comman
         assignment,
         code="TERMINATED-ORDINARY-EDIT",
     ).json()
-    with company_engine.begin() as connection:
-        connection.execute(
-            text(
-                "UPDATE employee SET status = 'terminated', "
-                "termination_date = hire_date WHERE id = :id"
-            ),
-            {"id": created["id"]},
-        )
+    terminated = terminate_employee(client, normal_user_token_headers, created).json()
     employee_url = f"{EMPLOYEES_URL}{created['id']}"
     before = client.get(employee_url, headers=normal_user_token_headers).json()
     assert before["status"] == "terminated"
@@ -287,7 +277,11 @@ def test_terminated_snapshot_relationships_require_a_dedicated_correction_comman
         rejected = client.patch(
             employee_url,
             headers=normal_user_token_headers,
-            json={**changes, "name": "不得随关系部分保存", "version": 1},
+            json={
+                **changes,
+                "name": "不得随关系部分保存",
+                "version": terminated["version"],
+            },
         )
         assert rejected.status_code == 409, rejected.text
         assert rejected.json()["detail"]["code"] == "EMPLOYEE_NOT_WORKING"
@@ -298,12 +292,16 @@ def test_terminated_snapshot_relationships_require_a_dedicated_correction_comman
     profile = client.patch(
         employee_url,
         headers=normal_user_token_headers,
-        json={"name": "仅纠正普通资料", "gender": "female", "version": 1},
+        json={
+            "name": "仅纠正普通资料",
+            "gender": "female",
+            "version": terminated["version"],
+        },
     )
     assert profile.status_code == 200, profile.text
     assert profile.json() == {
         **before,
         "name": "仅纠正普通资料",
         "gender": "female",
-        "version": 2,
+        "version": terminated["version"] + 1,
     }

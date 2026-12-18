@@ -236,6 +236,8 @@ def test_employee_database_code_relationship_and_delete_constraints(
             department_id=ids["department_a"],
             position_id=ids["position_a"],
             code="SHARED",
+            status="terminated",
+            termination_date="2026-01-01",
             supervisor_id=supervisor_id,
             cost_center_id=ids["cost_child_b"],
         )

@@ -81,6 +81,8 @@ from app.employees.http_errors import (
     employee_supervisor_cycle_response,
     employee_supervisor_not_found_response,
     employee_supervisor_not_working_response,
+    employee_termination_date_before_hire_response,
+    employee_termination_date_in_future_response,
     employee_transfer_same_company_response,
     employee_version_conflict_response,
 )
@@ -106,6 +108,8 @@ from app.employees.service import (
     EmployeeSupervisorCycle,
     EmployeeSupervisorNotFound,
     EmployeeSupervisorNotWorking,
+    EmployeeTerminationDateBeforeHire,
+    EmployeeTerminationDateInFuture,
     EmployeeTransferSameCompany,
     EmployeeVersionConflict,
 )
@@ -209,6 +213,14 @@ app.add_exception_handler(
 )
 app.add_exception_handler(
     EmployeeHireDateInFuture, employee_hire_date_in_future_response
+)
+app.add_exception_handler(
+    EmployeeTerminationDateBeforeHire,
+    employee_termination_date_before_hire_response,
+)
+app.add_exception_handler(
+    EmployeeTerminationDateInFuture,
+    employee_termination_date_in_future_response,
 )
 app.add_exception_handler(
     EmployeeDepartmentInactive, employee_department_inactive_response

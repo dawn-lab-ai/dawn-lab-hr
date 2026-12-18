@@ -46,6 +46,7 @@ from app.employees.schemas import (
     EmployeeQuery,
     EmployeesPublic,
     EmployeeSupervisorPublic,
+    EmployeeTerminateCommand,
     EmployeeTransferCommand,
     EmployeeUpdate,
 )
@@ -106,6 +107,14 @@ class EmployeeSupervisorCycle(Exception):
 
 
 class EmployeeHireDateInFuture(Exception):
+    pass
+
+
+class EmployeeTerminationDateBeforeHire(Exception):
+    pass
+
+
+class EmployeeTerminationDateInFuture(Exception):
     pass
 
 
@@ -397,6 +406,115 @@ def confirm_employee(
     return _employee_public(session=session, operator=operator, employee=employee)
 
 
+def _require_handover_complete(*, session: Session, employee_id: uuid.UUID) -> None:
+    has_current_direct_reports = (
+        session.exec(
+            select(Employee.id).where(
+                Employee.supervisor_id == employee_id,
+                Employee.status != EmployeeStatus.TERMINATED,
+            )
+        ).first()
+        is not None
+    )
+    has_department_responsibilities = (
+        session.exec(
+            select(Department.id).where(Department.manager_id == employee_id)
+        ).first()
+        is not None
+    )
+    has_cost_center_responsibilities = (
+        session.exec(
+            select(CostCenter.id).where(CostCenter.manager_id == employee_id)
+        ).first()
+        is not None
+    )
+    if (
+        has_current_direct_reports
+        or has_department_responsibilities
+        or has_cost_center_responsibilities
+    ):
+        raise EmployeeHandoverIncomplete
+
+
+def _terminate_employee_once(
+    *,
+    session: Session,
+    operator: User,
+    employee_id: uuid.UUID,
+    command_in: EmployeeTerminateCommand,
+) -> Employee:
+    preview = session.get(Employee, employee_id)
+    if preview is None:
+        raise EmployeeNotFound
+    authorize(
+        operator=operator,
+        resource=AdministrativeResource.EMPLOYEE,
+        action=AdministrativeAction.UPDATE,
+        context=AdministrativeContext(company_id=preview.company_id),
+    )
+    lock_company_for_command(session=session, company_id=preview.company_id)
+    employee = _get_employee_for_update(session=session, employee_id=employee_id)
+    if employee.version != command_in.version:
+        raise EmployeeVersionConflict
+    if employee.status not in {EmployeeStatus.PROBATION, EmployeeStatus.ACTIVE}:
+        raise EmployeeNotWorking
+    if command_in.termination_date < employee.hire_date:
+        raise EmployeeTerminationDateBeforeHire
+    if command_in.termination_date > _current_date():
+        raise EmployeeTerminationDateInFuture
+    _require_handover_complete(session=session, employee_id=employee.id)
+
+    employee.status = EmployeeStatus.TERMINATED
+    employee.termination_date = command_in.termination_date
+    employee.version += 1
+    try:
+        session.add(employee)
+        session.commit()
+    except IntegrityError as error:
+        session.rollback()
+        if has_integrity_constraint(error, _HANDOVER_CONSTRAINTS):
+            raise EmployeeHandoverIncomplete
+        if any(
+            has_sqlstate(error, sqlstate) for sqlstate in {"23503", "23514", "23001"}
+        ):
+            raise EmployeeConstraintConflict
+        raise
+    except Exception:
+        session.rollback()
+        raise
+    return employee
+
+
+def terminate_employee(
+    *,
+    session: Session,
+    operator: User,
+    employee_id: uuid.UUID,
+    command_in: EmployeeTerminateCommand,
+) -> EmployeePublic:
+    attempts = 0
+    while True:
+        try:
+            employee = _terminate_employee_once(
+                session=session,
+                operator=operator,
+                employee_id=employee_id,
+                command_in=command_in,
+            )
+            break
+        except DBAPIError as error:
+            session.rollback()
+            attempts += 1
+            transient = any(
+                has_sqlstate(error, sqlstate) for sqlstate in {"40001", "40P01"}
+            )
+            if not transient or attempts == 3:
+                raise
+
+    session.refresh(employee)
+    return _employee_public(session=session, operator=operator, employee=employee)
+
+
 def _transfer_employee_once(
     *,
     session: Session,
@@ -459,33 +577,7 @@ def _transfer_employee_once(
             company_id=command_in.company_id,
             employee_id=employee.id,
         )
-    has_current_direct_reports = (
-        session.exec(
-            select(Employee.id).where(
-                Employee.supervisor_id == employee.id,
-                Employee.status != EmployeeStatus.TERMINATED,
-            )
-        ).first()
-        is not None
-    )
-    has_department_responsibilities = (
-        session.exec(
-            select(Department.id).where(Department.manager_id == employee.id)
-        ).first()
-        is not None
-    )
-    has_cost_center_responsibilities = (
-        session.exec(
-            select(CostCenter.id).where(CostCenter.manager_id == employee.id)
-        ).first()
-        is not None
-    )
-    if (
-        has_current_direct_reports
-        or has_department_responsibilities
-        or has_cost_center_responsibilities
-    ):
-        raise EmployeeHandoverIncomplete
+    _require_handover_complete(session=session, employee_id=employee.id)
 
     employee.company_id = command_in.company_id
     employee.department_id = command_in.department_id

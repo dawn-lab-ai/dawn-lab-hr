@@ -67,6 +67,13 @@ class EmployeeTransferCommand(SQLModel):
     version: int = Field(ge=1)
 
 
+class EmployeeTerminateCommand(SQLModel):
+    model_config = SQLModelConfig(extra="forbid")
+
+    termination_date: date
+    version: int = Field(ge=1)
+
+
 class EmployeeQuery(SQLModel):
     company_id: uuid.UUID | None = None
     cost_company_id: uuid.UUID | None = None

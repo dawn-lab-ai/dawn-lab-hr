@@ -100,6 +100,79 @@ function uniqueById<T extends { id: string }>(items: T[]) {
   return [...new Map(items.map((item) => [item.id, item])).values()]
 }
 
+function FrozenAssignment({
+  label,
+  value,
+  testId,
+}: {
+  label: string
+  value: string
+  testId: string
+}) {
+  return (
+    <div className="space-y-2">
+      <span className="text-sm font-medium">{label}</span>
+      <p
+        className="rounded-md border bg-muted/50 px-3 py-2 text-sm"
+        data-testid={testId}
+      >
+        {value}
+      </p>
+    </div>
+  )
+}
+
+function FrozenAssignments({
+  employee,
+  costCompany,
+}: {
+  employee: EmployeePublic
+  costCompany: { code: string; name: string } | undefined
+}) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <FrozenAssignment
+        label={t("employees.form.departmentLabel")}
+        value={`${employee.department.code} · ${employee.department.name}`}
+        testId="edit-employee-frozen-department"
+      />
+      <FrozenAssignment
+        label={t("employees.form.positionLabel")}
+        value={`${employee.position.code} · ${employee.position.name}`}
+        testId="edit-employee-frozen-position"
+      />
+      <FrozenAssignment
+        label={t("employees.form.supervisorLabel")}
+        value={
+          employee.supervisor
+            ? `${employee.supervisor.code} · ${employee.supervisor.name}`
+            : t("employees.form.noSupervisor")
+        }
+        testId="edit-employee-frozen-supervisor"
+      />
+      <FrozenAssignment
+        label={t("employees.form.costCompanyLabel")}
+        value={
+          costCompany
+            ? `${costCompany.code} · ${costCompany.name}`
+            : (employee.cost_center?.company_id ?? t("employees.unassigned"))
+        }
+        testId="edit-employee-frozen-cost-company"
+      />
+      <FrozenAssignment
+        label={t("employees.form.costCenterLabel")}
+        value={
+          employee.cost_center
+            ? formatCostCenterPath(employee.cost_center.path)
+            : t("employees.unassigned")
+        }
+        testId="edit-employee-frozen-cost-center"
+      />
+    </>
+  )
+}
+
 interface EditEmployeeProps {
   employee: EmployeePublic
   onClose: () => void
@@ -163,21 +236,23 @@ export default function EditEmployee({ employee, onClose }: EditEmployeeProps) {
       const gender =
         data.gender === "male" || data.gender === "female" ? data.gender : null
       if (gender !== snapshot.gender) body.gender = gender
-      if (data.departmentId !== snapshot.department.id) {
-        body.department_id = data.departmentId
-      }
-      if (data.positionId !== snapshot.position.id) {
-        body.position_id = data.positionId
-      }
-      const supervisorId =
-        data.supervisorId === NO_SUPERVISOR ? null : data.supervisorId
-      if (supervisorId !== (snapshot.supervisor?.id ?? null)) {
-        body.supervisor_id = supervisorId
-      }
-      const costCenterId =
-        data.costCenterId === UNASSIGNED ? null : data.costCenterId
-      if (costCenterId !== (snapshot.cost_center?.id ?? null)) {
-        body.cost_center_id = costCenterId
+      if (snapshot.status !== "terminated") {
+        if (data.departmentId !== snapshot.department.id) {
+          body.department_id = data.departmentId
+        }
+        if (data.positionId !== snapshot.position.id) {
+          body.position_id = data.positionId
+        }
+        const supervisorId =
+          data.supervisorId === NO_SUPERVISOR ? null : data.supervisorId
+        if (supervisorId !== (snapshot.supervisor?.id ?? null)) {
+          body.supervisor_id = supervisorId
+        }
+        const costCenterId =
+          data.costCenterId === UNASSIGNED ? null : data.costCenterId
+        if (costCenterId !== (snapshot.cost_center?.id ?? null)) {
+          body.cost_center_id = costCenterId
+        }
       }
       return EmployeesService.updateEmployee({
         path: { employee_id: snapshot.id },
@@ -336,6 +411,14 @@ export default function EditEmployee({ employee, onClose }: EditEmployeeProps) {
             </div>
           </div>
         </div>
+        {snapshot.status === "terminated" && (
+          <p
+            className="mt-3 text-sm font-medium"
+            data-testid="edit-employee-frozen-snapshot"
+          >
+            {t("employees.detail.snapshotLabel")}
+          </p>
+        )}
         <Form {...form}>
           <form onSubmit={form.handleSubmit((data) => mutation.mutate(data))}>
             <div className="grid gap-4 py-4 md:grid-cols-2">
@@ -375,119 +458,134 @@ export default function EditEmployee({ employee, onClose }: EditEmployeeProps) {
                   { value: "female", label: t("employees.gender.female") },
                 ]}
               />
-              <EmployeeFormSelect
-                control={form.control}
-                name="departmentId"
-                required
-                disabled={departmentsQuery.isPending}
-                label={t("employees.form.departmentLabel")}
-                placeholder={t("employees.form.departmentPlaceholder")}
-                testId="edit-employee-department"
-                options={departments.map((department) => ({
-                  value: department.id,
-                  label: `${department.code} · ${department.name}${
-                    department.is_active
-                      ? ""
-                      : ` (${t("administrative.inactive")})`
-                  }`,
-                }))}
-              />
-              <EmployeeFormSelect
-                control={form.control}
-                name="positionId"
-                required
-                disabled={positionsQuery.isPending}
-                label={t("employees.form.positionLabel")}
-                placeholder={t("employees.form.positionPlaceholder")}
-                testId="edit-employee-position"
-                options={positions.map((position) => ({
-                  value: position.id,
-                  label: `${position.code} · ${position.name}${
-                    position.is_active
-                      ? ""
-                      : ` (${t("administrative.inactive")})`
-                  }`,
-                }))}
-              />
-              <EmployeeFormSelect
-                control={form.control}
-                name="supervisorId"
-                disabled={employeesQuery.isPending}
-                label={t("employees.form.supervisorLabel")}
-                placeholder={t("employees.form.supervisorPlaceholder")}
-                testId="edit-employee-supervisor"
-                options={[
-                  {
-                    value: NO_SUPERVISOR,
-                    label: t("employees.form.noSupervisor"),
-                  },
-                  ...supervisors.map((supervisor) => ({
-                    value: supervisor.id,
-                    label: `${supervisor.code} · ${supervisor.name}${
-                      supervisor.status === "terminated"
-                        ? ` (${t("employees.status.terminated")})`
-                        : ""
-                    }`,
-                  })),
-                ]}
-              />
-              <div className="space-y-2">
-                <label
-                  className="text-sm font-medium"
-                  htmlFor="edit-cost-company"
-                >
-                  {t("employees.form.costCompanyLabel")}
-                </label>
-                <Select
-                  value={costCompanyId}
-                  onValueChange={(value) => {
-                    setCostCompanyId(value)
-                    form.setValue("costCenterId", UNASSIGNED)
-                  }}
-                >
-                  <SelectTrigger
-                    id="edit-cost-company"
-                    className="w-full"
-                    aria-label={t("employees.form.costCompanyLabel")}
-                    data-testid="edit-employee-cost-company"
-                  >
-                    <SelectValue
-                      placeholder={t("employees.form.costCompanyPlaceholder")}
-                    />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {companies
-                      .filter(
-                        (company) =>
-                          company.is_active ||
-                          company.id === snapshot.cost_center?.company_id,
-                      )
-                      .map((company) => (
-                        <SelectItem key={company.id} value={company.id}>
-                          {company.code} · {company.name}
-                          {company.is_active
-                            ? ""
-                            : ` (${t("administrative.inactive")})`}
-                        </SelectItem>
-                      ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <EmployeeFormSelect
-                control={form.control}
-                name="costCenterId"
-                disabled={!costCompanyId || costCentersQuery.isPending}
-                label={t("employees.form.costCenterLabel")}
-                placeholder={t("employees.form.costCenterPlaceholder")}
-                testId="edit-employee-cost-center"
-                options={[
-                  { value: UNASSIGNED, label: t("employees.unassigned") },
-                  ...costCenterOptions,
-                ]}
-              />
+              {snapshot.status === "terminated" ? (
+                <FrozenAssignments
+                  employee={snapshot}
+                  costCompany={selectedCostCompany}
+                />
+              ) : (
+                <>
+                  <EmployeeFormSelect
+                    control={form.control}
+                    name="departmentId"
+                    required
+                    disabled={departmentsQuery.isPending}
+                    label={t("employees.form.departmentLabel")}
+                    placeholder={t("employees.form.departmentPlaceholder")}
+                    testId="edit-employee-department"
+                    options={departments.map((department) => ({
+                      value: department.id,
+                      label: `${department.code} · ${department.name}${
+                        department.is_active
+                          ? ""
+                          : ` (${t("administrative.inactive")})`
+                      }`,
+                    }))}
+                  />
+                  <EmployeeFormSelect
+                    control={form.control}
+                    name="positionId"
+                    required
+                    disabled={positionsQuery.isPending}
+                    label={t("employees.form.positionLabel")}
+                    placeholder={t("employees.form.positionPlaceholder")}
+                    testId="edit-employee-position"
+                    options={positions.map((position) => ({
+                      value: position.id,
+                      label: `${position.code} · ${position.name}${
+                        position.is_active
+                          ? ""
+                          : ` (${t("administrative.inactive")})`
+                      }`,
+                    }))}
+                  />
+                  <EmployeeFormSelect
+                    control={form.control}
+                    name="supervisorId"
+                    disabled={employeesQuery.isPending}
+                    label={t("employees.form.supervisorLabel")}
+                    placeholder={t("employees.form.supervisorPlaceholder")}
+                    testId="edit-employee-supervisor"
+                    options={[
+                      {
+                        value: NO_SUPERVISOR,
+                        label: t("employees.form.noSupervisor"),
+                      },
+                      ...supervisors.map((supervisor) => ({
+                        value: supervisor.id,
+                        label: `${supervisor.code} · ${supervisor.name}${
+                          supervisor.status === "terminated"
+                            ? ` (${t("employees.status.terminated")})`
+                            : ""
+                        }`,
+                      })),
+                    ]}
+                  />
+                  <div className="space-y-2">
+                    <label
+                      className="text-sm font-medium"
+                      htmlFor="edit-cost-company"
+                    >
+                      {t("employees.form.costCompanyLabel")}
+                    </label>
+                    <Select
+                      value={costCompanyId}
+                      onValueChange={(value) => {
+                        setCostCompanyId(value)
+                        form.setValue("costCenterId", UNASSIGNED)
+                      }}
+                    >
+                      <SelectTrigger
+                        id="edit-cost-company"
+                        className="w-full"
+                        aria-label={t("employees.form.costCompanyLabel")}
+                        data-testid="edit-employee-cost-company"
+                      >
+                        <SelectValue
+                          placeholder={t(
+                            "employees.form.costCompanyPlaceholder",
+                          )}
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {companies
+                          .filter(
+                            (company) =>
+                              company.is_active ||
+                              company.id === snapshot.cost_center?.company_id,
+                          )
+                          .map((company) => (
+                            <SelectItem key={company.id} value={company.id}>
+                              {company.code} · {company.name}
+                              {company.is_active
+                                ? ""
+                                : ` (${t("administrative.inactive")})`}
+                            </SelectItem>
+                          ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <EmployeeFormSelect
+                    control={form.control}
+                    name="costCenterId"
+                    disabled={!costCompanyId || costCentersQuery.isPending}
+                    label={t("employees.form.costCenterLabel")}
+                    placeholder={t("employees.form.costCenterPlaceholder")}
+                    testId="edit-employee-cost-center"
+                    options={[
+                      { value: UNASSIGNED, label: t("employees.unassigned") },
+                      ...costCenterOptions,
+                    ]}
+                  />
+                </>
+              )}
             </div>
             <p className="text-sm text-muted-foreground">
-              {t("employees.edit.inactiveHint")}
+              {t(
+                snapshot.status === "terminated"
+                  ? "employees.edit.frozenHint"
+                  : "employees.edit.inactiveHint",
+              )}
             </p>
             <DialogFooter className="mt-4">
               <DialogClose asChild>

@@ -168,13 +168,15 @@
     "EMPLOYEE_POSITION_INACTIVE": "An inactive position cannot accept a new employee assignment.",
     "EMPLOYEE_COST_CENTER_INACTIVE": "An inactive cost center cannot accept a new cost assignment.",
     "EMPLOYEE_HIRE_DATE_IN_FUTURE": "Hire date cannot be later than the actual processing date.",
+    "EMPLOYEE_TERMINATION_DATE_BEFORE_HIRE": "Termination date cannot be earlier than the current hire date.",
+    "EMPLOYEE_TERMINATION_DATE_IN_FUTURE": "Termination date cannot be later than the actual processing date.",
     "EMPLOYEE_SUPERVISOR_NOT_FOUND": "Supervisor not found. Reload the employee options and try again.",
     "EMPLOYEE_SUPERVISOR_COMPANY_MISMATCH": "The supervisor must belong to the employee's administrative company.",
     "EMPLOYEE_SUPERVISOR_NOT_WORKING": "The supervisor must be a probationary or active employee.",
     "EMPLOYEE_SUPERVISOR_CYCLE": "The supervisor assignment would create a reporting cycle.",
     "EMPLOYEE_VERSION_CONFLICT": "This employee has changed. Reload the current employee and try again.",
     "EMPLOYEE_NOT_PROBATION": "Only a probationary employee can be confirmed as active.",
-    "EMPLOYEE_NOT_WORKING": "Only probationary or active employees can change current relationships or transfer between companies.",
+    "EMPLOYEE_NOT_WORKING": "Only probationary or active employees can change current relationships, transfer, or terminate. Terminated snapshot relationships require dedicated correction.",
     "EMPLOYEE_HANDOVER_INCOMPLETE": "Complete the handover first: reassign or clear every non-terminated direct report and all department and cost-center manager responsibilities.",
     "EMPLOYEE_TRANSFER_SAME_COMPANY": "Choose a different target company. Use ordinary editing for changes within the current company.",
     "EMPLOYEE_RESPONSIBILITY_NOT_FOUND": "The manager employee no longer exists. Reload the employee options and try again.",
@@ -519,7 +521,8 @@
       "description": "Maintain ordinary profile details and independent current assignments without changing company or employee status.",
       "save": "Save Changes",
       "toast": "Employee updated successfully",
-      "inactiveHint": "An inactive current assignment remains visible so it can be preserved. New assignments must be active."
+      "inactiveHint": "An inactive current assignment remains visible so it can be preserved. New assignments must be active.",
+      "frozenHint": "The frozen termination snapshot is read-only here. Ordinary editing can only correct the employee name and gender."
     },
     "confirm": {
       "title": "Confirm Employee as Active",
@@ -536,6 +539,15 @@
       "preservationHint": "The employee identity, code, probation/active status, hire date, and cost assignment stay unchanged. Complete every direct-report and manager handover before transferring; nothing is handed over automatically.",
       "submit": "Confirm Cross-Company Transfer",
       "toast": "Employee transferred successfully"
+    },
+    "terminate": {
+      "title": "Terminate Employee",
+      "description": "Confirm termination for {{name}} ({{code}}). This ends the current employment and freezes the last assignments.",
+      "dateLabel": "Termination Date",
+      "dateRequired": "Termination date is required",
+      "hint": "The hire date, administrative company, department, position, direct supervisor, and cost assignment (including Unassigned) are preserved as a frozen snapshot. Complete every direct-report and manager handover first; nothing is cleared automatically.",
+      "submit": "Confirm Termination",
+      "toast": "Employee terminated successfully"
     },
     "menuLabel": "Actions for {{code}} · {{name}}",
     "form": {
@@ -630,6 +642,8 @@
       "identityLabel": "Internal Identity",
       "terminationDate": "Termination Date",
       "notTerminated": "Not terminated",
+      "snapshotLabel": "Frozen Termination Snapshot",
+      "snapshotDescription": "The following assignments are frozen at termination and cannot be changed through ordinary editing.",
       "versionLabel": "Current Version"
     }
   },

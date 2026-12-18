@@ -32,6 +32,10 @@ def test_unauthenticated_requests_cannot_read_or_onboard_employees(
         ),
         client.post(f"{EMPLOYEES_URL}{uuid.uuid7()}/confirm", json={"version": 1}),
         client.post(
+            f"{EMPLOYEES_URL}{uuid.uuid7()}/terminate",
+            json={"termination_date": "2026-01-01", "version": 1},
+        ),
+        client.post(
             f"{EMPLOYEES_URL}{uuid.uuid7()}/transfer",
             json={
                 "company_id": str(uuid.uuid7()),

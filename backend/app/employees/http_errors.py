@@ -215,6 +215,34 @@ def employee_hire_date_in_future_response(
     )
 
 
+def employee_termination_date_before_hire_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_TERMINATION_DATE_BEFORE_HIRE",
+                "message": "Termination date cannot be earlier than the hire date",
+            }
+        },
+    )
+
+
+def employee_termination_date_in_future_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_TERMINATION_DATE_IN_FUTURE",
+                "message": "Termination date cannot be later than the processing date",
+            }
+        },
+    )
+
+
 def employee_constraint_conflict_response(
     _request: Request, _exception: Exception
 ) -> JSONResponse:

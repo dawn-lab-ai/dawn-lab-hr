@@ -98,9 +98,22 @@ export default function EmployeeDetail({
           <dt className="text-muted-foreground">
             {t("employees.detail.terminationDate")}
           </dt>
-          <dd>
+          <dd data-testid="employee-detail-termination-date">
             {current.termination_date ?? t("employees.detail.notTerminated")}
           </dd>
+          {current.status === "terminated" && (
+            <>
+              <dt className="text-muted-foreground">
+                {t("employees.detail.snapshotLabel")}
+              </dt>
+              <dd
+                className="text-muted-foreground"
+                data-testid="employee-termination-snapshot"
+              >
+                {t("employees.detail.snapshotDescription")}
+              </dd>
+            </>
+          )}
           <dt className="text-muted-foreground">
             {t("employees.form.companyLabel")}
           </dt>

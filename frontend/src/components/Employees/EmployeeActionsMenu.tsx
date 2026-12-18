@@ -12,6 +12,7 @@ import {
 
 import ConfirmEmployee from "./ConfirmEmployee"
 import EditEmployee from "./EditEmployee"
+import TerminateEmployee from "./TerminateEmployee"
 import TransferEmployee from "./TransferEmployee"
 
 export default function EmployeeActionsMenu({
@@ -42,6 +43,7 @@ export default function EmployeeActionsMenu({
         <EditEmployee employee={employee} onClose={close} />
         <ConfirmEmployee employee={employee} onClose={close} />
         <TransferEmployee employee={employee} onClose={close} />
+        <TerminateEmployee employee={employee} onClose={close} />
       </DropdownMenuContent>
     </DropdownMenu>
   )

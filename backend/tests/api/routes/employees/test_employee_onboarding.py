@@ -2,12 +2,11 @@ import uuid
 from datetime import UTC, datetime, timedelta
 
 from fastapi.testclient import TestClient
-from sqlalchemy import text
-from sqlalchemy.engine import Engine
 
 from app.core.config import settings
 from tests.api.routes.cost_centers.test_cost_centers import create_cost_center
 from tests.api.routes.departments.test_departments import create_department
+from tests.api.routes.employees.test_employee_termination import terminate_employee
 from tests.api.routes.employees.test_employees import (
     create_administrative_assignment,
     onboard_employee,
@@ -279,9 +278,7 @@ def test_future_hire_date_is_a_conflict_and_does_not_reserve_code(
 
 
 def test_terminated_supervisor_cannot_accept_a_current_report(
-    client: TestClient,
-    normal_user_token_headers: dict[str, str],
-    company_engine: Engine,
+    client: TestClient, normal_user_token_headers: dict[str, str]
 ) -> None:
     assignment = create_administrative_assignment(client, normal_user_token_headers)
     supervisor = onboard_employee(
@@ -290,16 +287,8 @@ def test_terminated_supervisor_cannot_accept_a_current_report(
         assignment,
         code="TERMINATED-SUPERVISOR",
     ).json()
-    # Termination arrives in #30. Seed this otherwise unreachable legacy state
-    # structurally, then exercise the #25 rule only through the public HTTP seam.
-    with company_engine.begin() as connection:
-        connection.execute(
-            text(
-                "UPDATE employee SET status = 'terminated', "
-                "termination_date = hire_date WHERE id = :id"
-            ),
-            {"id": supervisor["id"]},
-        )
+    terminated = terminate_employee(client, normal_user_token_headers, supervisor)
+    assert terminated.status_code == 200, terminated.text
 
     rejected = onboard_employee(
         client,

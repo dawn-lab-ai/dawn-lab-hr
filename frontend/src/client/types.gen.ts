@@ -632,6 +632,20 @@ export type EmployeeSupervisorPublic = {
 };
 
 /**
+ * EmployeeTerminateCommand
+ */
+export type EmployeeTerminateCommand = {
+    /**
+     * Termination Date
+     */
+    termination_date: string;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
  * EmployeeTransferCommand
  */
 export type EmployeeTransferCommand = {
@@ -2663,6 +2677,36 @@ export type employeesConfirmEmployeeResponses = {
 };
 
 export type employeesConfirmEmployeeResponse = employeesConfirmEmployeeResponses[keyof employeesConfirmEmployeeResponses];
+
+export type employeesTerminateEmployeeData = {
+    body: EmployeeTerminateCommand;
+    path: {
+        /**
+         * Employee Id
+         */
+        employee_id: string;
+    };
+    query?: never;
+    url: '/api/v1/employees/{employee_id}/terminate';
+};
+
+export type employeesTerminateEmployeeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type employeesTerminateEmployeeError = employeesTerminateEmployeeErrors[keyof employeesTerminateEmployeeErrors];
+
+export type employeesTerminateEmployeeResponses = {
+    /**
+     * Successful Response
+     */
+    200: EmployeePublic;
+};
+
+export type employeesTerminateEmployeeResponse = employeesTerminateEmployeeResponses[keyof employeesTerminateEmployeeResponses];
 
 export type employeesTransferEmployeeData = {
     body: EmployeeTransferCommand;

@@ -168,13 +168,15 @@
     "EMPLOYEE_POSITION_INACTIVE": "已停用的职位不能承接新的员工行政归属。",
     "EMPLOYEE_COST_CENTER_INACTIVE": "已停用的成本中心不能承接新的成本归属。",
     "EMPLOYEE_HIRE_DATE_IN_FUTURE": "入职日期不得晚于实际办理日期。",
+    "EMPLOYEE_TERMINATION_DATE_BEFORE_HIRE": "离职日期不得早于本段入职日期。",
+    "EMPLOYEE_TERMINATION_DATE_IN_FUTURE": "离职日期不得晚于实际办理日期。",
     "EMPLOYEE_SUPERVISOR_NOT_FOUND": "直属上级不存在，请刷新员工选项后重试。",
     "EMPLOYEE_SUPERVISOR_COMPANY_MISMATCH": "直属上级必须与员工同属一家行政公司。",
     "EMPLOYEE_SUPERVISOR_NOT_WORKING": "直属上级必须处于试用期或在职状态。",
     "EMPLOYEE_SUPERVISOR_CYCLE": "此直属上级选择会形成循环汇报关系。",
     "EMPLOYEE_VERSION_CONFLICT": "此员工已发生变更，请重新读取当前员工后重试。",
     "EMPLOYEE_NOT_PROBATION": "只有试用期员工可以办理转正。",
-    "EMPLOYEE_NOT_WORKING": "只有试用期或在职员工可以变更当前关系或跨公司调动。",
+    "EMPLOYEE_NOT_WORKING": "只有试用期或在职员工可以变更当前关系、跨公司调动或办理离职；离职快照关系只能通过专用纠错命令修改。",
     "EMPLOYEE_HANDOVER_INCOMPLETE": "请先完成交接：重新指定或明确清空所有非离职直属下级，以及全部部门负责人和成本中心负责人关系。",
     "EMPLOYEE_TRANSFER_SAME_COMPANY": "跨公司调动必须选择另一家公司；公司内调整请使用普通编辑。",
     "EMPLOYEE_RESPONSIBILITY_NOT_FOUND": "负责人员工不存在，请刷新员工选项后重试。",
@@ -519,7 +521,8 @@
       "description": "维护普通资料和独立的当前归属，不更改公司或员工状态。",
       "save": "保存修改",
       "toast": "员工资料已更新",
-      "inactiveHint": "既有停用归属保持可见，可原样保留；新归属必须当前可用。"
+      "inactiveHint": "既有停用归属保持可见，可原样保留；新归属必须当前可用。",
+      "frozenHint": "离职快照中的归属在此处只读；普通编辑仅可纠正员工姓名和性别。"
     },
     "confirm": {
       "title": "员工转正",
@@ -536,6 +539,15 @@
       "preservationHint": "员工内部身份、工号、试用期／在职状态、入职日期和成本归属保持不变。调动前必须完成全部直属下级和负责人交接，系统不会自动交接。",
       "submit": "确认跨公司调动",
       "toast": "员工跨公司调动成功"
+    },
+    "terminate": {
+      "title": "员工离职",
+      "description": "确定为 {{name}}（{{code}}）办理离职吗？此操作将结束当前任职并冻结最后归属。",
+      "dateLabel": "离职日期",
+      "dateRequired": "请选择离职日期",
+      "hint": "入职日期、行政公司、部门、职位、直属上级和成本归属（包括“未分配”）将保留为冻结快照。请先完成全部直属下级和负责人交接，系统不会自动清空任何关系。",
+      "submit": "确认离职",
+      "toast": "员工离职办理成功"
     },
     "menuLabel": "{{code}} · {{name}} 的操作",
     "form": {
@@ -630,6 +642,8 @@
       "identityLabel": "内部身份",
       "terminationDate": "离职日期",
       "notTerminated": "未离职",
+      "snapshotLabel": "冻结离职快照",
+      "snapshotDescription": "以下归属在离职时冻结，不能通过普通编辑修改。",
       "versionLabel": "当前版本"
     }
   },

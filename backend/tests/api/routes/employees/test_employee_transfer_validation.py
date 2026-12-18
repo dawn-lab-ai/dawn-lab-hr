@@ -1,10 +1,9 @@
 import uuid
 
 from fastapi.testclient import TestClient
-from sqlalchemy import text
-from sqlalchemy.engine import Engine
 
 from tests.api.routes.departments.test_departments import DEPARTMENTS_URL
+from tests.api.routes.employees.test_employee_termination import terminate_employee
 from tests.api.routes.employees.test_employee_transfer import transfer_employee
 from tests.api.routes.employees.test_employees import (
     EMPLOYEES_URL,
@@ -12,22 +11,6 @@ from tests.api.routes.employees.test_employees import (
     onboard_employee,
 )
 from tests.api.routes.positions.test_positions import COMPANIES_URL, POSITIONS_URL
-
-
-def terminate_employee_for_fixture(*, company_engine: Engine, employee_id: str) -> None:
-    """Seed termination until issue #30 exposes its public lifecycle command.
-
-    Only this otherwise unreachable fixture state uses SQL. Transfer behavior and
-    every assertion below stay on the public HTTP API with real PostgreSQL.
-    """
-    with company_engine.begin() as connection:
-        connection.execute(
-            text(
-                "UPDATE employee SET status = 'terminated', "
-                "termination_date = hire_date WHERE id = :id"
-            ),
-            {"id": employee_id},
-        )
 
 
 def test_transfer_command_requires_explicit_targets_and_forbids_other_changes(
@@ -165,9 +148,7 @@ def test_transfer_rejects_inactive_target_company_department_and_position(
 
 
 def test_transfer_rejects_mismatched_or_ineligible_supervisors_without_changes(
-    client: TestClient,
-    normal_user_token_headers: dict[str, str],
-    company_engine: Engine,
+    client: TestClient, normal_user_token_headers: dict[str, str]
 ) -> None:
     source = create_administrative_assignment(
         client, normal_user_token_headers, company_code="TRANSFER-QUALIFY-SOURCE"
@@ -195,9 +176,10 @@ def test_transfer_rejects_mismatched_or_ineligible_supervisors_without_changes(
         code="TRANSFER-TERMINATED-SUPERVISOR",
         status="active",
     ).json()
-    terminate_employee_for_fixture(
-        company_engine=company_engine, employee_id=str(terminated_supervisor["id"])
+    terminated = terminate_employee(
+        client, normal_user_token_headers, terminated_supervisor
     )
+    assert terminated.status_code == 200, terminated.text
     employee_url = f"{EMPLOYEES_URL}{employee['id']}"
     before = client.get(employee_url, headers=normal_user_token_headers).json()
 
@@ -233,9 +215,7 @@ def test_transfer_rejects_mismatched_or_ineligible_supervisors_without_changes(
 
 
 def test_terminated_employee_cannot_transfer_but_terminated_snapshot_does_not_block(
-    client: TestClient,
-    normal_user_token_headers: dict[str, str],
-    company_engine: Engine,
+    client: TestClient, normal_user_token_headers: dict[str, str]
 ) -> None:
     source = create_administrative_assignment(
         client, normal_user_token_headers, company_code="TRANSFER-SNAPSHOT-SOURCE"
@@ -257,9 +237,10 @@ def test_terminated_employee_cannot_transfer_but_terminated_snapshot_does_not_bl
         code="TRANSFER-SNAPSHOT-REPORT",
         supervisor_id=employee["id"],
     ).json()
-    terminate_employee_for_fixture(
-        company_engine=company_engine, employee_id=str(direct_report["id"])
+    terminated_report = terminate_employee(
+        client, normal_user_token_headers, direct_report
     )
+    assert terminated_report.status_code == 200, terminated_report.text
     report_url = f"{EMPLOYEES_URL}{direct_report['id']}"
     frozen_report = client.get(report_url, headers=normal_user_token_headers).json()
     assert frozen_report["status"] == "terminated"
@@ -272,15 +253,16 @@ def test_terminated_employee_cannot_transfer_but_terminated_snapshot_does_not_bl
         frozen_report
     )
 
-    terminate_employee_for_fixture(
-        company_engine=company_engine, employee_id=str(employee["id"])
+    terminated_employee = terminate_employee(
+        client, normal_user_token_headers, transferred.json()
     )
+    assert terminated_employee.status_code == 200, terminated_employee.text
     employee_url = f"{EMPLOYEES_URL}{employee['id']}"
     frozen_employee = client.get(employee_url, headers=normal_user_token_headers).json()
     rejected = transfer_employee(
         client,
         normal_user_token_headers,
-        transferred.json(),
+        terminated_employee.json(),
         source,
     )
     assert rejected.status_code == 409, rejected.text
