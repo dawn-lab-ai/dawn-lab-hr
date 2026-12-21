@@ -83,7 +83,9 @@ export async function showEmployees(page: Page, companyId: string) {
     url.searchParams.delete("page")
     await page.goto(`${url.pathname}${url.search}`)
   }
-  await expect(page.getByTestId("employees-ready")).toBeVisible()
+  await expect(page.getByTestId("employees-ready")).toBeVisible({
+    timeout: 15_000,
+  })
   const pagination = page.getByTestId("table-pagination")
   if (await pagination.isVisible()) {
     await pagination.getByRole("combobox").click()

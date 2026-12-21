@@ -6,10 +6,13 @@ from fastapi import APIRouter, Query, status
 from app.api.deps import CurrentUser, SessionDep
 from app.employees import service
 from app.employees.schemas import (
+    EmployeeCodeCorrection,
     EmployeeCommand,
     EmployeeCreate,
+    EmployeeDateCorrection,
     EmployeePublic,
     EmployeeQuery,
+    EmployeeSnapshotCorrection,
     EmployeesPublic,
     EmployeeTerminateCommand,
     EmployeeTransferCommand,
@@ -79,6 +82,51 @@ def terminate_employee(
         operator=current_user,
         employee_id=employee_id,
         command_in=command_in,
+    )
+
+
+@router.post("/{employee_id}/correct-code", response_model=EmployeePublic)
+def correct_employee_code(
+    employee_id: uuid.UUID,
+    session: SessionDep,
+    current_user: CurrentUser,
+    correction_in: EmployeeCodeCorrection,
+) -> EmployeePublic:
+    return service.correct_employee_code(
+        session=session,
+        operator=current_user,
+        employee_id=employee_id,
+        correction_in=correction_in,
+    )
+
+
+@router.post("/{employee_id}/correct-dates", response_model=EmployeePublic)
+def correct_employee_dates(
+    employee_id: uuid.UUID,
+    session: SessionDep,
+    current_user: CurrentUser,
+    correction_in: EmployeeDateCorrection,
+) -> EmployeePublic:
+    return service.correct_employee_dates(
+        session=session,
+        operator=current_user,
+        employee_id=employee_id,
+        correction_in=correction_in,
+    )
+
+
+@router.post("/{employee_id}/correct-snapshot", response_model=EmployeePublic)
+def correct_employee_snapshot(
+    employee_id: uuid.UUID,
+    session: SessionDep,
+    current_user: CurrentUser,
+    correction_in: EmployeeSnapshotCorrection,
+) -> EmployeePublic:
+    return service.correct_employee_snapshot(
+        session=session,
+        operator=current_user,
+        employee_id=employee_id,
+        correction_in=correction_in,
     )
 
 

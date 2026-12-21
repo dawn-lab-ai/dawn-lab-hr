@@ -184,7 +184,9 @@
     "EMPLOYEE_RESPONSIBILITY_COMPANY_MISMATCH": "负责人必须与部门或成本中心同属一家公司。",
     "EMPLOYEE_RESPONSIBILITY_NOT_WORKING": "负责人必须处于试用期或在职状态。",
     "EMPLOYEE_DELETE_PROTECTED": "该员工仍有直属下级、离职快照引用或负责人职责，无法删除。",
-    "EMPLOYEE_DELETE_TERMINATED": "已离职员工一律不能物理删除。"
+    "EMPLOYEE_DELETE_TERMINATED": "已离职员工一律不能物理删除。",
+    "EMPLOYEE_DATE_CORRECTION_INVALID": "日期纠错与员工状态和日期组合不符",
+    "EMPLOYEE_SNAPSHOT_NOT_TERMINATED": "离职快照纠错只适用于已离职员工"
   },
   "administrative": {
     "headTitle": "行政组织 - dawnAI",
@@ -654,6 +656,28 @@
       "snapshotLabel": "冻结离职快照",
       "snapshotDescription": "以下归属在离职时冻结，不能通过普通编辑修改。",
       "versionLabel": "当前版本"
+    },
+    "correctCode": {
+      "title": "工号纠错",
+      "description": "修复 {{name}}（{{code}}）的员工工号录入错误。内部身份、员工状态和全部当前归属保持不变。",
+      "hint": "原工号永久保留占用且不再解析到本档案；只有大小写或规范等价形式的修改沿用当前占用，不产生新占用。",
+      "submit": "保存纠错",
+      "toast": "员工工号纠错成功"
+    },
+    "correctDates": {
+      "title": "员工日期纠错",
+      "description": "修复 {{name}}（{{code}}）本段的入职日期或离职日期。纠错不会改变员工状态。",
+      "hint": "在岗员工的离职日期必须为空，离职员工的离职日期必填，任何日期都不得晚于实际办理日期；未修改的字段保持原值。",
+      "submit": "保存纠错",
+      "toast": "员工日期纠错成功"
+    },
+    "correctSnapshot": {
+      "title": "离职快照纠错",
+      "description": "纠正 {{name}}（{{code}}）冻结的行政归属、成本归属或直属上级快照。纠错还原离职时的事实，不生成任职历史。",
+      "vacantSupervisor": "直属上级空缺（显式置空）",
+      "hint": "未修改的停用引用可以保留；新改入的行政目标及其所属公司、新改入的成本中心及其所属公司必须当前可用。快照直属上级可以是仍存在的任意员工，且不会加入当前汇报图。",
+      "submit": "保存纠错",
+      "toast": "离职快照纠错成功"
     }
   },
   "admin": {

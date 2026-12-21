@@ -40,11 +40,14 @@ from app.cost_centers.service import (
 from app.employees.models import Employee, EmployeeCodeReservation, EmployeeStatus
 from app.employees.schemas import (
     CostCenterPathNodePublic,
+    EmployeeCodeCorrection,
     EmployeeCommand,
     EmployeeCostCenterPublic,
     EmployeeCreate,
+    EmployeeDateCorrection,
     EmployeePublic,
     EmployeeQuery,
+    EmployeeSnapshotCorrection,
     EmployeesPublic,
     EmployeeSupervisorPublic,
     EmployeeTerminateCommand,
@@ -136,6 +139,14 @@ class EmployeeDeleteProtected(Exception):
 
 
 class EmployeeDeleteTerminated(Exception):
+    pass
+
+
+class EmployeeDateCorrectionInvalid(Exception):
+    pass
+
+
+class EmployeeSnapshotNotTerminated(Exception):
     pass
 
 
@@ -408,6 +419,306 @@ def confirm_employee(
     try:
         session.add(employee)
         session.commit()
+    except Exception:
+        session.rollback()
+        raise
+    session.refresh(employee)
+    return _employee_public(session=session, operator=operator, employee=employee)
+
+
+def correct_employee_code(
+    *,
+    session: Session,
+    operator: User,
+    employee_id: uuid.UUID,
+    correction_in: EmployeeCodeCorrection,
+) -> EmployeePublic:
+    """Fix a mistyped employee code for any lifecycle state.
+
+    The employee keeps its internal identity, status, and every current
+    assignment. The previous comparison key stays permanently reserved, and
+    because matching only reads the current code key, the old code stops
+    resolving to this employee.
+    """
+    employee = _get_employee_for_update(session=session, employee_id=employee_id)
+    authorize(
+        operator=operator,
+        resource=AdministrativeResource.EMPLOYEE,
+        action=AdministrativeAction.UPDATE,
+        context=AdministrativeContext(company_id=employee.company_id),
+    )
+    if employee.version != correction_in.version:
+        raise EmployeeVersionConflict
+
+    code = normalize_code(correction_in.code)
+    code_key = code_comparison_key(code)
+    if code_key != employee.code_key:
+        if session.get(EmployeeCodeReservation, code_key) is not None:
+            raise EmployeeCodeConflict
+        # Only a genuinely new comparison key allocates an occupation;
+        # case-only or canonically equivalent changes reuse the current one.
+        session.add(EmployeeCodeReservation(code_key=code_key))
+    employee.code = code
+    employee.code_key = code_key
+    employee.version += 1
+    try:
+        session.add(employee)
+        session.commit()
+    except IntegrityError:
+        session.rollback()
+        raise EmployeeCodeConflict
+    except Exception:
+        session.rollback()
+        raise
+    session.refresh(employee)
+    return _employee_public(session=session, operator=operator, employee=employee)
+
+
+def correct_employee_dates(
+    *,
+    session: Session,
+    operator: User,
+    employee_id: uuid.UUID,
+    correction_in: EmployeeDateCorrection,
+) -> EmployeePublic:
+    """Fix hire and termination dates without moving the lifecycle state.
+
+    Omitted fields keep their current values. The status/date combination,
+    this segment's ordering, and the actual processing date stay enforced, so
+    a correction can never introduce or clear a termination date.
+    """
+    employee = _get_employee_for_update(session=session, employee_id=employee_id)
+    authorize(
+        operator=operator,
+        resource=AdministrativeResource.EMPLOYEE,
+        action=AdministrativeAction.UPDATE,
+        context=AdministrativeContext(company_id=employee.company_id),
+    )
+    if employee.version != correction_in.version:
+        raise EmployeeVersionConflict
+
+    termination_submitted = "termination_date" in correction_in.model_fields_set
+    # An explicit null hire date is rejected by the schema, so a None value
+    # here always means "keep the current hire date".
+    hire_date = (
+        correction_in.hire_date
+        if correction_in.hire_date is not None
+        else employee.hire_date
+    )
+    termination_date = (
+        correction_in.termination_date
+        if termination_submitted
+        else employee.termination_date
+    )
+
+    if employee.status == EmployeeStatus.TERMINATED:
+        # A terminated employee always keeps a termination date within this
+        # segment; clearing it would change the lifecycle state.
+        if termination_date is None:
+            raise EmployeeDateCorrectionInvalid
+        if hire_date > _current_date():
+            raise EmployeeHireDateInFuture
+        if termination_date > _current_date():
+            raise EmployeeTerminationDateInFuture
+        if termination_date < hire_date:
+            raise EmployeeTerminationDateBeforeHire
+    else:
+        # A working employee keeps an empty termination date; submitting one
+        # is a lifecycle change that only the terminate command may perform.
+        if termination_submitted:
+            raise EmployeeDateCorrectionInvalid
+        if hire_date > _current_date():
+            raise EmployeeHireDateInFuture
+
+    changes = correction_in.model_dump(exclude_unset=True)
+    changes.pop("version")
+    employee.sqlmodel_update(changes)
+    employee.version += 1
+    try:
+        session.add(employee)
+        session.commit()
+    except IntegrityError as error:
+        session.rollback()
+        if any(has_sqlstate(error, sqlstate) for sqlstate in {"23503", "23514"}):
+            raise EmployeeConstraintConflict
+        raise
+    except Exception:
+        session.rollback()
+        raise
+    session.refresh(employee)
+    return _employee_public(session=session, operator=operator, employee=employee)
+
+
+def _validate_snapshot_supervisor(
+    *, session: Session, supervisor_id: uuid.UUID, employee_id: uuid.UUID
+) -> None:
+    """Restore-fact validation for a frozen termination snapshot supervisor.
+
+    Any still-existing employee other than the employee themself qualifies,
+    regardless of company or working status. The snapshot never joins the
+    current reporting graph, so no cycle or handover check applies.
+    """
+    supervisor = session.get(Employee, supervisor_id)
+    if supervisor is None:
+        raise EmployeeSupervisorNotFound
+    if supervisor.id == employee_id:
+        raise EmployeeSupervisorCycle
+
+
+def correct_employee_snapshot(
+    *,
+    session: Session,
+    operator: User,
+    employee_id: uuid.UUID,
+    correction_in: EmployeeSnapshotCorrection,
+) -> EmployeePublic:
+    """Correct the frozen administrative, cost, or supervisor snapshot.
+
+    Only a terminated employee has a snapshot. Unchanged references keep
+    deactivated targets, while every newly submitted target and its owning
+    company must currently be available. Corrections never touch the
+    employee status and never build employment history.
+    """
+    preview = session.get(Employee, employee_id)
+    if preview is None:
+        raise EmployeeNotFound
+    authorize(
+        operator=operator,
+        resource=AdministrativeResource.EMPLOYEE,
+        action=AdministrativeAction.UPDATE,
+        context=AdministrativeContext(company_id=preview.company_id),
+    )
+    company_changed = (
+        "company_id" in correction_in.model_fields_set
+        and correction_in.company_id != preview.company_id
+    )
+    if correction_in.company_id is not None and correction_in.company_id != (
+        preview.company_id
+    ):
+        authorize(
+            operator=operator,
+            resource=AdministrativeResource.EMPLOYEE,
+            action=AdministrativeAction.UPDATE,
+            context=AdministrativeContext(company_id=correction_in.company_id),
+        )
+
+    company_ids = {preview.company_id}
+    if correction_in.company_id is not None:
+        company_ids.add(correction_in.company_id)
+    cost_center_preview = None
+    if (
+        "cost_center_id" in correction_in.model_fields_set
+        and correction_in.cost_center_id is not None
+    ):
+        cost_center_preview = get_cost_center(
+            session=session,
+            operator=operator,
+            cost_center_id=correction_in.cost_center_id,
+        )
+        company_ids.add(cost_center_preview.company_id)
+    # The administrative company lock serializes its snapshots; include a
+    # submitted cost target's company and always use a deterministic
+    # company -> employee lock order, including cross-company costs.
+    for company_id in sorted(company_ids, key=lambda value: value.hex):
+        lock_company_for_command(session=session, company_id=company_id)
+    employee = _get_employee_for_update(session=session, employee_id=employee_id)
+    if employee.version != correction_in.version:
+        raise EmployeeVersionConflict
+    if employee.status != EmployeeStatus.TERMINATED:
+        raise EmployeeSnapshotNotTerminated
+
+    department_changed = (
+        "department_id" in correction_in.model_fields_set
+        and correction_in.department_id != employee.department_id
+    )
+    position_changed = (
+        "position_id" in correction_in.model_fields_set
+        and correction_in.position_id != employee.position_id
+    )
+    effective_company_id = (
+        correction_in.company_id
+        if "company_id" in correction_in.model_fields_set
+        else employee.company_id
+    )
+    if (department_changed or position_changed) and not company_changed:
+        # A deactivated company cannot accept new administrative assignments,
+        # exactly as in ordinary editing; kept references are unaffected.
+        # The schema rejects an explicit null company, so the effective
+        # company always exists.
+        assert effective_company_id is not None
+        require_active_company_for_assignment(
+            session=session, company_id=effective_company_id
+        )
+    if company_changed:
+        assert correction_in.company_id is not None
+        require_active_company_for_assignment(
+            session=session, company_id=correction_in.company_id
+        )
+        # Kept department and position references belong to the previous
+        # company, so changing the company requires the full trio.
+        if not department_changed or not position_changed:
+            raise EmployeeAdministrativeCompanyMismatch
+    if department_changed:
+        assert correction_in.department_id is not None
+        department = get_department_for_assignment(
+            session=session, department_id=correction_in.department_id
+        )
+        if department.company_id != effective_company_id:
+            raise EmployeeAdministrativeCompanyMismatch
+        if not department.is_active:
+            raise EmployeeDepartmentInactive
+    if position_changed:
+        assert correction_in.position_id is not None
+        position = get_position_for_assignment(
+            session=session, position_id=correction_in.position_id
+        )
+        if position.company_id != effective_company_id:
+            raise EmployeeAdministrativeCompanyMismatch
+        if not position.is_active:
+            raise EmployeePositionInactive
+    if (
+        "cost_center_id" in correction_in.model_fields_set
+        and correction_in.cost_center_id != employee.cost_center_id
+        and correction_in.cost_center_id is not None
+    ):
+        assert cost_center_preview is not None
+        require_active_company_for_assignment(
+            session=session, company_id=cost_center_preview.company_id
+        )
+        cost_center = get_cost_center_for_assignment(
+            session=session, cost_center_id=correction_in.cost_center_id
+        )
+        if not cost_center.is_active:
+            raise EmployeeCostCenterInactive
+    if (
+        "supervisor_id" in correction_in.model_fields_set
+        and correction_in.supervisor_id != employee.supervisor_id
+        and correction_in.supervisor_id is not None
+    ):
+        _validate_snapshot_supervisor(
+            session=session,
+            supervisor_id=correction_in.supervisor_id,
+            employee_id=employee.id,
+        )
+
+    changes = correction_in.model_dump(exclude_unset=True)
+    changes.pop("version")
+    employee.sqlmodel_update(changes)
+    employee.version += 1
+    try:
+        session.add(employee)
+        session.commit()
+    except IntegrityError as error:
+        session.rollback()
+        if has_integrity_constraint(error, _ADMINISTRATIVE_CONSTRAINTS):
+            raise EmployeeAdministrativeCompanyMismatch
+        if has_integrity_constraint(error, {"employee_supervisor_not_self_check"}):
+            raise EmployeeSupervisorCycle
+        if any(
+            has_sqlstate(error, sqlstate) for sqlstate in {"23503", "23514", "23001"}
+        ):
+            raise EmployeeConstraintConflict
+        raise
     except Exception:
         session.rollback()
         raise

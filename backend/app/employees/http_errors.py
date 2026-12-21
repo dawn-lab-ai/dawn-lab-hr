@@ -356,3 +356,36 @@ def employee_delete_terminated_response(
             }
         },
     )
+
+
+def employee_date_correction_invalid_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_DATE_CORRECTION_INVALID",
+                "message": (
+                    "Date correction does not match the employee status and "
+                    "date combination"
+                ),
+            }
+        },
+    )
+
+
+def employee_snapshot_not_terminated_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_SNAPSHOT_NOT_TERMINATED",
+                "message": (
+                    "Snapshot correction only applies to a terminated employee"
+                ),
+            }
+        },
+    )

@@ -66,6 +66,7 @@ from app.employees.http_errors import (
     employee_code_conflict_response,
     employee_constraint_conflict_response,
     employee_cost_center_inactive_response,
+    employee_date_correction_invalid_response,
     employee_delete_protected_response,
     employee_delete_terminated_response,
     employee_department_inactive_response,
@@ -79,6 +80,7 @@ from app.employees.http_errors import (
     employee_responsibility_conflict_response,
     employee_responsibility_not_found_response,
     employee_responsibility_not_working_response,
+    employee_snapshot_not_terminated_response,
     employee_supervisor_company_mismatch_response,
     employee_supervisor_cycle_response,
     employee_supervisor_not_found_response,
@@ -99,6 +101,7 @@ from app.employees.service import (
     EmployeeCodeConflict,
     EmployeeConstraintConflict,
     EmployeeCostCenterInactive,
+    EmployeeDateCorrectionInvalid,
     EmployeeDeleteProtected,
     EmployeeDeleteTerminated,
     EmployeeDepartmentInactive,
@@ -108,6 +111,7 @@ from app.employees.service import (
     EmployeeNotProbation,
     EmployeeNotWorking,
     EmployeePositionInactive,
+    EmployeeSnapshotNotTerminated,
     EmployeeSupervisorCompanyMismatch,
     EmployeeSupervisorCycle,
     EmployeeSupervisorNotFound,
@@ -247,6 +251,12 @@ app.add_exception_handler(
 app.add_exception_handler(EmployeeNotFound, employee_not_found_response)
 app.add_exception_handler(EmployeeDeleteProtected, employee_delete_protected_response)
 app.add_exception_handler(EmployeeDeleteTerminated, employee_delete_terminated_response)
+app.add_exception_handler(
+    EmployeeDateCorrectionInvalid, employee_date_correction_invalid_response
+)
+app.add_exception_handler(
+    EmployeeSnapshotNotTerminated, employee_snapshot_not_terminated_response
+)
 app.add_exception_handler(
     EmployeeResponsibilityNotFound, employee_responsibility_not_found_response
 )

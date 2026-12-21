@@ -463,6 +463,20 @@ export type DepartmentsPublic = {
 };
 
 /**
+ * EmployeeCodeCorrection
+ */
+export type EmployeeCodeCorrection = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
  * EmployeeCommand
  */
 export type EmployeeCommand = {
@@ -549,6 +563,24 @@ export type EmployeeCreate = {
 };
 
 /**
+ * EmployeeDateCorrection
+ */
+export type EmployeeDateCorrection = {
+    /**
+     * Hire Date
+     */
+    hire_date?: string | null;
+    /**
+     * Termination Date
+     */
+    termination_date?: string | null;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
  * EmployeePublic
  */
 export type EmployeePublic = {
@@ -605,6 +637,36 @@ export type EmployeeResponsibilityPublic = {
      */
     name: string;
     status: EmployeeStatus;
+};
+
+/**
+ * EmployeeSnapshotCorrection
+ */
+export type EmployeeSnapshotCorrection = {
+    /**
+     * Company Id
+     */
+    company_id?: string | null;
+    /**
+     * Department Id
+     */
+    department_id?: string | null;
+    /**
+     * Position Id
+     */
+    position_id?: string | null;
+    /**
+     * Supervisor Id
+     */
+    supervisor_id?: string | null;
+    /**
+     * Cost Center Id
+     */
+    cost_center_id?: string | null;
+    /**
+     * Version
+     */
+    version: number;
 };
 
 /**
@@ -2737,6 +2799,96 @@ export type employeesTerminateEmployeeResponses = {
 };
 
 export type employeesTerminateEmployeeResponse = employeesTerminateEmployeeResponses[keyof employeesTerminateEmployeeResponses];
+
+export type employeesCorrectEmployeeCodeData = {
+    body: EmployeeCodeCorrection;
+    path: {
+        /**
+         * Employee Id
+         */
+        employee_id: string;
+    };
+    query?: never;
+    url: '/api/v1/employees/{employee_id}/correct-code';
+};
+
+export type employeesCorrectEmployeeCodeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type employeesCorrectEmployeeCodeError = employeesCorrectEmployeeCodeErrors[keyof employeesCorrectEmployeeCodeErrors];
+
+export type employeesCorrectEmployeeCodeResponses = {
+    /**
+     * Successful Response
+     */
+    200: EmployeePublic;
+};
+
+export type employeesCorrectEmployeeCodeResponse = employeesCorrectEmployeeCodeResponses[keyof employeesCorrectEmployeeCodeResponses];
+
+export type employeesCorrectEmployeeDatesData = {
+    body: EmployeeDateCorrection;
+    path: {
+        /**
+         * Employee Id
+         */
+        employee_id: string;
+    };
+    query?: never;
+    url: '/api/v1/employees/{employee_id}/correct-dates';
+};
+
+export type employeesCorrectEmployeeDatesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type employeesCorrectEmployeeDatesError = employeesCorrectEmployeeDatesErrors[keyof employeesCorrectEmployeeDatesErrors];
+
+export type employeesCorrectEmployeeDatesResponses = {
+    /**
+     * Successful Response
+     */
+    200: EmployeePublic;
+};
+
+export type employeesCorrectEmployeeDatesResponse = employeesCorrectEmployeeDatesResponses[keyof employeesCorrectEmployeeDatesResponses];
+
+export type employeesCorrectEmployeeSnapshotData = {
+    body: EmployeeSnapshotCorrection;
+    path: {
+        /**
+         * Employee Id
+         */
+        employee_id: string;
+    };
+    query?: never;
+    url: '/api/v1/employees/{employee_id}/correct-snapshot';
+};
+
+export type employeesCorrectEmployeeSnapshotErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type employeesCorrectEmployeeSnapshotError = employeesCorrectEmployeeSnapshotErrors[keyof employeesCorrectEmployeeSnapshotErrors];
+
+export type employeesCorrectEmployeeSnapshotResponses = {
+    /**
+     * Successful Response
+     */
+    200: EmployeePublic;
+};
+
+export type employeesCorrectEmployeeSnapshotResponse = employeesCorrectEmployeeSnapshotResponses[keyof employeesCorrectEmployeeSnapshotResponses];
 
 export type employeesTransferEmployeeData = {
     body: EmployeeTransferCommand;

@@ -184,7 +184,9 @@
     "EMPLOYEE_RESPONSIBILITY_COMPANY_MISMATCH": "The manager must belong to the same company as the department or cost center.",
     "EMPLOYEE_RESPONSIBILITY_NOT_WORKING": "The manager must be a probationary or active employee.",
     "EMPLOYEE_DELETE_PROTECTED": "This employee still has direct reports, termination snapshot references, or manager duties and cannot be deleted.",
-    "EMPLOYEE_DELETE_TERMINATED": "A terminated employee can never be physically deleted."
+    "EMPLOYEE_DELETE_TERMINATED": "A terminated employee can never be physically deleted.",
+    "EMPLOYEE_DATE_CORRECTION_INVALID": "Date correction does not match the employee status and date combination",
+    "EMPLOYEE_SNAPSHOT_NOT_TERMINATED": "Snapshot correction only applies to a terminated employee"
   },
   "administrative": {
     "headTitle": "Administrative Organization - dawnAI",
@@ -654,6 +656,28 @@
       "snapshotLabel": "Frozen Termination Snapshot",
       "snapshotDescription": "The following assignments are frozen at termination and cannot be changed through ordinary editing.",
       "versionLabel": "Current Version"
+    },
+    "correctCode": {
+      "title": "Correct Employee Code",
+      "description": "Fix a mistyped employee code for {{name}} ({{code}}). The internal identity, status, and every current assignment stay unchanged.",
+      "hint": "The previous code stays permanently reserved and stops resolving to this employee; only case or canonically equivalent changes reuse the current occupation.",
+      "submit": "Save Correction",
+      "toast": "Employee code corrected successfully"
+    },
+    "correctDates": {
+      "title": "Correct Employee Dates",
+      "description": "Fix the hire date or termination date of {{name}} ({{code}}) for the current segment. The employee status never changes.",
+      "hint": "A working employee keeps an empty termination date, a terminated employee keeps a required one, and no date may exceed the actual processing date. Omitted fields keep their values.",
+      "submit": "Save Correction",
+      "toast": "Employee dates corrected successfully"
+    },
+    "correctSnapshot": {
+      "title": "Correct Departure Snapshot",
+      "description": "Correct the frozen administrative, cost, or supervisor snapshot of {{name}} ({{code}}). This restores the facts at departure without building employment history.",
+      "vacantSupervisor": "No supervisor (explicitly vacant)",
+      "hint": "Unchanged references may stay deactivated. New administrative targets and their company, and new cost centers and their company, must currently be available. The snapshot supervisor may be any existing employee and never joins the current reporting graph.",
+      "submit": "Save Correction",
+      "toast": "Departure snapshot corrected successfully"
     }
   },
   "admin": {

@@ -2,7 +2,7 @@ import uuid
 from datetime import date
 from typing import Literal
 
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from sqlmodel import Field, SQLModel
 from sqlmodel._compat import SQLModelConfig
 
@@ -72,6 +72,65 @@ class EmployeeTerminateCommand(SQLModel):
 
     termination_date: date
     version: int = Field(ge=1)
+
+
+class EmployeeCodeCorrection(SQLModel):
+    model_config = SQLModelConfig(extra="forbid")
+
+    code: str = Field(min_length=1, max_length=100)
+    version: int = Field(ge=1)
+
+    @field_validator("code", mode="before")
+    @classmethod
+    def _normalize_code(cls, value: object) -> object:
+        return normalize_code(value) if isinstance(value, str) else value
+
+
+class EmployeeDateCorrection(SQLModel):
+    model_config = SQLModelConfig(extra="forbid")
+
+    hire_date: date | None = None
+    termination_date: date | None = None
+    version: int = Field(ge=1)
+
+    @field_validator("hire_date")
+    @classmethod
+    def _reject_explicit_null_hire_date(cls, value: object) -> object:
+        if value is None:
+            raise ValueError("field cannot be null")
+        return value
+
+    @model_validator(mode="after")
+    def _require_a_date(self) -> EmployeeDateCorrection:
+        if "hire_date" not in self.model_fields_set and (
+            "termination_date" not in self.model_fields_set
+        ):
+            raise ValueError("at least one date must be provided")
+        return self
+
+
+class EmployeeSnapshotCorrection(SQLModel):
+    model_config = SQLModelConfig(extra="forbid")
+
+    company_id: uuid.UUID | None = None
+    department_id: uuid.UUID | None = None
+    position_id: uuid.UUID | None = None
+    supervisor_id: uuid.UUID | None = None
+    cost_center_id: uuid.UUID | None = None
+    version: int = Field(ge=1)
+
+    @field_validator("company_id", "department_id", "position_id")
+    @classmethod
+    def _reject_explicit_null(cls, value: object) -> object:
+        if value is None:
+            raise ValueError("field cannot be null")
+        return value
+
+    @model_validator(mode="after")
+    def _require_a_snapshot_field(self) -> EmployeeSnapshotCorrection:
+        if not self.model_fields_set - {"version"}:
+            raise ValueError("at least one snapshot field must be provided")
+        return self
 
 
 class EmployeeQuery(SQLModel):
