@@ -104,3 +104,18 @@ def read_employee(
     return service.get_employee(
         session=session, operator=current_user, employee_id=employee_id
     )
+
+
+@router.delete("/{employee_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_employee(
+    employee_id: uuid.UUID,
+    session: SessionDep,
+    current_user: CurrentUser,
+    command_in: EmployeeCommand,
+) -> None:
+    service.delete_employee(
+        session=session,
+        operator=current_user,
+        employee_id=employee_id,
+        command_in=command_in,
+    )

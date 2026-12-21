@@ -182,7 +182,9 @@
     "EMPLOYEE_RESPONSIBILITY_NOT_FOUND": "The manager employee no longer exists. Reload the employee options and try again.",
     "EMPLOYEE_RESPONSIBILITY_CONFLICT": "The manager relationship changed. Reload the current options and try again.",
     "EMPLOYEE_RESPONSIBILITY_COMPANY_MISMATCH": "The manager must belong to the same company as the department or cost center.",
-    "EMPLOYEE_RESPONSIBILITY_NOT_WORKING": "The manager must be a probationary or active employee."
+    "EMPLOYEE_RESPONSIBILITY_NOT_WORKING": "The manager must be a probationary or active employee.",
+    "EMPLOYEE_DELETE_PROTECTED": "This employee still has direct reports, termination snapshot references, or manager duties and cannot be deleted.",
+    "EMPLOYEE_DELETE_TERMINATED": "A terminated employee can never be physically deleted."
   },
   "administrative": {
     "headTitle": "Administrative Organization - dawnAI",
@@ -548,6 +550,13 @@
       "hint": "The hire date, administrative company, department, position, direct supervisor, and cost assignment (including Unassigned) are preserved as a frozen snapshot. Complete every direct-report and manager handover first; nothing is cleared automatically.",
       "submit": "Confirm Termination",
       "toast": "Employee terminated successfully"
+    },
+    "delete": {
+      "title": "Delete Miscreated Employee",
+      "description": "Permanently delete the miscreated working employee {{name}} ({{code}}). This only applies to explicitly confirmed mistaken entries, never to real departures.",
+      "hint": "Only an employee without direct reports, termination snapshot references, or manager duties can be deleted. Nothing is cascaded, the employee code stays permanently reserved, and a terminated employee can never be deleted. This cannot be undone.",
+      "confirm": "Delete Employee",
+      "toast": "Employee deleted successfully"
     },
     "menuLabel": "Actions for {{code}} · {{name}}",
     "form": {

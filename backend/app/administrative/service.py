@@ -15,7 +15,7 @@ from app.administrative.codes import (
     compare_natural_codes,
     normalize_code,
 )
-from app.administrative.models import Company, CompanyCodeReservation
+from app.administrative.models import Company, CompanyCodeReservation, Department
 from app.administrative.schemas import (
     CompaniesPublic,
     CompanyCodeCorrection,
@@ -24,7 +24,10 @@ from app.administrative.schemas import (
     CompanyPublic,
     CompanyUpdate,
 )
+from app.cost_centers.models import CostCenter
+from app.employees.models import Employee
 from app.models import User
+from app.positions.models import Position
 
 
 class CompanyCodeConflict(Exception):
@@ -115,6 +118,30 @@ def delete_company(
     )
     if company.version != command_in.version:
         raise CompanyVersionConflict
+    # Deterministic pre-checks keep ordinary failures explicit; restrict
+    # foreign keys stay as the backstop against parallel assignments.
+    # Employees keep company_id as frozen termination snapshots, so one
+    # existence query covers current and snapshot administrative references.
+    department = session.exec(
+        select(Department.id).where(Department.company_id == company.id).limit(1)
+    ).first()
+    if department is not None:
+        raise CompanyDeleteProtected
+    position = session.exec(
+        select(Position.id).where(Position.company_id == company.id).limit(1)
+    ).first()
+    if position is not None:
+        raise CompanyDeleteProtected
+    cost_center = session.exec(
+        select(CostCenter.id).where(CostCenter.company_id == company.id).limit(1)
+    ).first()
+    if cost_center is not None:
+        raise CompanyDeleteProtected
+    employee = session.exec(
+        select(Employee.id).where(Employee.company_id == company.id).limit(1)
+    ).first()
+    if employee is not None:
+        raise CompanyDeleteProtected
     try:
         session.delete(company)
         session.commit()

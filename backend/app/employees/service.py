@@ -131,6 +131,14 @@ class EmployeeTransferSameCompany(Exception):
     pass
 
 
+class EmployeeDeleteProtected(Exception):
+    pass
+
+
+class EmployeeDeleteTerminated(Exception):
+    pass
+
+
 _CODE_CONSTRAINTS = {"employee_code_unique", "employee_code_reservation_pkey"}
 _ADMINISTRATIVE_CONSTRAINTS = {
     "employee_department_company_fk",
@@ -840,3 +848,65 @@ def onboard_employee(
         raise
     session.refresh(employee)
     return _employee_public(session=session, operator=operator, employee=employee)
+
+
+def delete_employee(
+    *,
+    session: Session,
+    operator: User,
+    employee_id: uuid.UUID,
+    command_in: EmployeeCommand,
+) -> None:
+    """Physically delete an explicitly confirmed miscreated working employee.
+
+    Terminated employees are never deletable, and any surviving inbound
+    reference (current direct report, frozen termination snapshot supervisor,
+    department manager, or cost center manager) blocks deletion. Restrict
+    foreign keys remain the concurrency backstop against parallel
+    assignments.
+    """
+    preview = session.get(Employee, employee_id)
+    if preview is None:
+        raise EmployeeNotFound
+    authorize(
+        operator=operator,
+        resource=AdministrativeResource.EMPLOYEE,
+        action=AdministrativeAction.DELETE,
+        context=AdministrativeContext(company_id=preview.company_id),
+    )
+    # Company -> employee matches the established employee command lock order.
+    lock_company_for_command(session=session, company_id=preview.company_id)
+    employee = _get_employee_for_update(session=session, employee_id=employee_id)
+    if employee.version != command_in.version:
+        raise EmployeeVersionConflict
+    if employee.status == EmployeeStatus.TERMINATED:
+        raise EmployeeDeleteTerminated
+    direct_report = session.exec(
+        select(Employee.id).where(Employee.supervisor_id == employee.id).limit(1)
+    ).first()
+    if direct_report is not None:
+        raise EmployeeDeleteProtected
+    department_manager = session.exec(
+        select(Department.id).where(Department.manager_id == employee.id).limit(1)
+    ).first()
+    if department_manager is not None:
+        raise EmployeeDeleteProtected
+    cost_center_manager = session.exec(
+        select(CostCenter.id).where(CostCenter.manager_id == employee.id).limit(1)
+    ).first()
+    if cost_center_manager is not None:
+        raise EmployeeDeleteProtected
+    try:
+        session.delete(employee)
+        session.commit()
+    except IntegrityError as error:
+        session.rollback()
+        # In a delete transaction every FK rejection represents an inbound
+        # protected reference committed in parallel. Other integrity failures
+        # remain unexpected.
+        if has_sqlstate(error, "23503") or has_sqlstate(error, "23001"):
+            raise EmployeeDeleteProtected
+        raise
+    except Exception:
+        session.rollback()
+        raise

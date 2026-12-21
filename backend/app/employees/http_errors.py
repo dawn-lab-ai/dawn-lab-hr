@@ -325,3 +325,34 @@ def employee_responsibility_not_working_response(
             }
         },
     )
+
+
+def employee_delete_protected_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_DELETE_PROTECTED",
+                "message": (
+                    "Employee is still referenced by direct reports or manager "
+                    "relationships and cannot be deleted"
+                ),
+            }
+        },
+    )
+
+
+def employee_delete_terminated_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_DELETE_TERMINATED",
+                "message": "A terminated employee can never be physically deleted",
+            }
+        },
+    )

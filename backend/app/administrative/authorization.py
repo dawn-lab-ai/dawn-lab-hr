@@ -49,6 +49,7 @@ _ALLOWED = {
     (AdministrativeResource.EMPLOYEE, AdministrativeAction.READ),
     (AdministrativeResource.EMPLOYEE, AdministrativeAction.CREATE),
     (AdministrativeResource.EMPLOYEE, AdministrativeAction.UPDATE),
+    (AdministrativeResource.EMPLOYEE, AdministrativeAction.DELETE),
 }
 
 

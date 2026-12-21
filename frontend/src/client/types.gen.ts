@@ -2588,6 +2588,36 @@ export type employeesOnboardEmployeeResponses = {
 
 export type employeesOnboardEmployeeResponse = employeesOnboardEmployeeResponses[keyof employeesOnboardEmployeeResponses];
 
+export type employeesDeleteEmployeeData = {
+    body: EmployeeCommand;
+    path: {
+        /**
+         * Employee Id
+         */
+        employee_id: string;
+    };
+    query?: never;
+    url: '/api/v1/employees/{employee_id}';
+};
+
+export type employeesDeleteEmployeeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type employeesDeleteEmployeeError = employeesDeleteEmployeeErrors[keyof employeesDeleteEmployeeErrors];
+
+export type employeesDeleteEmployeeResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type employeesDeleteEmployeeResponse = employeesDeleteEmployeeResponses[keyof employeesDeleteEmployeeResponses];
+
 export type employeesReadEmployeeData = {
     body?: never;
     path: {

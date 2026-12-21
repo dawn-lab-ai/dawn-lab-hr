@@ -182,7 +182,9 @@
     "EMPLOYEE_RESPONSIBILITY_NOT_FOUND": "负责人员工不存在，请刷新员工选项后重试。",
     "EMPLOYEE_RESPONSIBILITY_CONFLICT": "负责人关系已发生变化，请重新读取当前选项后重试。",
     "EMPLOYEE_RESPONSIBILITY_COMPANY_MISMATCH": "负责人必须与部门或成本中心同属一家公司。",
-    "EMPLOYEE_RESPONSIBILITY_NOT_WORKING": "负责人必须处于试用期或在职状态。"
+    "EMPLOYEE_RESPONSIBILITY_NOT_WORKING": "负责人必须处于试用期或在职状态。",
+    "EMPLOYEE_DELETE_PROTECTED": "该员工仍有直属下级、离职快照引用或负责人职责，无法删除。",
+    "EMPLOYEE_DELETE_TERMINATED": "已离职员工一律不能物理删除。"
   },
   "administrative": {
     "headTitle": "行政组织 - dawnAI",
@@ -548,6 +550,13 @@
       "hint": "入职日期、行政公司、部门、职位、直属上级和成本归属（包括“未分配”）将保留为冻结快照。请先完成全部直属下级和负责人交接，系统不会自动清空任何关系。",
       "submit": "确认离职",
       "toast": "员工离职办理成功"
+    },
+    "delete": {
+      "title": "删除误建员工",
+      "description": "永久删除误建的在岗员工 {{name}}（{{code}}）。该操作仅适用于明确确认的误建档案，不能替代离职。",
+      "hint": "只有没有直属下级、离职快照引用和负责人职责的在岗员工才能删除。不会级联删除任何数据，员工编码将永久占用，已离职员工一律不能删除。此操作无法撤销。",
+      "confirm": "删除员工",
+      "toast": "员工删除成功"
     },
     "menuLabel": "{{code}} · {{name}} 的操作",
     "form": {

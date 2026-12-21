@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 
 import ConfirmEmployee from "./ConfirmEmployee"
+import DeleteEmployee from "./DeleteEmployee"
 import EditEmployee from "./EditEmployee"
 import TerminateEmployee from "./TerminateEmployee"
 import TransferEmployee from "./TransferEmployee"
@@ -44,6 +45,7 @@ export default function EmployeeActionsMenu({
         <ConfirmEmployee employee={employee} onClose={close} />
         <TransferEmployee employee={employee} onClose={close} />
         <TerminateEmployee employee={employee} onClose={close} />
+        <DeleteEmployee employee={employee} onClose={close} />
       </DropdownMenuContent>
     </DropdownMenu>
   )

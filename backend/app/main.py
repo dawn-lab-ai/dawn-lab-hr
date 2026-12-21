@@ -66,6 +66,8 @@ from app.employees.http_errors import (
     employee_code_conflict_response,
     employee_constraint_conflict_response,
     employee_cost_center_inactive_response,
+    employee_delete_protected_response,
+    employee_delete_terminated_response,
     employee_department_inactive_response,
     employee_handover_incomplete_response,
     employee_hire_date_in_future_response,
@@ -97,6 +99,8 @@ from app.employees.service import (
     EmployeeCodeConflict,
     EmployeeConstraintConflict,
     EmployeeCostCenterInactive,
+    EmployeeDeleteProtected,
+    EmployeeDeleteTerminated,
     EmployeeDepartmentInactive,
     EmployeeHandoverIncomplete,
     EmployeeHireDateInFuture,
@@ -241,6 +245,8 @@ app.add_exception_handler(
     EmployeeSupervisorNotWorking, employee_supervisor_not_working_response
 )
 app.add_exception_handler(EmployeeNotFound, employee_not_found_response)
+app.add_exception_handler(EmployeeDeleteProtected, employee_delete_protected_response)
+app.add_exception_handler(EmployeeDeleteTerminated, employee_delete_terminated_response)
 app.add_exception_handler(
     EmployeeResponsibilityNotFound, employee_responsibility_not_found_response
 )
