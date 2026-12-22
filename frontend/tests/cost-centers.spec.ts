@@ -3,10 +3,13 @@ import {
   AdministrativeService,
   type CompanyPublic,
   CostCentersService,
+  EmployeesService,
+  PositionsService,
 } from "../src/client"
 import { client } from "../src/client/client.gen"
 import en from "../src/locales/en.json" with { type: "json" }
 import zhCN from "../src/locales/zh-CN.json" with { type: "json" }
+import { selectOption } from "./utils/employees.ts"
 import { randomUserCode } from "./utils/random.ts"
 
 test.use({ locale: "zh-CN" })
@@ -46,14 +49,6 @@ async function createCostCenter(
         parent_id: parentId,
         sort_order: sortOrder,
       },
-    })
-  ).data
-}
-
-async function readCostCenter(companyId: string, code: string) {
-  return (
-    await CostCentersService.readCostCenterByCode({
-      query: { company_id: companyId, code },
     })
   ).data
 }
@@ -681,6 +676,217 @@ test("Real backend conflicts show localized errors and invalidate the current tr
   ).toBeDisabled()
 })
 
+test("Migrate-and-delete moves every working reference, then deletes and persists", async ({
+  page,
+}) => {
+  await bootstrap(page)
+  const homeCompany = await createCompany(`MDEL-HOME-${randomUserCode()}`)
+  const department = (
+    await AdministrativeService.createDepartment({
+      body: {
+        company_id: homeCompany.id,
+        code: `MDEL-D-${randomUserCode()}`,
+        name: "People Operations",
+        parent_id: null,
+        sort_order: 0,
+      },
+    })
+  ).data
+  const position = (
+    await PositionsService.createPosition({
+      body: {
+        company_id: homeCompany.id,
+        code: `MDEL-P-${randomUserCode()}`,
+        name: "HR Specialist",
+      },
+    })
+  ).data
+  const source = await createCostCenter(
+    homeCompany,
+    `MDEL-SRC-${randomUserCode()}`,
+  )
+  const foreignCompany = await createCompany(
+    `MDEL-FOREIGN-${randomUserCode()}`,
+    "远川贸易",
+  )
+  const target = await createCostCenter(
+    foreignCompany,
+    `MDEL-DST-${randomUserCode()}`,
+    "远川制造成本",
+  )
+  const onboard = async (code: string, costCenterId: string | null) =>
+    (
+      await EmployeesService.onboardEmployee({
+        body: {
+          code,
+          name: "林岚",
+          gender: null,
+          status: "probation",
+          hire_date: "2026-01-01",
+          company_id: homeCompany.id,
+          department_id: department.id,
+          position_id: position.id,
+          supervisor_id: null,
+          cost_center_id: costCenterId,
+        },
+      })
+    ).data
+  const working = await onboard(`MDEL-WORK-${randomUserCode()}`, source.id)
+  const leaving = await onboard(`MDEL-GONE-${randomUserCode()}`, source.id)
+  await EmployeesService.terminateEmployee({
+    path: { employee_id: leaving.id },
+    body: {
+      termination_date: new Date().toISOString().slice(0, 10),
+      version: leaving.version,
+    },
+  })
+
+  await openCompany(page, homeCompany)
+
+  await openCostCenterActions(page, source.code)
+  await page.getByTestId("delete-cost-center").click()
+  await page.getByTestId("cost-center-delete-mode").click()
+  await page
+    .getByRole("option", { name: zhCN.costCenters.delete.modeMigrate })
+    .click()
+  await selectOption(
+    page,
+    "migrate-delete-company",
+    `${foreignCompany.code} · ${foreignCompany.name}`,
+  )
+  await selectOption(
+    page,
+    "migrate-delete-target",
+    `${target.code} · ${target.name} (${zhCN.administrative.active})`,
+  )
+  await page.getByTestId("cancel-delete-cost-center").click()
+  await expect(costCenterNode(page, source.code)).toBeVisible()
+
+  await openCostCenterActions(page, source.code)
+  await page.getByTestId("delete-cost-center").click()
+  await page.getByTestId("cost-center-delete-mode").click()
+  await page
+    .getByRole("option", { name: zhCN.costCenters.delete.modeMigrate })
+    .click()
+  await selectOption(
+    page,
+    "migrate-delete-company",
+    `${foreignCompany.code} · ${foreignCompany.name}`,
+  )
+  await selectOption(
+    page,
+    "migrate-delete-target",
+    `${target.code} · ${target.name} (${zhCN.administrative.active})`,
+  )
+  await page.getByTestId("confirm-delete-cost-center").click()
+  await expectErrorToast(page, zhCN.errors.COST_CENTER_DELETE_PROTECTED)
+  await expect(costCenterNode(page, source.code)).toBeVisible()
+  await page.getByTestId("cancel-delete-cost-center").click()
+
+  // A second attempt only works after the snapshot reference is gone.
+  await EmployeesService.correctEmployeeSnapshot({
+    path: { employee_id: leaving.id },
+    body: { cost_center_id: target.id, version: leaving.version + 1 },
+  })
+
+  await openCostCenterActions(page, source.code)
+  await page.getByTestId("delete-cost-center").click()
+  await page.getByTestId("cost-center-delete-mode").click()
+  await page
+    .getByRole("option", { name: zhCN.costCenters.delete.modeMigrate })
+    .click()
+  await selectOption(
+    page,
+    "migrate-delete-company",
+    `${foreignCompany.code} · ${foreignCompany.name}`,
+  )
+  await selectOption(
+    page,
+    "migrate-delete-target",
+    `${target.code} · ${target.name} (${zhCN.administrative.active})`,
+  )
+  await page.getByTestId("confirm-delete-cost-center").click()
+  await expect(page.getByTestId("cost-center-deleted-toast")).toBeVisible()
+  await expect(costCenterNode(page, source.code)).toHaveCount(0)
+
+  await page.reload()
+  await expect(page.getByTestId("cost-centers-ready")).toBeVisible()
+  await expect(costCenterNode(page, source.code)).toHaveCount(0)
+  await openCompany(page, foreignCompany)
+  await expect(costCenterNode(page, target.code)).toBeVisible()
+  await openCompany(page, homeCompany)
+  await expect(costCenterNode(page, source.code)).toHaveCount(0)
+
+  const workingAfter = await EmployeesService.readEmployee({
+    path: { employee_id: working.id },
+  })
+  expect(workingAfter.data.cost_center?.id).toBe(target.id)
+  expect(workingAfter.data.version).toBe(working.version + 1)
+  const leavingAfter = await EmployeesService.readEmployee({
+    path: { employee_id: leaving.id },
+  })
+  expect(leavingAfter.data.cost_center?.id).toBe(target.id)
+  expect(leavingAfter.data.status).toBe("terminated")
+})
+
+test("Migrate-and-delete to unassigned target shows localized copy in both languages", async ({
+  page,
+}) => {
+  await bootstrap(page)
+  const company = await createCompany(`MDEL-UN-${randomUserCode()}`)
+  const source = await createCostCenter(
+    company,
+    `MDEL-UN-SRC-${randomUserCode()}`,
+  )
+  await openCompany(page, company)
+
+  await openCostCenterActions(page, source.code)
+  await page.getByTestId("delete-cost-center").click()
+  await expect(page.getByTestId("cost-center-delete-mode")).toContainText(
+    zhCN.costCenters.delete.modePlain,
+  )
+  await page.getByTestId("cost-center-delete-mode").click()
+  await page
+    .getByRole("option", { name: zhCN.costCenters.delete.modeMigrate })
+    .click()
+  await expect(page.getByTestId("migrate-delete-target")).toContainText(
+    zhCN.costCenters.delete.targetUnassigned,
+  )
+  await expect(page.getByTestId("confirm-delete-cost-center")).toHaveText(
+    zhCN.costCenters.delete.migrateConfirm,
+  )
+  await page.getByTestId("cancel-delete-cost-center").click()
+  await expect(page.getByTestId("cancel-delete-cost-center")).toHaveCount(0)
+  await page.keyboard.press("Escape")
+  await expect(page.getByTestId("delete-cost-center")).toHaveCount(0)
+
+  await page.getByTestId("language-button").click()
+  await page.getByTestId("language-en").click()
+  await openCostCenterActions(page, source.code)
+  await page.getByTestId("delete-cost-center").click()
+  await expect(page.getByTestId("cost-center-delete-mode")).toContainText(
+    en.costCenters.delete.modePlain,
+  )
+  await page.getByTestId("cost-center-delete-mode").click()
+  await page
+    .getByRole("option", { name: en.costCenters.delete.modeMigrate })
+    .click()
+  await expect(page.getByTestId("migrate-delete-target")).toContainText(
+    en.costCenters.delete.targetUnassigned,
+  )
+  await expect(page.getByTestId("confirm-delete-cost-center")).toHaveText(
+    en.costCenters.delete.migrateConfirm,
+  )
+})
+
+async function readCostCenter(companyId: string, code: string) {
+  return (
+    await CostCentersService.readCostCenterByCode({
+      query: { company_id: companyId, code },
+    })
+  ).data
+}
+
 test("Every costCenter action and backend error has Chinese and English copy", async ({
   page,
 }) => {
@@ -751,6 +957,8 @@ test("Every costCenter action and backend error has Chinese and English copy", a
     "COST_CENTER_PARENT_INACTIVE",
     "COST_CENTER_COMPANY_MISMATCH",
     "COST_CENTER_CYCLE",
+    "COST_CENTER_MIGRATION_TARGET_INVALID",
+    "COST_CENTER_MIGRATION_TARGET_INACTIVE",
   ] as const
   for (const code of errorCodes) {
     expect(zhCN.errors[code]).toBeTruthy()

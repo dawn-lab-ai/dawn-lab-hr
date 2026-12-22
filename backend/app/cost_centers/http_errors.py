@@ -112,3 +112,36 @@ def cost_center_cycle_response(
             }
         },
     )
+
+
+def cost_center_migration_target_invalid_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "COST_CENTER_MIGRATION_TARGET_INVALID",
+                "message": (
+                    "The migration target must be a different available "
+                    "cost center or unassigned"
+                ),
+            }
+        },
+    )
+
+
+def cost_center_migration_target_inactive_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "COST_CENTER_MIGRATION_TARGET_INACTIVE",
+                "message": (
+                    "An inactive cost center cannot accept migrated cost references"
+                ),
+            }
+        },
+    )

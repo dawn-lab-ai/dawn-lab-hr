@@ -8,6 +8,7 @@ from app.employees import service
 from app.employees.schemas import (
     EmployeeCodeCorrection,
     EmployeeCommand,
+    EmployeeCostMigrationCommand,
     EmployeeCreate,
     EmployeeDateCorrection,
     EmployeePublic,
@@ -39,6 +40,18 @@ def read_employees(
     query: Annotated[EmployeeQuery, Query()],
 ) -> EmployeesPublic:
     return service.list_employees(session=session, operator=current_user, query=query)
+
+
+@router.post("/batch-cost-assignment", response_model=EmployeesPublic)
+def migrate_employee_cost_assignments(
+    *,
+    session: SessionDep,
+    current_user: CurrentUser,
+    command_in: EmployeeCostMigrationCommand,
+) -> EmployeesPublic:
+    return service.migrate_employee_cost_assignments(
+        session=session, operator=current_user, command_in=command_in
+    )
 
 
 @router.patch("/{employee_id}", response_model=EmployeePublic)

@@ -195,6 +195,27 @@ export type CostCenterManagerUpdate = {
 };
 
 /**
+ * CostCenterMigrateDeleteCommand
+ *
+ * Migrate every working current cost reference, then delete the source.
+ *
+ * A null ``target_cost_center_id`` moves all working current references to
+ * the neutral "unassigned" state; otherwise they all move to the same
+ * currently available cost center in any company of the group. Termination
+ * snapshot references are never migrated and keep blocking the deletion.
+ */
+export type CostCenterMigrateDeleteCommand = {
+    /**
+     * Target Cost Center Id
+     */
+    target_cost_center_id?: string | null;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
  * CostCenterParentUpdate
  */
 export type CostCenterParentUpdate = {
@@ -514,6 +535,41 @@ export type EmployeeCostCenterPublic = {
      * Path
      */
     path: Array<CostCenterPathNodePublic>;
+};
+
+/**
+ * EmployeeCostMigrationCommand
+ *
+ * All-or-nothing batch reassignment of current cost attribution.
+ *
+ * The command carries each selected working employee's expected version. An
+ * empty ``cost_center_id`` moves the whole batch to the neutral "unassigned"
+ * state; otherwise every selected employee moves to the same currently
+ * available cost center in any company of the group.
+ */
+export type EmployeeCostMigrationCommand = {
+    /**
+     * Employees
+     */
+    employees: Array<EmployeeCostMigrationItem>;
+    /**
+     * Cost Center Id
+     */
+    cost_center_id?: string | null;
+};
+
+/**
+ * EmployeeCostMigrationItem
+ */
+export type EmployeeCostMigrationItem = {
+    /**
+     * Employee Id
+     */
+    employee_id: string;
+    /**
+     * Version
+     */
+    version: number;
 };
 
 /**
@@ -2603,6 +2659,36 @@ export type costCentersReactivateCostCenterResponses = {
 
 export type costCentersReactivateCostCenterResponse = costCentersReactivateCostCenterResponses[keyof costCentersReactivateCostCenterResponses];
 
+export type costCentersMigrateAndDeleteCostCenterData = {
+    body: CostCenterMigrateDeleteCommand;
+    path: {
+        /**
+         * Cost Center Id
+         */
+        cost_center_id: string;
+    };
+    query?: never;
+    url: '/api/v1/cost-centers/{cost_center_id}/migrate-and-delete';
+};
+
+export type costCentersMigrateAndDeleteCostCenterErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type costCentersMigrateAndDeleteCostCenterError = costCentersMigrateAndDeleteCostCenterErrors[keyof costCentersMigrateAndDeleteCostCenterErrors];
+
+export type costCentersMigrateAndDeleteCostCenterResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type costCentersMigrateAndDeleteCostCenterResponse = costCentersMigrateAndDeleteCostCenterResponses[keyof costCentersMigrateAndDeleteCostCenterResponses];
+
 export type employeesReadEmployeesData = {
     body?: never;
     path?: never;
@@ -2693,6 +2779,31 @@ export type employeesOnboardEmployeeResponses = {
 };
 
 export type employeesOnboardEmployeeResponse = employeesOnboardEmployeeResponses[keyof employeesOnboardEmployeeResponses];
+
+export type employeesMigrateEmployeeCostAssignmentsData = {
+    body: EmployeeCostMigrationCommand;
+    path?: never;
+    query?: never;
+    url: '/api/v1/employees/batch-cost-assignment';
+};
+
+export type employeesMigrateEmployeeCostAssignmentsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type employeesMigrateEmployeeCostAssignmentsError = employeesMigrateEmployeeCostAssignmentsErrors[keyof employeesMigrateEmployeeCostAssignmentsErrors];
+
+export type employeesMigrateEmployeeCostAssignmentsResponses = {
+    /**
+     * Successful Response
+     */
+    200: EmployeesPublic;
+};
+
+export type employeesMigrateEmployeeCostAssignmentsResponse = employeesMigrateEmployeeCostAssignmentsResponses[keyof employeesMigrateEmployeeCostAssignmentsResponses];
 
 export type employeesDeleteEmployeeData = {
     body: EmployeeCommand;

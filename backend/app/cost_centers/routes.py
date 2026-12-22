@@ -11,6 +11,7 @@ from app.cost_centers.schemas import (
     CostCenterCommand,
     CostCenterCreate,
     CostCenterManagerUpdate,
+    CostCenterMigrateDeleteCommand,
     CostCenterParentUpdate,
     CostCenterPublic,
     CostCentersPublic,
@@ -161,6 +162,23 @@ def delete_cost_center(
     command_in: CostCenterCommand,
 ) -> None:
     cost_center_service.delete_cost_center(
+        session=session,
+        operator=current_user,
+        cost_center_id=cost_center_id,
+        command_in=command_in,
+    )
+
+
+@router.post(
+    "/{cost_center_id}/migrate-and-delete", status_code=status.HTTP_204_NO_CONTENT
+)
+def migrate_and_delete_cost_center(
+    cost_center_id: uuid.UUID,
+    session: SessionDep,
+    current_user: CurrentUser,
+    command_in: CostCenterMigrateDeleteCommand,
+) -> None:
+    cost_center_service.migrate_and_delete_cost_center(
         session=session,
         operator=current_user,
         cost_center_id=cost_center_id,

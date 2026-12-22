@@ -156,6 +156,8 @@
     "COST_CENTER_CODE_CONFLICT": "This cost center code is already in use in the company.",
     "COST_CENTER_VERSION_CONFLICT": "This cost center has changed. Reload the current cost center and try again.",
     "COST_CENTER_DELETE_PROTECTED": "This cost center still has direct children or other references and cannot be deleted.",
+    "COST_CENTER_MIGRATION_TARGET_INACTIVE": "An inactive cost center cannot accept migrated cost references.",
+    "COST_CENTER_MIGRATION_TARGET_INVALID": "Choose a different available cost center or unassigned as the migration target.",
     "COST_CENTER_PARENT_NOT_FOUND": "Parent cost center not found. Reload the current cost center tree.",
     "COST_CENTER_PARENT_INACTIVE": "An inactive cost center cannot become a new parent.",
     "COST_CENTER_COMPANY_MISMATCH": "A parent and child cost center must belong to the same company.",
@@ -498,7 +500,17 @@
       "description": "Permanently delete cost center {{code}} ({{name}}) only if it has no direct children and current reference protection allows it. Nothing is cascaded, and current and historical codes remain reserved. This cannot be undone.",
       "leafOnly": "Only cost centers without direct children can be deleted",
       "confirm": "Delete Cost center",
-      "toast": "Cost center deleted successfully"
+      "toast": "Cost center deleted successfully",
+      "modeLabel": "Deletion choice",
+      "modePlain": "Delete only (requires no references)",
+      "modeMigrate": "Migrate working cost assignments, then delete",
+      "targetCompanyLabel": "Target cost company",
+      "targetLabel": "Target cost center",
+      "targetPlaceholder": "Choose the target cost center",
+      "targetUnassigned": "Unassigned",
+      "migrateHint": "Every working employee currently assigned here moves to the target in the same transaction. Direct children and termination snapshot references still block the deletion, and no snapshot is modified.",
+      "migrateConfirm": "Migrate and delete",
+      "migratedToast": "Cost assignments migrated and cost center deleted"
     },
     "tree": {
       "title": "Cost center Tree",
@@ -702,6 +714,21 @@
       "hint": "Unchanged references may stay deactivated. New administrative targets and their company, and new cost centers and their company, must currently be available. The snapshot supervisor may be any existing employee and never joins the current reporting graph.",
       "submit": "Save Correction",
       "toast": "Departure snapshot corrected successfully"
+    },
+    "migrateCost": {
+      "title": "Migrate Cost Assignments",
+      "description": "Move the {{{count}}} selected working employees' cost attribution to one target in one all-or-nothing operation.",
+      "selectedLabel": "Selected working employees: {{count}}",
+      "targetCompanyLabel": "Cost company",
+      "targetCompanyPlaceholder": "Choose the cost company",
+      "targetLabel": "Cost assignment",
+      "targetPlaceholder": "Choose the cost center",
+      "unassigned": "Unassigned",
+      "hint": "Only the selected working employees' current cost attribution and version change: administrative assignments, status, supervisors, manager relationships, and termination snapshots stay untouched. Any conflict keeps the whole batch unchanged.",
+      "submit": "Migrate",
+      "toast": "Cost assignments migrated successfully",
+      "selectAll": "Select all working employees on this page",
+      "selectRow": "Select employee {{code}}"
     }
   },
   "admin": {

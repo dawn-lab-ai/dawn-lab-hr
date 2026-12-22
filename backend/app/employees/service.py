@@ -43,6 +43,7 @@ from app.employees.schemas import (
     EmployeeCodeCorrection,
     EmployeeCommand,
     EmployeeCostCenterPublic,
+    EmployeeCostMigrationCommand,
     EmployeeCreate,
     EmployeeDateCorrection,
     EmployeePublic,
@@ -765,9 +766,9 @@ def _require_handover_complete(*, session: Session, employee_id: uuid.UUID) -> N
         raise EmployeeHandoverIncomplete
 
 
-def _run_employee_command_with_transient_retries(
-    *, session: Session, operation: Callable[[], Employee]
-) -> Employee:
+def _run_employee_command_with_transient_retries[T](
+    *, session: Session, operation: Callable[[], T]
+) -> T:
     attempts = 0
     while True:
         try:
@@ -962,6 +963,113 @@ def transfer_employee(
 
     session.refresh(employee)
     return _employee_public(session=session, operator=operator, employee=employee)
+
+
+def _migrate_employee_cost_assignments_once(
+    *,
+    session: Session,
+    operator: User,
+    command_in: EmployeeCostMigrationCommand,
+) -> list[Employee]:
+    preview_ids = [item.employee_id for item in command_in.employees]
+    previews: dict[uuid.UUID, Employee] = {}
+    for employee_id in preview_ids:
+        preview = session.get(Employee, employee_id)
+        if preview is None:
+            raise EmployeeNotFound
+        authorize(
+            operator=operator,
+            resource=AdministrativeResource.EMPLOYEE,
+            action=AdministrativeAction.UPDATE,
+            context=AdministrativeContext(company_id=preview.company_id),
+        )
+        previews[preview.id] = preview
+
+    cost_center_preview = None
+    if command_in.cost_center_id is not None:
+        cost_center_preview = get_cost_center(
+            session=session,
+            operator=operator,
+            cost_center_id=command_in.cost_center_id,
+        )
+
+    company_ids = {employee.company_id for employee in previews.values()}
+    if cost_center_preview is not None:
+        company_ids.add(cost_center_preview.company_id)
+    # The administrative company lock serializes each selected employee's
+    # current relationships. Include the cost target's company and always use
+    # the deterministic company -> employee -> target lock order, including
+    # cross-company cost targets.
+    for company_id in sorted(company_ids, key=lambda value: value.hex):
+        lock_company_for_command(session=session, company_id=company_id)
+    if cost_center_preview is not None:
+        require_active_company_for_assignment(
+            session=session, company_id=cost_center_preview.company_id
+        )
+
+    ordered_items = sorted(command_in.employees, key=lambda item: item.employee_id.hex)
+    employees = [
+        _get_employee_for_update(session=session, employee_id=item.employee_id)
+        for item in ordered_items
+    ]
+    for employee, item in zip(employees, ordered_items, strict=True):
+        if employee.version != item.version:
+            raise EmployeeVersionConflict
+        if employee.status not in {EmployeeStatus.PROBATION, EmployeeStatus.ACTIVE}:
+            raise EmployeeNotWorking
+    if command_in.cost_center_id is not None:
+        cost_center = get_cost_center_for_assignment(
+            session=session, cost_center_id=command_in.cost_center_id
+        )
+        if not cost_center.is_active:
+            raise EmployeeCostCenterInactive
+
+    for employee in employees:
+        employee.cost_center_id = command_in.cost_center_id
+        employee.version += 1
+        session.add(employee)
+    try:
+        session.commit()
+    except IntegrityError as error:
+        session.rollback()
+        if any(
+            has_sqlstate(error, sqlstate) for sqlstate in {"23503", "23514", "23001"}
+        ):
+            raise EmployeeConstraintConflict
+        raise
+    except Exception:
+        session.rollback()
+        raise
+    return employees
+
+
+def migrate_employee_cost_assignments(
+    *,
+    session: Session,
+    operator: User,
+    command_in: EmployeeCostMigrationCommand,
+) -> EmployeesPublic:
+    """Move a selected batch of working employees to one cost assignment.
+
+    Only the explicitly selected working employees change, and only their
+    current cost attribution and version: administrative assignments, employee
+    status, supervisor and manager relationships, and termination snapshots
+    stay untouched, and no attribution history is built. The whole batch is
+    all-or-nothing: any selected employee no longer working, version stale, or
+    an unavailable target keeps every original value and returns a stable
+    conflict.
+    """
+    employees = _run_employee_command_with_transient_retries(
+        session=session,
+        operation=lambda: _migrate_employee_cost_assignments_once(
+            session=session, operator=operator, command_in=command_in
+        ),
+    )
+    data = [
+        _employee_public(session=session, operator=operator, employee=employee)
+        for employee in employees
+    ]
+    return EmployeesPublic(data=data, count=len(data))
 
 
 def _rehire_employee_once(

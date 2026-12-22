@@ -4,8 +4,11 @@ import {
   flexRender,
   type PaginationState,
   type RowData,
+  type RowSelectionState,
   rowPaginationFeature,
+  rowSelectionFeature,
   tableFeatures,
+  type Updater,
   useTable,
 } from "@tanstack/react-table"
 import {
@@ -36,6 +39,7 @@ import {
 
 const dataTableFeatures = tableFeatures({
   rowPaginationFeature,
+  rowSelectionFeature,
   paginatedRowModel: createPaginatedRowModel(),
 })
 
@@ -45,6 +49,16 @@ interface DataTableProps<TData extends RowData> {
   columns: ColumnDef<DataTableFeatures, TData>[]
   data: TData[]
   preservePageOnDataChange?: boolean
+  getRowId?: (data: TData) => string
+  rowSelection?: {
+    state: RowSelectionState
+    onSelectionChange: (
+      updater:
+        | RowSelectionState
+        | ((previous: RowSelectionState) => RowSelectionState),
+    ) => void
+    enable?: boolean | ((data: TData) => boolean)
+  }
   getRowTestId?: (data: TData) => string
   getRowDataAttributes?: (data: TData) => Record<string, string | undefined>
   serverPagination?: {
@@ -59,41 +73,66 @@ export function DataTable<TData extends RowData>({
   columns,
   data,
   preservePageOnDataChange = false,
+  getRowId,
+  rowSelection,
   getRowTestId,
   getRowDataAttributes,
   serverPagination,
 }: DataTableProps<TData>) {
   const { t } = useTranslation()
+  const state: Partial<{
+    pagination: PaginationState
+    rowSelection: RowSelectionState
+  }> = {}
+  const handlers: {
+    onPaginationChange?: (updaterOrValue: Updater<PaginationState>) => void
+    onRowSelectionChange?: (updaterOrValue: Updater<RowSelectionState>) => void
+    enableRowSelection?: boolean | ((row: { original: TData }) => boolean)
+  } = {}
+  if (serverPagination) {
+    state.pagination = {
+      pageIndex: serverPagination.pageIndex,
+      pageSize: serverPagination.pageSize,
+    }
+    handlers.onPaginationChange = (updaterOrValue) => {
+      const current = {
+        pageIndex: serverPagination.pageIndex,
+        pageSize: serverPagination.pageSize,
+      }
+      serverPagination.onChange(
+        typeof updaterOrValue === "function"
+          ? updaterOrValue(current)
+          : updaterOrValue,
+      )
+    }
+  }
+  if (rowSelection) {
+    state.rowSelection = rowSelection.state
+    handlers.onRowSelectionChange = rowSelection.onSelectionChange
+    const enable = rowSelection.enable
+    handlers.enableRowSelection =
+      enable === undefined
+        ? true
+        : typeof enable === "function"
+          ? (row: { original: TData }) => enable(row.original)
+          : enable
+  }
   const table = useTable({
     features: dataTableFeatures,
     data,
     columns,
     autoResetPageIndex: serverPagination ? false : !preservePageOnDataChange,
-    ...(serverPagination
-      ? {
-          manualPagination: true,
-          pageCount: Math.max(
-            1,
-            Math.ceil(serverPagination.totalCount / serverPagination.pageSize),
-          ),
-          rowCount: serverPagination.totalCount,
-          state: {
-            pagination: {
-              pageIndex: serverPagination.pageIndex,
-              pageSize: serverPagination.pageSize,
-            },
-          },
-          onPaginationChange: (updater) => {
-            const current = {
-              pageIndex: serverPagination.pageIndex,
-              pageSize: serverPagination.pageSize,
-            }
-            serverPagination.onChange(
-              typeof updater === "function" ? updater(current) : updater,
-            )
-          },
-        }
-      : {}),
+    ...(getRowId ? { getRowId } : {}),
+    manualPagination: serverPagination ? true : undefined,
+    pageCount: serverPagination
+      ? Math.max(
+          1,
+          Math.ceil(serverPagination.totalCount / serverPagination.pageSize),
+        )
+      : undefined,
+    rowCount: serverPagination?.totalCount,
+    state,
+    ...handlers,
   })
   const pageCount = table.getPageCount()
   const pageIndex = table.state.pagination.pageIndex

@@ -102,6 +102,35 @@ class EmployeeRehireCommand(SQLModel):
         return self
 
 
+class EmployeeCostMigrationItem(SQLModel):
+    model_config = SQLModelConfig(extra="forbid")
+
+    employee_id: uuid.UUID
+    version: int = Field(ge=1)
+
+
+class EmployeeCostMigrationCommand(SQLModel):
+    """All-or-nothing batch reassignment of current cost attribution.
+
+    The command carries each selected working employee's expected version. An
+    empty ``cost_center_id`` moves the whole batch to the neutral "unassigned"
+    state; otherwise every selected employee moves to the same currently
+    available cost center in any company of the group.
+    """
+
+    model_config = SQLModelConfig(extra="forbid")
+
+    employees: list[EmployeeCostMigrationItem] = Field(min_length=1)
+    cost_center_id: uuid.UUID | None = None
+
+    @model_validator(mode="after")
+    def _reject_duplicate_employees(self) -> EmployeeCostMigrationCommand:
+        employee_ids = [item.employee_id for item in self.employees]
+        if len(employee_ids) != len(set(employee_ids)):
+            raise ValueError("employees must not repeat an employee")
+        return self
+
+
 class EmployeeCodeCorrection(SQLModel):
     model_config = SQLModelConfig(extra="forbid")
 

@@ -1,11 +1,18 @@
 import { useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
-import { useCallback, useMemo } from "react"
+import type { ColumnDef, RowSelectionState } from "@tanstack/react-table"
+import { useCallback, useMemo, useState } from "react"
+import i18next from "i18next"
 import { useTranslation } from "react-i18next"
 
-import { DataTable } from "@/components/Common/DataTable"
+import type { EmployeePublic } from "@/client"
+import {
+  DataTable,
+  type DataTableFeatures,
+} from "@/components/Common/DataTable"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Skeleton } from "@/components/ui/skeleton"
 
 import AddEmployee from "./AddEmployee"
@@ -13,10 +20,12 @@ import { getEmployeeColumns } from "./columns"
 import EmployeeFilters from "./EmployeeFilters"
 import { getEmployeesQueryOptions } from "./employeeQueries"
 import { type EmployeeSearch, normalizeEmployeeSearch } from "./employeeSearch"
+import MigrateEmployeeCost from "./MigrateEmployeeCost"
 
 export default function EmployeeTable({ search }: { search: EmployeeSearch }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
   const normalized = normalizeEmployeeSearch(search)
   const { data, isPending, isError } = useQuery(
     getEmployeesQueryOptions(search),
@@ -36,14 +45,45 @@ export default function EmployeeTable({ search }: { search: EmployeeSearch }) {
       }),
     [navigate, normalized.sortOrder],
   )
-  const columns = useMemo(
-    () =>
-      getEmployeeColumns({
+  const columns = useMemo(() => {
+    const selectionColumn: ColumnDef<DataTableFeatures, EmployeePublic> = {
+      id: "select",
+      header: ({ table }) => (
+        <Checkbox
+          aria-label={i18next.t("employees.migrateCost.selectAll")}
+          data-testid="employee-select-all"
+          checked={
+            table.getIsAllPageRowsSelected() ||
+            (table.getIsSomePageRowsSelected() && "indeterminate")
+          }
+          onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+        />
+      ),
+      cell: ({ row }) => (
+        <Checkbox
+          aria-label={i18next.t("employees.migrateCost.selectRow", {
+            code: row.original.code,
+          })}
+          data-testid="employee-select"
+          checked={row.getIsSelected()}
+          disabled={!row.getCanSelect()}
+          onCheckedChange={(value) => row.toggleSelected(!!value)}
+          onClick={(event) => event.stopPropagation()}
+        />
+      ),
+    }
+    return [
+      selectionColumn,
+      ...getEmployeeColumns({
         sortOrder: normalized.sortOrder,
         onSort,
       }),
-    [normalized.sortOrder, onSort],
-  )
+    ]
+  }, [normalized.sortOrder, onSort])
+  const selectedEmployees = useMemo(() => {
+    const selectedIds = new Set(Object.keys(rowSelection))
+    return (data?.data ?? []).filter((employee) => selectedIds.has(employee.id))
+  }, [data, rowSelection])
 
   return (
     <section
@@ -66,7 +106,13 @@ export default function EmployeeTable({ search }: { search: EmployeeSearch }) {
             </Badge>
           )}
         </div>
-        <AddEmployee />
+        <div className="flex items-center gap-2">
+          <MigrateEmployeeCost
+            employees={selectedEmployees}
+            onCompleted={() => setRowSelection({})}
+          />
+          <AddEmployee />
+        </div>
       </div>
       {isPending && (
         <div className="flex flex-col gap-2" data-testid="employees-loading">
@@ -88,6 +134,12 @@ export default function EmployeeTable({ search }: { search: EmployeeSearch }) {
             columns={columns}
             data={data.data}
             preservePageOnDataChange
+            getRowId={(employee) => employee.id}
+            rowSelection={{
+              state: rowSelection,
+              onSelectionChange: setRowSelection,
+              enable: (employee) => employee.status !== "terminated",
+            }}
             serverPagination={{
               pageIndex: normalized.page - 1,
               pageSize: normalized.pageSize,

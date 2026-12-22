@@ -156,6 +156,8 @@
     "COST_CENTER_CODE_CONFLICT": "此成本中心编码已在该公司内占用。",
     "COST_CENTER_VERSION_CONFLICT": "此成本中心已发生变更，请重新读取当前成本中心后重试。",
     "COST_CENTER_DELETE_PROTECTED": "此成本中心仍有直接下级或其他引用，无法删除。",
+    "COST_CENTER_MIGRATION_TARGET_INACTIVE": "已停用的成本中心不能承接迁移的成本归属。",
+    "COST_CENTER_MIGRATION_TARGET_INVALID": "迁移目标必须是另一当前可用的成本中心或未分配。",
     "COST_CENTER_PARENT_NOT_FOUND": "上级成本中心不存在，请刷新当前成本中心树。",
     "COST_CENTER_PARENT_INACTIVE": "已停用的成本中心不能成为新的上级成本中心。",
     "COST_CENTER_COMPANY_MISMATCH": "上下级成本中心必须属于同一家公司。",
@@ -498,7 +500,17 @@
       "description": "物理删除无直接下级且当前引用保护规则允许的成本中心 {{code}}（{{name}}），不级联删除，当前及历史编码仍永久占用。此操作无法撤销。",
       "leafOnly": "仅无直接下级的成本中心可以删除",
       "confirm": "删除成本中心",
-      "toast": "成本中心删除成功"
+      "toast": "成本中心删除成功",
+      "modeLabel": "删除选择",
+      "modePlain": "仅删除（要求无任何引用）",
+      "modeMigrate": "迁移在岗成本归属后删除",
+      "targetCompanyLabel": "目标成本公司",
+      "targetLabel": "目标成本中心",
+      "targetPlaceholder": "选择目标成本中心",
+      "targetUnassigned": "未分配",
+      "migrateHint": "当前归属此处的全部在岗员工将在同一事务中迁移到目标。直接下级和离职快照引用仍会阻止删除，且不修改任何离职快照。",
+      "migrateConfirm": "迁移并删除",
+      "migratedToast": "成本归属已迁移，成本中心已删除"
     },
     "tree": {
       "title": "成本中心树",
@@ -702,6 +714,21 @@
       "hint": "未修改的停用引用可以保留；新改入的行政目标及其所属公司、新改入的成本中心及其所属公司必须当前可用。快照直属上级可以是仍存在的任意员工，且不会加入当前汇报图。",
       "submit": "保存纠错",
       "toast": "离职快照纠错成功"
+    },
+    "migrateCost": {
+      "title": "批量迁移成本归属",
+      "description": "把 {{count}} 名选中在岗员工的成本归属整批迁移到同一目标，任一冲突整批保持原值。",
+      "selectedLabel": "选中的在岗员工：{{count}}",
+      "targetCompanyLabel": "成本公司",
+      "targetCompanyPlaceholder": "选择成本公司",
+      "targetLabel": "成本归属",
+      "targetPlaceholder": "选择成本中心",
+      "unassigned": "未分配",
+      "hint": "只修改选中在岗员工的当前成本归属和版本：行政归属、员工状态、直属上级、负责人关系和离职快照保持不变。任一冲突整批保持原值。",
+      "submit": "迁移",
+      "toast": "成本归属迁移成功",
+      "selectAll": "选择本页全部在岗员工",
+      "selectRow": "选择员工 {{code}}"
     }
   },
   "admin": {

@@ -1,7 +1,8 @@
 import uuid
+from collections.abc import Callable
 from functools import cmp_to_key
 
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlmodel import Session, select
 
 from app.administrative.authorization import (
@@ -18,6 +19,7 @@ from app.administrative.codes import (
 from app.administrative.models import Company
 from app.administrative.service import (
     CompanyNotFound,
+    lock_company_for_command,
     require_active_company_for_assignment,
 )
 from app.core.db import has_integrity_constraint, has_sqlstate
@@ -27,10 +29,15 @@ from app.cost_centers.schemas import (
     CostCenterCommand,
     CostCenterCreate,
     CostCenterManagerUpdate,
+    CostCenterMigrateDeleteCommand,
     CostCenterParentUpdate,
     CostCenterPublic,
     CostCentersPublic,
     CostCenterUpdate,
+)
+from app.employees.assignments import (
+    has_termination_snapshot_reference,
+    migrate_working_cost_references,
 )
 from app.employees.responsibilities import (
     EmployeeResponsibilityConflict,
@@ -54,6 +61,14 @@ class CostCenterVersionConflict(Exception):
 
 
 class CostCenterDeleteProtected(Exception):
+    pass
+
+
+class CostCenterMigrationTargetInvalid(Exception):
+    pass
+
+
+class CostCenterMigrationTargetInactive(Exception):
     pass
 
 
@@ -544,6 +559,132 @@ def delete_cost_center(
     except Exception:
         session.rollback()
         raise
+
+
+def _run_cost_center_command_with_transient_retries[T](
+    *, session: Session, operation: Callable[[], T]
+) -> T:
+    attempts = 0
+    while True:
+        try:
+            return operation()
+        except DBAPIError as error:
+            session.rollback()
+            attempts += 1
+            transient = any(
+                has_sqlstate(error, sqlstate) for sqlstate in {"40001", "40P01"}
+            )
+            if not transient or attempts == 3:
+                raise
+
+
+def _migrate_and_delete_cost_center_once(
+    *,
+    session: Session,
+    operator: User,
+    cost_center_id: uuid.UUID,
+    command_in: CostCenterMigrateDeleteCommand,
+) -> None:
+    source_preview = session.get(CostCenter, cost_center_id)
+    if source_preview is None:
+        raise CostCenterNotFound
+    authorize(
+        operator=operator,
+        resource=AdministrativeResource.COST_CENTER,
+        action=AdministrativeAction.DELETE,
+        context=AdministrativeContext(company_id=source_preview.company_id),
+    )
+    target_preview = None
+    if command_in.target_cost_center_id is not None:
+        if command_in.target_cost_center_id == cost_center_id:
+            raise CostCenterMigrationTargetInvalid
+        target_preview = get_cost_center(
+            session=session,
+            operator=operator,
+            cost_center_id=command_in.target_cost_center_id,
+        )
+
+    company_ids = {source_preview.company_id}
+    if target_preview is not None:
+        company_ids.add(target_preview.company_id)
+    # The source company row serializes every command that could assign one of
+    # its centers, so the contract's discovery below is complete once these
+    # locks are held. Always use the deterministic company -> employee ->
+    # target lock order, including cross-company targets.
+    for company_id in sorted(company_ids, key=lambda value: value.hex):
+        lock_company_for_command(session=session, company_id=company_id)
+    if target_preview is not None:
+        require_active_company_for_assignment(
+            session=session, company_id=target_preview.company_id
+        )
+
+    # Employee public contract: lock and move every working current reference
+    # inside the caller's transaction, without an inner commit.
+    migrate_working_cost_references(
+        session=session,
+        source_cost_center_id=source_preview.id,
+        target_cost_center_id=command_in.target_cost_center_id,
+    )
+
+    source = _get_cost_center_for_update(session=session, cost_center_id=cost_center_id)
+    if source.version != command_in.version:
+        raise CostCenterVersionConflict
+    direct_child = session.exec(
+        select(CostCenter.id).where(CostCenter.parent_id == source.id)
+    ).first()
+    if direct_child is not None:
+        raise CostCenterDeleteProtected
+    if has_termination_snapshot_reference(session=session, cost_center_id=source.id):
+        raise CostCenterDeleteProtected
+    if target_preview is not None:
+        assert command_in.target_cost_center_id is not None
+        target = get_cost_center_for_assignment(
+            session=session, cost_center_id=command_in.target_cost_center_id
+        )
+        if not target.is_active:
+            raise CostCenterMigrationTargetInactive
+    try:
+        session.delete(source)
+        session.commit()
+    except IntegrityError as error:
+        session.rollback()
+        # In a delete transaction every FK rejection represents an inbound
+        # protected reference committed in parallel. Other integrity failures
+        # remain unexpected.
+        if has_sqlstate(error, "23503") or has_sqlstate(error, "23001"):
+            raise CostCenterDeleteProtected
+        raise
+    except Exception:
+        session.rollback()
+        raise
+
+
+def migrate_and_delete_cost_center(
+    *,
+    session: Session,
+    operator: User,
+    cost_center_id: uuid.UUID,
+    command_in: CostCenterMigrateDeleteCommand,
+) -> None:
+    """Migrate all working current cost references, then delete the source.
+
+    The cost-center application service orchestrates one transaction: recheck
+    direct children and any termination snapshot reference, migrate every
+    working current reference through the employee public contract, then
+    delete the source center. Direct children, cross-company references that
+    are not working current assignments, intermediate nodes, and any snapshot
+    reference still block the deletion. Explicit business failures never retry;
+    only transient database faults retry the whole transaction with a bound.
+    """
+    _run_cost_center_command_with_transient_retries(
+        session=session,
+        operation=lambda: _migrate_and_delete_cost_center_once(
+            session=session,
+            operator=operator,
+            cost_center_id=cost_center_id,
+            command_in=command_in,
+        ),
+    )
 
 
 def _compare_cost_centers(left: CostCenter, right: CostCenter) -> int:

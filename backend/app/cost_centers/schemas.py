@@ -67,6 +67,21 @@ class CostCenterManagerUpdate(SQLModel):
     version: int = Field(ge=1)
 
 
+class CostCenterMigrateDeleteCommand(SQLModel):
+    """Migrate every working current cost reference, then delete the source.
+
+    A null ``target_cost_center_id`` moves all working current references to
+    the neutral "unassigned" state; otherwise they all move to the same
+    currently available cost center in any company of the group. Termination
+    snapshot references are never migrated and keep blocking the deletion.
+    """
+
+    model_config = SQLModelConfig(extra="forbid")
+
+    target_cost_center_id: uuid.UUID | None = None
+    version: int = Field(ge=1)
+
+
 class CostCenterPublic(SQLModel):
     id: uuid.UUID
     company_id: uuid.UUID
