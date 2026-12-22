@@ -186,7 +186,9 @@
     "EMPLOYEE_DELETE_PROTECTED": "This employee still has direct reports, termination snapshot references, or manager duties and cannot be deleted.",
     "EMPLOYEE_DELETE_TERMINATED": "A terminated employee can never be physically deleted.",
     "EMPLOYEE_DATE_CORRECTION_INVALID": "Date correction does not match the employee status and date combination",
-    "EMPLOYEE_SNAPSHOT_NOT_TERMINATED": "Snapshot correction only applies to a terminated employee"
+    "EMPLOYEE_SNAPSHOT_NOT_TERMINATED": "Snapshot correction only applies to a terminated employee",
+    "EMPLOYEE_NOT_TERMINATED": "Only a terminated employee can be rehired.",
+    "EMPLOYEE_REHIRE_DATE_BEFORE_TERMINATION": "The re-onboarding hire date cannot be earlier than the previous termination date."
   },
   "administrative": {
     "headTitle": "Administrative Organization - dawnAI",
@@ -552,6 +554,28 @@
       "hint": "The hire date, administrative company, department, position, direct supervisor, and cost assignment (including Unassigned) are preserved as a frozen snapshot. Complete every direct-report and manager handover first; nothing is cleared automatically.",
       "submit": "Confirm Termination",
       "toast": "Employee terminated successfully"
+    },
+    "rehire": {
+      "title": "Rehire Terminated Employee",
+      "description": "Confirm the complete new current assignment for {{name}} ({{code}}). The internal identity and employee code are preserved without creating a new archive.",
+      "identityPreserved": "Preserved Internal Identity and Code",
+      "statusLabel": "New Employee Status",
+      "statusPlaceholder": "Select re-onboarding status",
+      "hireDateLabel": "New Hire Date",
+      "hireDateRequired": "New hire date is required",
+      "costChoiceLabel": "Cost Assignment Choice",
+      "costChoicePlaceholder": "Choose keep, change, or unassign",
+      "costChoiceRequired": "An explicit cost assignment choice is required",
+      "costCenterRequired": "A new cost center is required when changing the cost assignment",
+      "keep": "Keep current cost assignment",
+      "change": "Change cost center",
+      "unassigned": "Set as Unassigned",
+      "keptCostLabel": "Kept Cost Assignment",
+      "keptCostUnavailable": "The kept cost center or its company is currently inactive. Keeping is not possible; choose an available center or set it as Unassigned.",
+      "dateHint": "The new hire date must not be earlier than the previous termination date and cannot be later than the actual processing date; the same day is allowed.",
+      "preservationHint": "Success overwrites the previous company, department, position, supervisor, cost assignment, and dates, and clears the termination date. No employment history is created and the employee counts as working again.",
+      "submit": "Confirm Rehire",
+      "toast": "Employee rehired successfully"
     },
     "delete": {
       "title": "Delete Miscreated Employee",

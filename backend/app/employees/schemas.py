@@ -74,6 +74,34 @@ class EmployeeTerminateCommand(SQLModel):
     version: int = Field(ge=1)
 
 
+class EmployeeRehireCommand(SQLModel):
+    """Explicit confirmation of every current value for re-onboarding."""
+
+    model_config = SQLModelConfig(extra="forbid")
+
+    status: Literal[EmployeeStatus.PROBATION, EmployeeStatus.ACTIVE]
+    hire_date: date
+    company_id: uuid.UUID
+    department_id: uuid.UUID
+    position_id: uuid.UUID
+    supervisor_id: uuid.UUID | None = None
+    cost_assignment: Literal["keep", "change", "unassigned"]
+    cost_center_id: uuid.UUID | None = None
+    version: int = Field(ge=1)
+
+    @model_validator(mode="after")
+    def _match_cost_choice_with_cost_center(self) -> EmployeeRehireCommand:
+        if self.cost_assignment == "change" and self.cost_center_id is None:
+            raise ValueError(
+                "cost center is required when changing the cost assignment"
+            )
+        if self.cost_assignment != "change" and self.cost_center_id is not None:
+            raise ValueError(
+                "cost center must be omitted unless changing the cost assignment"
+            )
+        return self
+
+
 class EmployeeCodeCorrection(SQLModel):
     model_config = SQLModelConfig(extra="forbid")
 

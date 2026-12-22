@@ -17,6 +17,7 @@ import CorrectEmployeeDates from "./CorrectEmployeeDates"
 import CorrectEmployeeSnapshot from "./CorrectEmployeeSnapshot"
 import DeleteEmployee from "./DeleteEmployee"
 import EditEmployee from "./EditEmployee"
+import RehireEmployee from "./RehireEmployee"
 import TerminateEmployee from "./TerminateEmployee"
 import TransferEmployee from "./TransferEmployee"
 
@@ -49,6 +50,7 @@ export default function EmployeeActionsMenu({
         <ConfirmEmployee employee={employee} onClose={close} />
         <TransferEmployee employee={employee} onClose={close} />
         <TerminateEmployee employee={employee} onClose={close} />
+        <RehireEmployee employee={employee} onClose={close} />
         <DropdownMenuSeparator />
         <CorrectEmployeeCode employee={employee} onClose={close} />
         <CorrectEmployeeDates employee={employee} onClose={close} />

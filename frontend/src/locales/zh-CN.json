@@ -186,7 +186,9 @@
     "EMPLOYEE_DELETE_PROTECTED": "该员工仍有直属下级、离职快照引用或负责人职责，无法删除。",
     "EMPLOYEE_DELETE_TERMINATED": "已离职员工一律不能物理删除。",
     "EMPLOYEE_DATE_CORRECTION_INVALID": "日期纠错与员工状态和日期组合不符",
-    "EMPLOYEE_SNAPSHOT_NOT_TERMINATED": "离职快照纠错只适用于已离职员工"
+    "EMPLOYEE_SNAPSHOT_NOT_TERMINATED": "离职快照纠错只适用于已离职员工",
+    "EMPLOYEE_NOT_TERMINATED": "只有离职员工可以重新入职。",
+    "EMPLOYEE_REHIRE_DATE_BEFORE_TERMINATION": "重新入职日期不得早于上一段离职日期。"
   },
   "administrative": {
     "headTitle": "行政组织 - dawnAI",
@@ -552,6 +554,28 @@
       "hint": "入职日期、行政公司、部门、职位、直属上级和成本归属（包括“未分配”）将保留为冻结快照。请先完成全部直属下级和负责人交接，系统不会自动清空任何关系。",
       "submit": "确认离职",
       "toast": "员工离职办理成功"
+    },
+    "rehire": {
+      "title": "离职员工重新入职",
+      "description": "为 {{name}}（{{code}}）显式确认全部新的当前归属。员工内部身份与工号保持不变，不重新建档。",
+      "identityPreserved": "保留的内部身份与工号",
+      "statusLabel": "新员工状态",
+      "statusPlaceholder": "请选择重新入职状态",
+      "hireDateLabel": "新入职日期",
+      "hireDateRequired": "请选择新入职日期",
+      "costChoiceLabel": "成本归属选择",
+      "costChoicePlaceholder": "请选择沿用、改选或未分配",
+      "costChoiceRequired": "必须显式选择成本归属",
+      "costCenterRequired": "改选成本归属时必须选择新的成本中心",
+      "keep": "沿用当前成本归属",
+      "change": "改选成本中心",
+      "unassigned": "设为未分配",
+      "keptCostLabel": "沿用的成本归属",
+      "keptCostUnavailable": "沿用的成本中心或其所属公司当前已停用，无法沿用；请改选可用中心或设为未分配。",
+      "dateHint": "新入职日期不得早于上一段离职日期，也不得晚于实际办理日期；同日允许。",
+      "preservationHint": "成功后将以新当前值覆盖原公司、部门、职位、直属上级、成本归属和日期，并清除离职日期；不形成任职历史，员工重新计入在岗。",
+      "submit": "确认重新入职",
+      "toast": "员工重新入职成功"
     },
     "delete": {
       "title": "删除误建员工",

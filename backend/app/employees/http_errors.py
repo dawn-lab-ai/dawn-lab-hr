@@ -243,6 +243,37 @@ def employee_termination_date_in_future_response(
     )
 
 
+def employee_rehire_date_before_termination_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_REHIRE_DATE_BEFORE_TERMINATION",
+                "message": (
+                    "Re-onboarding hire date cannot be earlier than the "
+                    "previous termination date"
+                ),
+            }
+        },
+    )
+
+
+def employee_not_terminated_response(
+    _request: Request, _exception: Exception
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={
+            "detail": {
+                "code": "EMPLOYEE_NOT_TERMINATED",
+                "message": "Only a terminated employee can be rehired",
+            }
+        },
+    )
+
+
 def employee_constraint_conflict_response(
     _request: Request, _exception: Exception
 ) -> JSONResponse:

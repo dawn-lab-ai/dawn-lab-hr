@@ -47,6 +47,7 @@ from app.employees.schemas import (
     EmployeeDateCorrection,
     EmployeePublic,
     EmployeeQuery,
+    EmployeeRehireCommand,
     EmployeeSnapshotCorrection,
     EmployeesPublic,
     EmployeeSupervisorPublic,
@@ -119,6 +120,14 @@ class EmployeeTerminationDateBeforeHire(Exception):
 
 
 class EmployeeTerminationDateInFuture(Exception):
+    pass
+
+
+class EmployeeRehireDateBeforeTermination(Exception):
+    pass
+
+
+class EmployeeNotTerminated(Exception):
     pass
 
 
@@ -944,6 +953,185 @@ def transfer_employee(
     employee = _run_employee_command_with_transient_retries(
         session=session,
         operation=lambda: _transfer_employee_once(
+            session=session,
+            operator=operator,
+            employee_id=employee_id,
+            command_in=command_in,
+        ),
+    )
+
+    session.refresh(employee)
+    return _employee_public(session=session, operator=operator, employee=employee)
+
+
+def _rehire_employee_once(
+    *,
+    session: Session,
+    operator: User,
+    employee_id: uuid.UUID,
+    command_in: EmployeeRehireCommand,
+) -> Employee:
+    preview = session.get(Employee, employee_id)
+    if preview is None:
+        raise EmployeeNotFound
+    authorize(
+        operator=operator,
+        resource=AdministrativeResource.EMPLOYEE,
+        action=AdministrativeAction.UPDATE,
+        context=AdministrativeContext(company_id=preview.company_id),
+    )
+    if command_in.company_id != preview.company_id:
+        authorize(
+            operator=operator,
+            resource=AdministrativeResource.EMPLOYEE,
+            action=AdministrativeAction.UPDATE,
+            context=AdministrativeContext(company_id=command_in.company_id),
+        )
+
+    cost_company_id: uuid.UUID | None = None
+    if command_in.cost_assignment == "keep":
+        if preview.cost_center_id is not None:
+            kept_cost_center_preview = get_cost_center(
+                session=session,
+                operator=operator,
+                cost_center_id=preview.cost_center_id,
+            )
+            cost_company_id = kept_cost_center_preview.company_id
+    elif command_in.cost_assignment == "change":
+        assert command_in.cost_center_id is not None
+        new_cost_center = get_cost_center(
+            session=session,
+            operator=operator,
+            cost_center_id=command_in.cost_center_id,
+        )
+        cost_company_id = new_cost_center.company_id
+
+    company_ids = {preview.company_id, command_in.company_id}
+    if cost_company_id is not None:
+        company_ids.add(cost_company_id)
+    # The administrative company lock serializes its current reporting graph
+    # and its kept or new cost target. Always use the deterministic
+    # company -> employee -> target lock order, including cross-company costs.
+    for company_id in sorted(company_ids, key=lambda value: value.hex):
+        lock_company_for_command(session=session, company_id=company_id)
+    require_active_company_for_assignment(
+        session=session, company_id=command_in.company_id
+    )
+
+    employee = _get_employee_for_update(session=session, employee_id=employee_id)
+    if employee.version != command_in.version:
+        raise EmployeeVersionConflict
+    if employee.status != EmployeeStatus.TERMINATED:
+        raise EmployeeNotTerminated
+    assert employee.termination_date is not None
+    if command_in.hire_date < employee.termination_date:
+        raise EmployeeRehireDateBeforeTermination
+    if command_in.hire_date > _current_date():
+        raise EmployeeHireDateInFuture
+
+    department = get_department_for_assignment(
+        session=session, department_id=command_in.department_id
+    )
+    position = get_position_for_assignment(
+        session=session, position_id=command_in.position_id
+    )
+    if (
+        department.company_id != command_in.company_id
+        or position.company_id != command_in.company_id
+    ):
+        raise EmployeeAdministrativeCompanyMismatch
+    if not department.is_active:
+        raise EmployeeDepartmentInactive
+    if not position.is_active:
+        raise EmployeePositionInactive
+
+    # Keeping the previous cost assignment also establishes a new current
+    # value, so a deactivated center or its deactivated company forces an
+    # explicit change or unassignment instead of a silent carry-over.
+    if command_in.cost_assignment == "keep":
+        cost_center_id = employee.cost_center_id
+        if cost_center_id is not None:
+            assert cost_company_id is not None
+            require_active_company_for_assignment(
+                session=session, company_id=cost_company_id
+            )
+            kept_cost_center = get_cost_center_for_assignment(
+                session=session, cost_center_id=cost_center_id
+            )
+            if not kept_cost_center.is_active:
+                raise EmployeeCostCenterInactive
+    elif command_in.cost_assignment == "unassigned":
+        cost_center_id = None
+    else:
+        assert command_in.cost_center_id is not None
+        assert cost_company_id is not None
+        require_active_company_for_assignment(
+            session=session, company_id=cost_company_id
+        )
+        new_cost_center = get_cost_center_for_assignment(
+            session=session, cost_center_id=command_in.cost_center_id
+        )
+        if not new_cost_center.is_active:
+            raise EmployeeCostCenterInactive
+        cost_center_id = new_cost_center.id
+
+    if command_in.supervisor_id is not None:
+        _validate_current_supervisor(
+            session=session,
+            supervisor_id=command_in.supervisor_id,
+            company_id=command_in.company_id,
+            employee_id=employee.id,
+        )
+
+    employee.status = EmployeeStatus(command_in.status)
+    employee.hire_date = command_in.hire_date
+    employee.termination_date = None
+    employee.company_id = command_in.company_id
+    employee.department_id = department.id
+    employee.position_id = position.id
+    employee.supervisor_id = command_in.supervisor_id
+    employee.cost_center_id = cost_center_id
+    employee.version += 1
+    try:
+        session.add(employee)
+        session.commit()
+    except IntegrityError as error:
+        session.rollback()
+        if has_integrity_constraint(error, _ADMINISTRATIVE_CONSTRAINTS):
+            raise EmployeeAdministrativeCompanyMismatch
+        if has_integrity_constraint(error, {"employee_supervisor_not_self_check"}):
+            raise EmployeeSupervisorCycle
+        if any(
+            has_sqlstate(error, sqlstate) for sqlstate in {"23503", "23514", "23001"}
+        ):
+            raise EmployeeConstraintConflict
+        raise
+    except Exception:
+        session.rollback()
+        raise
+    return employee
+
+
+def rehire_employee(
+    *,
+    session: Session,
+    operator: User,
+    employee_id: uuid.UUID,
+    command_in: EmployeeRehireCommand,
+) -> EmployeePublic:
+    """Re-onboard a terminated employee with explicitly confirmed values.
+
+    The internal identity and the employee code survive; the new status may
+    only be probation or active. The new hire date must not precede the
+    previous termination date and may not be later than the actual
+    processing date. Success overwrites the previous administrative
+    assignment, supervisor, cost assignment, and dates with the confirmed
+    current values and clears the termination date, so no employment
+    history is built.
+    """
+    employee = _run_employee_command_with_transient_retries(
+        session=session,
+        operation=lambda: _rehire_employee_once(
             session=session,
             operator=operator,
             employee_id=employee_id,

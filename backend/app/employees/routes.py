@@ -12,6 +12,7 @@ from app.employees.schemas import (
     EmployeeDateCorrection,
     EmployeePublic,
     EmployeeQuery,
+    EmployeeRehireCommand,
     EmployeeSnapshotCorrection,
     EmployeesPublic,
     EmployeeTerminateCommand,
@@ -78,6 +79,21 @@ def terminate_employee(
     command_in: EmployeeTerminateCommand,
 ) -> EmployeePublic:
     return service.terminate_employee(
+        session=session,
+        operator=current_user,
+        employee_id=employee_id,
+        command_in=command_in,
+    )
+
+
+@router.post("/{employee_id}/rehire", response_model=EmployeePublic)
+def rehire_employee(
+    employee_id: uuid.UUID,
+    session: SessionDep,
+    current_user: CurrentUser,
+    command_in: EmployeeRehireCommand,
+) -> EmployeePublic:
+    return service.rehire_employee(
         session=session,
         operator=current_user,
         employee_id=employee_id,

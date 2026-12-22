@@ -74,8 +74,10 @@ from app.employees.http_errors import (
     employee_hire_date_in_future_response,
     employee_not_found_response,
     employee_not_probation_response,
+    employee_not_terminated_response,
     employee_not_working_response,
     employee_position_inactive_response,
+    employee_rehire_date_before_termination_response,
     employee_responsibility_company_mismatch_response,
     employee_responsibility_conflict_response,
     employee_responsibility_not_found_response,
@@ -109,8 +111,10 @@ from app.employees.service import (
     EmployeeHireDateInFuture,
     EmployeeNotFound,
     EmployeeNotProbation,
+    EmployeeNotTerminated,
     EmployeeNotWorking,
     EmployeePositionInactive,
+    EmployeeRehireDateBeforeTermination,
     EmployeeSnapshotNotTerminated,
     EmployeeSupervisorCompanyMismatch,
     EmployeeSupervisorCycle,
@@ -230,6 +234,11 @@ app.add_exception_handler(
     EmployeeTerminationDateInFuture,
     employee_termination_date_in_future_response,
 )
+app.add_exception_handler(
+    EmployeeRehireDateBeforeTermination,
+    employee_rehire_date_before_termination_response,
+)
+app.add_exception_handler(EmployeeNotTerminated, employee_not_terminated_response)
 app.add_exception_handler(
     EmployeeDepartmentInactive, employee_department_inactive_response
 )

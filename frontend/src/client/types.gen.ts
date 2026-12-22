@@ -621,6 +621,50 @@ export type EmployeePublic = {
 };
 
 /**
+ * EmployeeRehireCommand
+ *
+ * Explicit confirmation of every current value for re-onboarding.
+ */
+export type EmployeeRehireCommand = {
+    /**
+     * Status
+     */
+    status: 'probation' | 'active';
+    /**
+     * Hire Date
+     */
+    hire_date: string;
+    /**
+     * Company Id
+     */
+    company_id: string;
+    /**
+     * Department Id
+     */
+    department_id: string;
+    /**
+     * Position Id
+     */
+    position_id: string;
+    /**
+     * Supervisor Id
+     */
+    supervisor_id?: string | null;
+    /**
+     * Cost Assignment
+     */
+    cost_assignment: 'keep' | 'change' | 'unassigned';
+    /**
+     * Cost Center Id
+     */
+    cost_center_id?: string | null;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
  * EmployeeResponsibilityPublic
  */
 export type EmployeeResponsibilityPublic = {
@@ -2799,6 +2843,36 @@ export type employeesTerminateEmployeeResponses = {
 };
 
 export type employeesTerminateEmployeeResponse = employeesTerminateEmployeeResponses[keyof employeesTerminateEmployeeResponses];
+
+export type employeesRehireEmployeeData = {
+    body: EmployeeRehireCommand;
+    path: {
+        /**
+         * Employee Id
+         */
+        employee_id: string;
+    };
+    query?: never;
+    url: '/api/v1/employees/{employee_id}/rehire';
+};
+
+export type employeesRehireEmployeeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type employeesRehireEmployeeError = employeesRehireEmployeeErrors[keyof employeesRehireEmployeeErrors];
+
+export type employeesRehireEmployeeResponses = {
+    /**
+     * Successful Response
+     */
+    200: EmployeePublic;
+};
+
+export type employeesRehireEmployeeResponse = employeesRehireEmployeeResponses[keyof employeesRehireEmployeeResponses];
 
 export type employeesCorrectEmployeeCodeData = {
     body: EmployeeCodeCorrection;
